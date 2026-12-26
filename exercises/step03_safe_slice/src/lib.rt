@@ -2,7 +2,7 @@
 // Step 3 演習: スライスのゼロコスト境界証明（.now と length）
 // 完了したら `python3 scripts/check_exercises.py --step 3`（Windows は `python`）でセルフチェック！
 // 解答は `solutions/step03_safe_slice/src/lib.rt` にあります。
-// ※ `specs.IsAt` は `examples/step03_safe_vec/specs/Lib.antt` で定義した仕様を前提とした抜粋演習です。
+// ※ `specs.IsAt` は同フォルダの `specs/Lib.antt`（`get_elem? xs i ≡ some x`）で定義されています。
 // ============================================================
 
 // 【課題 3-1】空でないスライスの先頭要素を返す first

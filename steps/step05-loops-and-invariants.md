@@ -153,25 +153,31 @@ impl-Node-sum = record {
 
 ---
 
-## ✏️ Step 5 演習：ループ不変条件と停止性の尺度を書こう！
+## ✏️ Step 5 演習：ループ不変条件と停止性の尺度を書く
 
-> ※ 以下の演習は、公式の `count_above` と `loop-*-measure` の仕様に沿って本教材で独自作成した学習用課題です。
+> ※ 以下の演習は、公式の `count_above`・`loop-*-measure`・リスト要素補題の仕様に沿って作成した学習用課題です。
 
-[`exercises/step05_loop_invariant/`](../exercises/step05_loop_invariant/) の 3 ファイルを開き、`TODO` を埋めてみましょう。
+ブラウザ版では下のボタンまたは **「✏️ 演習」タブ** から、ローカルでは [`exercises/step05_loop_invariant/`](../exercises/step05_loop_invariant/) の 3 ファイルを開いて `TODO` を埋めてください。
 
 - 題材：**`count_zeros(bytes: &[u8]) -> usize`**（`for` ループ版：バイト列中の `0` の個数を数える）＋ **`count_zeros_while(bytes: &[u8]) -> usize`**（`while` ループ版：添字 `i` の不変条件と停止性尺度を記述）
 1. `specs/Lib.antt`：`zeros : List ℕ → ℕ` の再帰仕様定義
-2. `src/lib.rt`：`count_zeros` の `#[total]` と `ensures`
+2. `src/lib.rt`：`count_zeros` の `#[total]` と `ensures`、`count_zeros_while` の `ensures`
 3. `proofs/Invariants.antt`：
    - `count_zeros` のループ不変条件（保存則 `×` オーバーフロー防止上界）
-   - `count_zeros_while` の `loop-i` 不変条件と停止性の尺度 `loop-i-measure`
+   - `count_zeros_while` の `loop-i` 不変条件（`drop now.i now.bytes.now` を使用）と停止性の尺度 `loop-i-measure`
 
-書き終えたらセルフチェックし、[`solutions/step05_loop_invariant/`](../solutions/step05_loop_invariant/) で解説を確認しましょう。
+> 💡 **実機証明での重要ポイント（同梱の `proofs/Lib.antt`）**：
+> AnTT の自動タクティクは帰納法を自動実行しません。そのため `while` ループの添字アクセス `bytes[i]`（`get_elem?`）と先頭再帰の `zeros (drop i ...)` を結ぶには、`proofs/Lib.antt` で公式補題 `drop_next`（`drop i list ≡ x ∷ drop (i + 1) list`）および終了時用の `drop-length` / `drop_of_length-le` を `pub ruleset default_tactic = (auto, drop_next, drop-length, drop_of_length-le)` として登録しておく必要があります（クレート内に設定済みです。参照：[`skills/rattle/SKILL.md`](https://github.com/anthropics/rattle/blob/main/skills/rattle/SKILL.md)）。
+
+<details>
+<summary>ローカル CLI でセルフチェックする場合のコマンド</summary>
 
 ```sh
 # macOS / Linux（Windows は python3 → python）
 python3 scripts/check_exercises.py --step 5
 ```
+
+</details>
 
 ---
 

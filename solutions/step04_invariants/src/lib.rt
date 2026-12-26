@@ -4,15 +4,16 @@
 
 use std::marker::Model;
 
-// 【課題 4-1】上限 max を超えないカウンタ BoundedCounter
+// 【課題 4-1】上限 max を超えないカウンタ BoundedCounter（Model なし・公開フィールド版）
 // 解説:
 //   - Rattle では型がデフォルトで線形型なので、普通に破棄したい構造体には `#[derive(Drop)]` を付けます。
-//   - `ghost within: { count ≤ max }` は実行時には 0 バイトで消えますが、
-//     作成・更新のたびに必ず成り立つことがコンパイル時に強制されます。
+//   - `impl Model` を使わず `pub fn` の契約で `result.count` 等を公開し、他クレートにも不変条件を見せる場合はフィールドを `pub` にします
+//     （非公開フィールドの不変条件は他クレートから隠蔽されます。一方 Rattle では `pub` フィールドへの直接書き込みにも `ghost` 不変条件の証明義務が課されます）。
+//   - 内部フィールド名を隠蔽したい場合は、下の `Wallet` のように非公開フィールド＋`impl Model` を使います。
 #[derive(Drop)]
 pub struct BoundedCounter {
-    count: u64,
-    max: u64,
+    pub count: u64,
+    pub max: u64,
     ghost within: { count ≤ max },
 }
 
