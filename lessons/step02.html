@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Step 2：契約プログラミングの基本（`#[total]`・`requires`・`ensures`）｜Rattle 形式検証 入門ガイド</title>
+  <title>Step 2：契約プログラミングの基本（#[total]・requires・ensures）｜Rattle 形式検証 入門ガイド</title>
   <meta name="description" content="Rattle の契約プログラミングの基本。#[total]・事前条件 requires・事後条件 ensures・証明義務（Proof Obligation）・prove! の書き方を具体例と演習で学ぶ。" />
   <link rel="canonical" href="https://t-keisuke-0.github.io/study_rattle/lessons/step02.html" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#0f172a" />
-  <meta property="og:title" content="Step 2：契約プログラミングの基本（`#[total]`・`requires`・`ensures`）｜Rattle 形式検証 入門ガイド" />
+  <meta property="og:title" content="Step 2：契約プログラミングの基本（#[total]・requires・ensures）｜Rattle 形式検証 入門ガイド" />
   <meta property="og:description" content="Rattle の契約プログラミングの基本。#[total]・事前条件 requires・事後条件 ensures・証明義務（Proof Obligation）・prove! の書き方を具体例と演習で学ぶ。" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://t-keisuke-0.github.io/study_rattle/lessons/step02.html" />
@@ -18,11 +19,11 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Rattle 形式検証 入門ガイド（非公式日本語）— 図解・Step 0〜7・ブラウザ演習つき" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Step 2：契約プログラミングの基本（`#[total]`・`requires`・`ensures`）｜Rattle 形式検証 入門ガイド" />
+  <meta name="twitter:title" content="Step 2：契約プログラミングの基本（#[total]・requires・ensures）｜Rattle 形式検証 入門ガイド" />
   <meta name="twitter:description" content="Rattle の契約プログラミングの基本。#[total]・事前条件 requires・事後条件 ensures・証明義務（Proof Obligation）・prove! の書き方を具体例と演習で学ぶ。" />
   <meta name="twitter:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
   <link rel="stylesheet" href="../site/style.css" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Step 2：契約プログラミングの基本（`#[total]`・`requires`・`ensures`）", "description": "Rattle の契約プログラミングの基本。#[total]・事前条件 requires・事後条件 ensures・証明義務（Proof Obligation）・prove! の書き方を具体例と演習で学ぶ。", "inLanguage": "ja", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step02.html", "isPartOf": {"@type": "Course", "name": "Rattle 形式検証 入門ガイド（非公式日本語）", "url": "https://t-keisuke-0.github.io/study_rattle/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Step 2：契約プログラミングの基本（#[total]・requires・ensures）", "description": "Rattle の契約プログラミングの基本。#[total]・事前条件 requires・事後条件 ensures・証明義務（Proof Obligation）・prove! の書き方を具体例と演習で学ぶ。", "inLanguage": "ja", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step02.html", "isPartOf": {"@type": "Course", "name": "Rattle 形式検証 入門ガイド（非公式日本語）", "url": "https://t-keisuke-0.github.io/study_rattle/"}}</script>
 </head>
 <body>
   <header class="topbar">
@@ -70,7 +71,7 @@
         <div class="unofficial-banner">
           <strong>⚠️ 非公式の個人学習用ガイド</strong>：Anthropic PBC とは無関係の学習教材です。進捗保存や穴埋め演習は <a href="../index.html#step/2">アプリ版</a> で利用できます。
         </div>
-        <h1>Step 2：契約プログラミングの基本（`#[total]`・`requires`・`ensures`）</h1>
+        <h1>Step 2：契約プログラミングの基本（<code>#[total]</code>・<code>requires</code>・<code>ensures</code>）</h1>
         <blockquote class="study-callout callout-goal"><p>🎯 <strong>このステップのゴール</strong></p>
 <ul><li>事前条件（<code>requires</code>）と事後条件（<code>ensures</code>）の責任分担を理解する</li><li>関数属性 <code>#[total]</code>・<code>#[never_panics]</code>・<code>#[unconfined]</code> の違いを区別できる</li><li>Plain Rattle では通常の四則演算 <code>a + b</code> であっても <strong>証明義務（Proof Obligation）</strong> が発生する理由を知る</li><li><a href="../index.html#exercise/step02_contracts/src/lib.rt" class="int-link"><code>exercises/step02_contracts/</code></a> で実際に契約と仕様を書く</li></ul>
 <p>📘 <strong>このステップで押さえるキーワード</strong></p>

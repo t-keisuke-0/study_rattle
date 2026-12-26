@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Step 4：状態変更（`&amp;mut`）の契約と型の不変条件（`.old`/`.new`・`ghost`・線形型）｜Rattle 形式検証 入門ガイド</title>
+  <title>Step 4：状態変更（&amp;mut）の契約と型の不変条件（.old/.new・ghost・線形型）｜Rattle 形式検証 入門ガイド</title>
   <meta name="description" content="可変参照 &amp;mut の契約に使う .old / .new、ghost フィールドによる型不変条件、Rattle 既定の線形型と #[derive(Drop)] を学ぶ。" />
   <link rel="canonical" href="https://t-keisuke-0.github.io/study_rattle/lessons/step04.html" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#0f172a" />
-  <meta property="og:title" content="Step 4：状態変更（`&amp;mut`）の契約と型の不変条件（`.old`/`.new`・`ghost`・線形型）｜Rattle 形式検証 入門ガイド" />
+  <meta property="og:title" content="Step 4：状態変更（&amp;mut）の契約と型の不変条件（.old/.new・ghost・線形型）｜Rattle 形式検証 入門ガイド" />
   <meta property="og:description" content="可変参照 &amp;mut の契約に使う .old / .new、ghost フィールドによる型不変条件、Rattle 既定の線形型と #[derive(Drop)] を学ぶ。" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://t-keisuke-0.github.io/study_rattle/lessons/step04.html" />
@@ -18,11 +19,11 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Rattle 形式検証 入門ガイド（非公式日本語）— 図解・Step 0〜7・ブラウザ演習つき" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Step 4：状態変更（`&amp;mut`）の契約と型の不変条件（`.old`/`.new`・`ghost`・線形型）｜Rattle 形式検証 入門ガイド" />
+  <meta name="twitter:title" content="Step 4：状態変更（&amp;mut）の契約と型の不変条件（.old/.new・ghost・線形型）｜Rattle 形式検証 入門ガイド" />
   <meta name="twitter:description" content="可変参照 &amp;mut の契約に使う .old / .new、ghost フィールドによる型不変条件、Rattle 既定の線形型と #[derive(Drop)] を学ぶ。" />
   <meta name="twitter:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
   <link rel="stylesheet" href="../site/style.css" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Step 4：状態変更（`&mut`）の契約と型の不変条件（`.old`/`.new`・`ghost`・線形型）", "description": "可変参照 &mut の契約に使う .old / .new、ghost フィールドによる型不変条件、Rattle 既定の線形型と #[derive(Drop)] を学ぶ。", "inLanguage": "ja", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step04.html", "isPartOf": {"@type": "Course", "name": "Rattle 形式検証 入門ガイド（非公式日本語）", "url": "https://t-keisuke-0.github.io/study_rattle/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Step 4：状態変更（&mut）の契約と型の不変条件（.old/.new・ghost・線形型）", "description": "可変参照 &mut の契約に使う .old / .new、ghost フィールドによる型不変条件、Rattle 既定の線形型と #[derive(Drop)] を学ぶ。", "inLanguage": "ja", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step04.html", "isPartOf": {"@type": "Course", "name": "Rattle 形式検証 入門ガイド（非公式日本語）", "url": "https://t-keisuke-0.github.io/study_rattle/"}}</script>
 </head>
 <body>
   <header class="topbar">
@@ -70,7 +71,7 @@
         <div class="unofficial-banner">
           <strong>⚠️ 非公式の個人学習用ガイド</strong>：Anthropic PBC とは無関係の学習教材です。進捗保存や穴埋め演習は <a href="../index.html#step/4">アプリ版</a> で利用できます。
         </div>
-        <h1>Step 4：状態変更（`&amp;mut`）の契約と型の不変条件（`.old`/`.new`・`ghost`・線形型）</h1>
+        <h1>Step 4：状態変更（<code>&amp;mut</code>）の契約と型の不変条件（<code>.old</code>/<code>.new</code>・<code>ghost</code>・線形型）</h1>
         <blockquote class="study-callout callout-goal"><p>🎯 <strong>このステップのゴール</strong></p>
 <ul><li>可変参照（<code>&amp;mut T</code>）を取る関数で、変更前の値（<code>.old</code>）と変更後の値（<code>.new</code>）の関係を契約として記述できる</li><li><code>ghost</code> フィールドと <code>impl Model</code> を使って、構造体に <strong>型不変条件（Type Invariant）</strong> を持たせる設計を学ぶ</li><li>Rust との重要な違いである <strong>線形型（Linear Type）デフォルト</strong> と <code>#[derive(Drop)]</code> の役割を理解する</li><li><a href="../index.html#exercise/step04_invariants/src/lib.rt" class="int-link"><code>exercises/step04_invariants/</code></a> で不変条件と <code>&amp;mut</code> の契約を書く</li></ul>
 <p>📘 <strong>このステップで押さえるキーワード</strong></p>
