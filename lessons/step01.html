@@ -102,7 +102,7 @@
 <ul><li><strong>人間がレビューする範囲</strong>：契約（<code>requires</code> / <code>ensures</code> / <code>#[total]</code>）・<code>specs/</code>・契約がインポートする <code>lemmas/</code> 等・<code>BUILD.bazel</code><ul><li>短く意図が明確に保たれるため、レビュー負荷を抑えられます。</li></ul></li><li><strong>機械検証に任せる範囲</strong>：関数本体（<code>src/</code> の中身）と <code>proofs/</code><ul><li>最適化で複雑になっても、AnTT が契約との整合性を検証するため、原則として人間が <code>proofs/</code> を 1 行ずつ精査する必要はありません。</li></ul></li></ul>
 <blockquote class="study-quote"><p>💡 補足：「機械検証に任せられる」のは、Rattle や AnTT などの <strong>信頼ベース（Trusted Computing Base / TCB）</strong> が正しいことが前提です（限界と既知の課題は <a href="./step07.html" class="int-link">Step 7</a> で解説します）。</p></blockquote>
 <hr />
-<h2>3. 最小クレートの全体像を見てみよう</h2>
+<h2>3. 最小クレートの全体像</h2>
 <p>公式テスト（<a href="https://github.com/anthropics/rattle/tree/main/rattle/tests/programs/separate/a" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/tests/programs/separate/a/</code></a>／手元では <code>vendor/rattle/rattle/tests/programs/separate/a/</code>）をもとにした最小例を <a href="https://github.com/t-keisuke-0/study_rattle/tree/main/examples/step02_max" target="_blank" rel="noopener noreferrer" class="ext-link"><code>examples/step02_max/</code></a> に用意しています。ここでは全体のつながりだけ掴めば十分です（文法の詳細は Step 2 で解説します）。</p>
 <h3>① <code>BUILD.bazel</code>（ビルド定義）</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-python">load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)

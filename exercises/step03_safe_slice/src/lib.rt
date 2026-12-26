@@ -2,7 +2,7 @@
 // Step 3 演習: スライスのゼロコスト境界証明（.now と length）
 // 完了したら `python3 scripts/check_exercises.py --step 3`（Windows は `python`）でセルフチェック！
 // 解答は `solutions/step03_safe_slice/src/lib.rt` にあります。
-// ※ `specs.IsAt` は `examples/step03_safe_vec/specs/Lib.antt` で定義した仕様を前提とした抜粋演習です。
+// ※ `specs.IsAt` は同フォルダの `specs/Lib.antt`（`get_elem? xs i ≡ some x`）で定義されています。
 // ============================================================
 
 // 【課題 3-1】空でないスライスの先頭要素を返す first
@@ -31,7 +31,7 @@ pub fn last(xs: &[u8]) -> u8
 //         戻り値も参照 `&[u8]` なので、`result.now` の長さが `end - start` になることを保証しよう！
 #[total]
 pub fn subslice(xs: &[u8], start: usize, end: usize) -> &[u8]
-    // TODO: start ≤ end × end ≤ length xs.now を requires に書く
+    // TODO: (start ≤ end) × (end ≤ length xs.now) を requires に書く
     // TODO: length result.now ≡ end - start を ensures に書く
 {
     &xs[start..end]

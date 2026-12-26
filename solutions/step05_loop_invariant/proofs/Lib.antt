@@ -1,0 +1,13 @@
+-- Step 5 解答例・証明設定:
+-- タクティクは自動で帰納法を行わないため、`while` 添字アクセス（get_elem?）と
+-- `drop i` / `drop (i + 1)` / ループ終了時の `drop (length xs)` を結ぶ公式補題を
+-- `default_tactic` のルールセットに追加しています。
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.core.specs.Lemmas.Unsafe.Elements use drop_next
+from native.List use drop-length, drop_of_length-le
+
+pub ruleset default_tactic = (auto, drop_next, drop-length, drop_of_length-le)

@@ -142,28 +142,29 @@ pub struct Countdown {
 
 ---
 
-## ✏️ Step 4 演習：型不変条件と `&mut` の契約を書こう！
+## ✏️ Step 4 演習：型不変条件と `&mut` の契約を書く
 
-> ※ 以下の演習は、公式の不変条件・`&mut` 契約・線形型のルールに沿って本教材で独自作成した学習用課題です。
+> ※ 以下の演習は、公式の不変条件・`&mut` 契約・線形型のルールに沿って作成した学習用課題です。
 
-[`exercises/step04_invariants/src/lib.rt`](../exercises/step04_invariants/src/lib.rt) を開き、`TODO` を埋めてみましょう。
+ブラウザ版では下のボタンまたは **「✏️ 演習」タブ** から、ローカルでは [`exercises/step04_invariants/src/lib.rt`](../exercises/step04_invariants/src/lib.rt) を開いて `TODO` を埋めてください。2 つの対照的な設計パターンを扱います。
 
-扱うのは実用的な 2 つの型です。
-
-1. **`BoundedCounter`**（値が上限 `max` 以下に常に収まるカウンター）
-   - `ghost` フィールドで型不変条件 `count ≤ max` を宣言する
-   - `#[derive(Drop)]` を付与する
-   - `increment(&mut self)` に `requires { self.old.count < self.old.max }` と `ensures { self.new.count ≡ self.old.count + 1 × self.new.max ≡ self.old.max }`（`×` は論理積 AND）を記述する
-2. **`Wallet`**（残高を管理する構造体）
-   - `deposit(&mut self, amount: u64)`：オーバーフロー（Overflow）防止の `requires` と残高加算の `ensures`
+1. **`BoundedCounter`（`impl Model` なし・`pub` フィールド版：値が上限 `max` 以下に収まるカウンター）**
+   - `#[derive(Drop)]` を付与し、`ghost` フィールドで型不変条件 `count ≤ max` を宣言する
+   - `increment(&mut self)` に `requires { self.old.count < self.old.max }` と `ensures { (self.new.count ≡ self.old.count + 1) × (self.new.max ≡ self.old.max) }` を記述する
+   - 💡 **Rattle ならではのポイント**：`impl Model` を使わずに公開契約や他クレートへ不変条件を見せる場合はフィールドを `pub` にします（非公開フィールドの不変条件は他クレートから隠蔽されます。参照：[`statements/README.md#invariants`](https://github.com/anthropics/rattle/blob/main/rattle/compiler/proving/statements/README.md#invariants)）。通常の Rust だと `pub` フィールドは外部から不正値で壊される懸念がありますが、**Rattle ではフィールドへの直接代入にも `ghost` 不変条件の証明義務が課されるため、`count > max` になる書き込み自体がコンパイルエラーになります**。
+2. **`Wallet`（非公開フィールド `cents` ＋ `impl Model` 版：内部表現を隠蔽する残高構造体）**
+   - `deposit(&mut self, amount: u64)`：オーバーフロー（`2 ^ 64`）防止の `requires` と残高加算の `ensures`
    - `withdraw(&mut self, amount: u64)`：残高不足（アンダーフロー）防止の `requires` と残高減算の `ensures`
 
-書き終えたらセルフチェックを実行し、[`solutions/step04_invariants/`](../solutions/step04_invariants/) の解答例と照合しましょう。
+<details>
+<summary>ローカル CLI でセルフチェックする場合のコマンド</summary>
 
 ```sh
 # macOS / Linux（Windows は python3 → python）
 python3 scripts/check_exercises.py --step 4
 ```
+
+</details>
 
 ---
 

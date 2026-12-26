@@ -112,18 +112,17 @@ pub fn get_byte(bytes: &amp;[u8], i: usize) -&gt; u8
 {
     bytes[i]
 }</code></pre></div>
-<ul><li><code>bytes</code> は <code>&amp;[u8]</code>（参照）なので契約では <code>bytes.now</code>（型は <code>List ℕ</code>）として参照します。</li><li>戻り値は <code>u8</code>（参照ではなく値そのもの）なので、<code>.now</code> を付けずに <code>result</code> と書きます。</li><li><code>requires { i &lt; length bytes.now }</code> を忘れると、<code>bytes[i]</code> の箇所で「境界内であることを証明できない」というコンパイルエラーになります。</li></ul>
+<ul><li><code>bytes</code> は <code>&amp;[u8]</code>（参照）なので契約では <code>bytes.now</code>（型は <code>List ℕ</code>）として参照します。</li><li>戻り値は <code>u8</code>（参照ではなく値そのもの）なので、<code>.now</code> を付けずに <code>result</code> と書きます。</li><li>コンパイラ内部では <code>bytes[i]</code> から <code>get_elem? bytes.now i ≡ Some v</code>（<code>native.List</code>）という事実が生成されます。<code>specs/Lib.antt</code> で <code>IsAt xs i x = get_elem? xs i ≡ some x</code>（<code>abbrev</code>）と定義しておけば、<code>specs.IsAt bytes.now i result</code> と簡潔に書けて自動タクティクも中身を展開できます。</li><li><code>requires { i &lt; length bytes.now }</code> を忘れると、<code>bytes[i]</code> の箇所で境界ゴール（<code>in_bounds-...</code>）を証明できずコンパイルエラーになります。</li></ul>
 <h3>部分スライス <code>&amp;a[i..j]</code> の証明義務（Proof Obligation）</h3>
 <p><code>&amp;a[i..j]</code> を安全に使うには、以下の証明義務を満たす必要があります（参照：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L197" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md#L197</code></a>）。</p>
 <ul><li><code>i ≤ j</code></li><li><code>j ≤ length a.now</code></li><li>文字列スライス <code>&amp;str</code> の場合は、さらに <code>i</code> と <code>j</code> が UTF-8 の文字境界（Code Point Boundary）であること</li></ul>
 <hr />
-<h2>✏️ Step 3 演習：安全なスライス関数の契約を書こう！</h2>
-<blockquote class="study-quote"><p>※ 以下の演習は、公式の境界証明ルールに沿って本教材で独自作成した学習用課題です。</p></blockquote>
-<p><a href="../index.html#exercise/step03_safe_slice/src/lib.rt" class="int-link"><code>exercises/step03_safe_slice/src/lib.rt</code></a> を開き、<code>TODO</code> を埋めてみましょう。</p>
+<h2>✏️ Step 3 演習：安全なスライス関数の契約を書く</h2>
+<blockquote class="study-quote"><p>※ 以下の演習は、公式の境界証明ルールに沿って作成した学習用課題です（<code>specs/Lib.antt</code> の <code>IsAt</code> もクレート内に同梱しています）。</p></blockquote>
+<p>ブラウザ版では下のボタンまたは <strong>「✏️ 演習」タブ</strong> から、ローカルでは <a href="../index.html#exercise/step03_safe_slice/src/lib.rt" class="int-link"><code>exercises/step03_safe_slice/src/lib.rt</code></a> を開いて <code>TODO</code> を埋めてください。</p>
 <ol><li><strong><code>first(xs: &amp;[u8]) -&gt; u8</code></strong>：空でないスライスの先頭要素（<code>xs[0]</code>）を返す関数の契約</li><li><strong><code>last(xs: &amp;[u8]) -&gt; u8</code></strong>：空でないスライスの末尾要素（<code>xs[xs.len() - 1]</code>）を返す関数の契約（<code>xs.len() - 1</code> のアンダーフロー / Underflow も同時に防止）</li><li><strong><code>subslice(xs: &amp;[u8], start: usize, end: usize) -&gt; &amp;[u8]</code></strong>：<code>&amp;xs[start..end]</code> を安全に返す関数の <code>requires</code> と <code>ensures</code>（返却スライスの長さ保証）</li></ol>
-<p>書き終えたらセルフチェックを実行し、<a href="../index.html#exercise/step03_safe_slice/src/lib.rt" class="int-link"><code>solutions/step03_safe_slice/</code></a> と見比べてみましょう。</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">sh</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-sh"># macOS / Linux（Windows は python3 → python）
-python3 scripts/check_exercises.py --step 3</code></pre></div>
+<details class="study-details"><summary>ローカル CLI でセルフチェックする場合のコマンド</summary><div class="details-body"><div class="code-block"><div class="code-header"><span class="code-lang">sh</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-sh"># macOS / Linux（Windows は python3 → python）
+python3 scripts/check_exercises.py --step 3</code></pre></div></div></details>
 <hr />
 <h3>📚 このステップの公式参照元</h3>
 <ul><li><a href="https://github.com/anthropics/rattle/blob/main/README.md#L26-L36" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a>（<code>Vec::at</code> の契約と境界チェック省略）</li><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/README.md#L8" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/README.md</code></a>（<code>unsafe</code> ブロックの検証）</li><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L99" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a>（<code>.now</code> の説明）・<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L197" target="_blank" rel="noopener noreferrer" class="ext-link"><code>#L197</code></a>（<code>a[i]</code>・<code>&amp;a[i..j]</code>・UTF-8 文字境界の証明義務）</li></ul>

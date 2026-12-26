@@ -1,6 +1,6 @@
 // ============================================================
 // Step 3 解答例: スライスのゼロコスト境界証明（.now と length）
-// ※ `specs.IsAt` は `examples/step03_safe_vec/specs/Lib.antt` の定義を前提としています。
+// ※ `specs.IsAt` は同フォルダの `specs/Lib.antt`（`get_elem? xs i ≡ some x`）で定義されています。
 // ============================================================
 
 // 【課題 3-1】先頭要素 first
@@ -29,7 +29,7 @@ pub fn last(xs: &[u8]) -> u8
 // 解説: 論理 AND は `×` を使います。戻り値は参照 `&[u8]` なので `result.now` を参照します。
 #[total]
 pub fn subslice(xs: &[u8], start: usize, end: usize) -> &[u8]
-    requires { start ≤ end × end ≤ length xs.now }
+    requires { (start ≤ end) × (end ≤ length xs.now) }
     ensures { length result.now ≡ end - start }
 {
     &xs[start..end]

@@ -67,7 +67,7 @@ my_crate/
 
 ---
 
-## 3. 最小クレートの全体像を見てみよう
+## 3. 最小クレートの全体像
 
 公式テスト（[`rattle/tests/programs/separate/a/`](https://github.com/anthropics/rattle/tree/main/rattle/tests/programs/separate/a)／手元では `vendor/rattle/rattle/tests/programs/separate/a/`）をもとにした最小例を [`examples/step02_max/`](../examples/step02_max/) に用意しています。ここでは全体のつながりだけ掴めば十分です（文法の詳細は Step 2 で解説します）。
 

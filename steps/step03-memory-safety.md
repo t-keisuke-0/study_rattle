@@ -92,7 +92,8 @@ pub fn get_byte(bytes: &[u8], i: usize) -> u8
 
 - `bytes` は `&[u8]`（参照）なので契約では `bytes.now`（型は `List ℕ`）として参照します。
 - 戻り値は `u8`（参照ではなく値そのもの）なので、`.now` を付けずに `result` と書きます。
-- `requires { i < length bytes.now }` を忘れると、`bytes[i]` の箇所で「境界内であることを証明できない」というコンパイルエラーになります。
+- コンパイラ内部では `bytes[i]` から `get_elem? bytes.now i ≡ Some v`（`native.List`）という事実が生成されます。`specs/Lib.antt` で `IsAt xs i x = get_elem? xs i ≡ some x`（`abbrev`）と定義しておけば、`specs.IsAt bytes.now i result` と簡潔に書けて自動タクティクも中身を展開できます。
+- `requires { i < length bytes.now }` を忘れると、`bytes[i]` の箇所で境界ゴール（`in_bounds-...`）を証明できずコンパイルエラーになります。
 
 ### 部分スライス `&a[i..j]` の証明義務（Proof Obligation）
 
@@ -104,22 +105,25 @@ pub fn get_byte(bytes: &[u8], i: usize) -> u8
 
 ---
 
-## ✏️ Step 3 演習：安全なスライス関数の契約を書こう！
+## ✏️ Step 3 演習：安全なスライス関数の契約を書く
 
-> ※ 以下の演習は、公式の境界証明ルールに沿って本教材で独自作成した学習用課題です。
+> ※ 以下の演習は、公式の境界証明ルールに沿って作成した学習用課題です（`specs/Lib.antt` の `IsAt` もクレート内に同梱しています）。
 
-[`exercises/step03_safe_slice/src/lib.rt`](../exercises/step03_safe_slice/src/lib.rt) を開き、`TODO` を埋めてみましょう。
+ブラウザ版では下のボタンまたは **「✏️ 演習」タブ** から、ローカルでは [`exercises/step03_safe_slice/src/lib.rt`](../exercises/step03_safe_slice/src/lib.rt) を開いて `TODO` を埋めてください。
 
 1. **`first(xs: &[u8]) -> u8`**：空でないスライスの先頭要素（`xs[0]`）を返す関数の契約
 2. **`last(xs: &[u8]) -> u8`**：空でないスライスの末尾要素（`xs[xs.len() - 1]`）を返す関数の契約（`xs.len() - 1` のアンダーフロー / Underflow も同時に防止）
 3. **`subslice(xs: &[u8], start: usize, end: usize) -> &[u8]`**：`&xs[start..end]` を安全に返す関数の `requires` と `ensures`（返却スライスの長さ保証）
 
-書き終えたらセルフチェックを実行し、[`solutions/step03_safe_slice/`](../solutions/step03_safe_slice/) と見比べてみましょう。
+<details>
+<summary>ローカル CLI でセルフチェックする場合のコマンド</summary>
 
 ```sh
 # macOS / Linux（Windows は python3 → python）
 python3 scripts/check_exercises.py --step 3
 ```
+
+</details>
 
 ---
 

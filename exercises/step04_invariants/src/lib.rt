@@ -6,18 +6,20 @@
 
 use std::marker::Model;
 
-// 【課題 4-1】上限 max を超えないカウンタ BoundedCounter
+// 【課題 4-1】上限 max を超えないカウンタ BoundedCounter（Model なし・公開フィールド版）
+// ※ Model を定義しない構造体で `pub fn` の契約や他クレートに不変条件を公開するためフィールドを `pub` にしています。
+//   （Rattle ではフィールドが `pub` でも、不正な値を書き込むコードは ghost 不変条件の証明義務違反で拒否されます）
 // TODO: Rust と同じようにスコープ終了時に破棄できるよう `#[derive(Drop)]` を付けよう
 pub struct BoundedCounter {
-    count: u64,
-    max: u64,
-    // TODO: `count ≤ max` を常に保つ ghost フィールド `within` を追加しよう
+    pub count: u64,
+    pub max: u64,
+    // TODO: `count ≤ max` を常に保つ ghost フィールド（例: `ghost within: { count ≤ max },`）を追加しよう
 }
 
 impl BoundedCounter {
     #[total]
     pub fn new(max: u64) -> BoundedCounter
-        ensures { result.count ≡ 0 × result.max ≡ max }
+        ensures { (result.count ≡ 0) × (result.max ≡ max) }
     {
         BoundedCounter { count: 0, max }
     }
