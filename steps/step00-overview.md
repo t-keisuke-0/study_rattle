@@ -11,7 +11,6 @@
 > | 形式検証（Formal Verification） | プログラムが仕様を満たすことを、数学的証明で静的に検証する手法 |
 > | 仕様（Specification / spec） | プログラムが満たすべき振る舞い（What）の数学的定義 |
 > | 証明支援系（Proof Assistant） | 仕様と証明を記述し、論理的飛躍がないかを機械検証するツール（Rattle では AnTT） |
-> | 証明支援系（Proof Assistant） | 仕様と証明を書き、抜け漏れやごまかしがないか自動で検証してくれるツール（Rattle では AnTT） |
 > | 形式モデル（Formal Model） | CPU 命令や OS の振る舞いを数式として厳密に定義したもの |
 > | 信頼ベース（Trusted Computing Base / TCB） | 検証の土台として「正しいと仮定する」必要がある最小限の範囲 |
 > | 研究プレビュー（Research Preview） | 研究目的の公開版。セキュリティ監査未実施・本番利用非推奨 |
