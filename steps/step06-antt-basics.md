@@ -1,7 +1,6 @@
 # Step 6：証明チェッカー AnTT 入門（依存型とパス型 `≡`）
 
-**このステップでは、Rattle の検証エンジンである証明支援系 AnTT の基礎文法と、「等しさ（`≡`）」を証明する独特の仕組み（パス型）を実際に体験します。**
-**普段 Rattle を使うだけなら AnTT の証明を手書きする場面は多くありませんが、仕様（`specs/`）やエラーメッセージを読む上でここを押さえると一気に視界が開けます。**
+Rattle の検証エンジンである証明支援系 **AnTT** の基礎文法と、「等しさ（`≡`）」を証明するパス型の仕組みを確認します。普段 Rattle を書くだけなら AnTT の証明を手書きする頻度は多くありませんが、`specs/` の定義やエラーメッセージを読む土台になります。
 
 > 🎯 **このステップのゴール**
 > - 証明チェッカー **AnTT** の基本構文と、スペース・Unicode 記号まわりの重要なルールを押さえる
@@ -132,6 +131,22 @@ my-fun-ext h = λ i x. h x i
 - **`?`（ホール / Hole）**：未完成の箇所に `?` を置いて `antt check --allow-holes FILE` を実行すると、現在のコンテキスト（利用可能な前提）とゴール（`⊢ ...` で表される求める型）が表示されます。
 - **`{! e !}`（プローブ / Probe）**：候補となる式 `e` を入れてチェックすると、ゴールと型が一致するか・どこが不一致かを報告してくれます。一致すれば `{!` と `!}` を外すだけで完了です。
 
+公式入門書（[`antt/docs/primer.md#L131-L141`](https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L131-L141)）に掲載されている実際のプローブ出力例を見てみましょう（`{! hu u !}` を試した場面）：
+
+```text
+src/Holes.antt:19:49: goal ? in `unit_right₃`
+    A : Type ℓ
+    ◌⊓◌ : A → A → A
+    𝓜 : IsMeet A ◌⊓◌
+    u : A
+    hu : IsUnit ◌⊓◌ u
+    a : A
+  ⊢ u ⊓ a ≡ a
+  the term in the hole does not fit: expected type `u ⊓ a ≡ ?7 A ◌⊓◌ 𝓜 u hu a`, but this has type `u ⊓ u ≡ u` — here `?7` is the implicit argument {c} of `◌∙◌` (introduced at 19:36)
+```
+
+`⊢` より上のインデント行が今使える前提（コンテキスト）、`⊢ u ⊓ a ≡ a` が求めるゴール、最後の行が「候補式 `hu u` の型 `u ⊓ u ≡ u` が期待される型とどうズレているか」を示しています。
+
 ### ② 主要タクティク（Tactic）一覧
 
 AnTT には Lean のような `by` ブロック構文はなく、タクティクも通常の式（項）として直接記述します（参照：[`antt/docs/primer.md#L51`](https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L51)・[`#L818`](https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L818)・[`#L850`](https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L850)／`auto` は [`rattle/compiler/proving/derivation/README.md#L76`](https://github.com/anthropics/rattle/blob/main/rattle/compiler/proving/derivation/README.md#L76)）。
@@ -161,11 +176,11 @@ antt report FILE                # チェック結果とステップ数を JSON �
 
 ---
 
-## ✏️ Step 6 演習：AnTT で仕様とパス型 `≡` の証明を書いてみよう！
+## ✏️ Step 6 演習：AnTT で仕様とパス型 `≡` の証明を書く
 
 > ※ 以下の演習は、公式入門書 [`antt/docs/primer.md`](https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L945) のパス証明に沿って本教材で作成した練習課題です。
 
-[`exercises/step06_antt_paths/Paths.antt`](../exercises/step06_antt_paths/Paths.antt) を開き、`TODO` を埋めてみましょう。
+ブラウザ版では下のボタンまたは **「✏️ 演習」タブ** から、ローカルでは [`exercises/step06_antt_paths/Paths.antt`](../exercises/step06_antt_paths/Paths.antt) を開いて `?` / `TODO` を埋めてください。
 
 1. `smaller : ℕ → ℕ → ℕ`（2 つの自然数の小さい方を返す `abbrev` 仕様定義）
 2. `my-refl`（定数パスによる反射律の証明）
@@ -175,12 +190,15 @@ antt report FILE                # チェック結果とステップ数を JSON �
 
 > 💡 **ヒント**：迷ったら「`i = 0` と `i = 1` を代入したとき、両端が求める型と一致するか？」を確認してください。
 
-書き終えたらチェックし、[`solutions/step06_antt_paths/`](../solutions/step06_antt_paths/) で解答と解説を確認しましょう。
+<details>
+<summary>ローカル CLI でセルフチェックする場合のコマンド</summary>
 
 ```sh
 # macOS / Linux（Windows は python3 → python）
 python3 scripts/check_exercises.py --step 6
 ```
+
+</details>
 
 ---
 

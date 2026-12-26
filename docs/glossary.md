@@ -129,7 +129,7 @@
 ### トレイト（Trait）
 - **要約**：Rust / Rattle における「型が実装すべきメソッドの仕様」です（他言語の `interface` に近い仕組み）。
 - **Rattle での役割**：`impl Model for T` のように構造体の数学モデルを定義したり、トレイト自体に `ghost` メンバーや契約を持たせたりできます。
-- **参照**：[`rattle/docs/REFERENCE.md`](https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L232)
+- **参照**：[`rattle/docs/REFERENCE.md`](https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L238-L246)
 
 ---
 

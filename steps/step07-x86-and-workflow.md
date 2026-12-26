@@ -42,23 +42,31 @@ Rattle の公式文書 [`rattle/docs/THREAT_MODEL.md`](https://github.com/anthro
 
 - **フロントエンドと AnTT カーネル**：ソース→MIR 変換や高速版 AnTT カーネル自体は TCB に含まれる
 - **`x86-model` と実機の一致**：大規模テストで検証されているが、物理 CPU や Linux カーネル自体にバグがないことは仮定
-- **リソース枯渇によるアボート（Abort）**：スタックオーバーフローや通常のヒープ枯渇はデフォルト契約では除外されない
+- **リソース枯渇によるアボート（特にスタックオーバーフローの空虚な契約成立）**：スタックオーバーフローや通常のヒープ枯渇はデフォルト契約では除外されません
+- **誤解を招く契約パターン（Contracts that mislead）**：パターン内の定数名が警告なしで新規変数束縛になり、意図より弱い契約になるケースがある
 - **FFI（Foreign Function Interface）**：外部 C 関数の契約は公理（Axiom）として無検証で仮定される
-- **無検証ビルド（`--unproved` / `proved = False`）**：一切の保証なし
+- **無検証ビルド（`--unproved` / `proved = False`）**：安全コードを含め一切の保証なし
 - **実行時間・メモリ・サイドチャネル**：実行時間・メモリ使用量・定数時間性（Constant Time / タイミング攻撃耐性）は対象外
+
+> [!WARNING]
+> **実務レビューで絶対に押さえるべき 2 大トラップ（公式 `THREAT_MODEL` より）**
+> 1. **即座にスタックオーバーフローするプログラムは「あらゆる契約」を満たしてしまう**（[`THREAT_MODEL.md#L13`](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md#L13)）
+>    バックエンドの定理はあらゆる関数呼び出しでのスタックオーバーフローを許容しています。そのため、起動直後にスタックを使い潰して落ちるプログラムは、たとえ `#[total]` やどんな `ensures` が付いていても**空虚に（vacuously）契約を満たしたことになってしまいます**。証明が通っても、実際に実行して処理が進行する（make progress）ことの確認は必須です。
+> 2. **契約パターン内の定数名・リテラルは「新規変数の束縛」になり、何でも通ってしまう**（[`THREAT_MODEL_DETAILS.md#L110-L120`](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL_DETAILS.md#L110-L120)）
+>    契約や `specs/` のパターンマッチで `elim result [ Some LIMIT ↦ ... | None ↦ ... ]` や `Some 1u8`、スペースなしの `x∷[]` と書くと、コンパイラは**警告を一切出さずに `LIMIT` や `x∷[]` を新しい変数名として束縛し、どんな `Some` やリストにもマッチさせてしまいます**。定数と比較するときはパターンではなく `result ≡ Some types.LIMIT` と等式で書く必要があります。
 
 <details>
 <summary>もっと詳しく（読み飛ばして OK）：公式 THREAT_MODEL.md の 7 項目</summary>
 
 ※ 以下は [`rattle/docs/THREAT_MODEL.md`](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md#L19-L60) および [`antt/README.md#L67`](https://github.com/anthropics/rattle/blob/main/antt/README.md#L67) に基づく要約です。
 
-1. **ソース → MIR 変換（フロントエンド / Frontend）**：表面言語の意味論が未定義のため TCB に含まれます（ただし AnTT 呼び出し部を除き、フロントエンド自身のメモリ安全性は証明済み）。また最終的な `rattle` 実行ファイル自体は AnTT と musl を静的リンクし、無検証でビルドされます。
-2. **AnTT 本体（Rust 実装）**：実用版の高速カーネル（Kernel）・エラボレータ・キャッシュは未検証の Rust コードです（なお `antt-core` の低速版カーネル規則には Aeneas による検証用モデルが存在します）。
+1. **ソース → MIR 変換（フロントエンド / Frontend）**：表面言語の意味論が未定義のため TCB に含まれます（ただし AnTT 呼び出し部を除き、フロントエンド自身のメモリ安全性は証明済み）。また最終的な `rattle` 実行ファイル自体は AnTT と musl を静的リンクし、無検証でビルドされます。フロントエンドにはメソッド解決などの既知のミスコンパイルも残っており、証明は「ソースの見た目」ではなく「生成された MIR」に対して行われます。
+2. **AnTT 本体（Rust 実装）**：実用版の高速カーネル（Kernel）・エラボレータ・キャッシュは未検証の Rust コードであり、カーネルを 1 行ずつ通読した人間はまだいません（なお `antt-core` の低速版カーネル規則には Aeneas による検証用モデルが存在します）。
 3. **`x86-model` と実ハードウェアの一致**：Linux 起動や GCC・Doom 実行レベルでテストされていますが、実 CPU / Linux カーネルにバグがなく、デバッガ（Debugger）や `/proc` 経由のメモリ改ざんがないこと等が実行環境前提となります。
-4. **リソース枯渇によるアボート（Abort）**：スタックオーバーフロー（`SIGTRAP`）、通常のヒープ枯渇、スレッド枯渇、過度に深いジェネリクスや巨大型による停止はデフォルト契約では防げません（ヒープ枯渇は専用の制限記述と `try_` 系 API で防止可能）。
+4. **リソース枯渇によるアボート（Abort）**：スタックオーバーフロー（`SIGTRAP`）、通常のヒープ枯渇、スレッド枯渇、過度に深いジェネリクスや巨大型による停止はデフォルト契約では防げません（ヒープ枯渇は `specs/Allows.antt` 等の制限記述と `try_` 系 API で防止可能）。
 5. **FFI（外部関数呼び出し）**：宣言された契約が公理として扱われ、1 つでも誤った公理があればメモリ安全性を含む全保証が崩れます（最終バイナリの定理も FFI 呼び出しをカバーしません）。
-6. **`proved = False` / `rattle build --unproved`**：証明をスキップしたビルドには安全コードを含め何の保証もありません。
-7. **時間・メモリ・サイドチャネル（Side Channel）・既知の穴**：実行時間や定数時間性（Constant Time）は保証対象外です。研究プレビューゆえ、古いキャッシュ、誤解を招く契約パターン、フロントエンドの既知の不具合等も [`THREAT_MODEL.md`](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) に明記されています。
+6. **`proved = False` / `rattle build --unproved`**：証明をスキップしたビルドには安全コードを含め何の保証もありません。また未リンクのライブラリ単体では一部の検証が走りません。
+7. **時間・メモリ・サイドチャネル（Side Channel）・既知の穴**：実行時間や定数時間性（Constant Time）は保証対象外です。また `Cell` / `Mutex` / アトミック変数の中身は契約から見えず任意の 2 つが等しいとみなされる点（`ensures { result ≡ a }` が別の `Cell` `b` を返しても成立する点）なども [`THREAT_MODEL_DETAILS.md`](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL_DETAILS.md#L145-L150) に列挙されています。
 
 </details>
 
@@ -171,13 +179,13 @@ bazel run //PACKAGE:NAME.dev -- --only PREFIX
 
 ---
 
-## 🎓 Step 7 総合演習：契約レビューで「仕様の抜け穴」を見抜こう！
+## 🎓 Step 7 総合演習：契約レビューで「仕様の抜け穴」を見抜く
 
-> ※ 以下の 3 問は、公式の契約ルール（[`GUIDE.md#L197`](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L197)・[`Prelude.antt#L7`](https://github.com/anthropics/rattle/blob/main/rattle/logic/generated/src/Prelude.antt#L7)・[`#L25`](https://github.com/anthropics/rattle/blob/main/rattle/logic/generated/src/Prelude.antt#L25)）を踏まえて本教材で独自作成したレビュー演習です。
+> ※ 以下の 4 問は、公式の契約ルールと既知の落とし穴（[`GUIDE.md#L197`](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L197)・[`Prelude.antt#L7`](https://github.com/anthropics/rattle/blob/main/rattle/logic/generated/src/Prelude.antt#L7)・[`THREAT_MODEL_DETAILS.md#L114`](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL_DETAILS.md#L114)）を踏まえて作成したレビュー演習です。
 
 Rattle による開発では、**人間が契約と仕様の抜け穴（仕様バグ）を見抜く力**が最も重要です。AnTT は「書かれた契約が実装と一致しているか」は厳密に検証しますが、**「その契約が意図した要件を十分に言い尽くしているか」までは判断できない**ためです。
 
-次の 3 つの契約には、それぞれ「抜け穴」または「証明が通らない不備」があります。指摘・修正してみてください。
+次の 4 つの契約には、それぞれ「抜け穴」または「証明が通らない不備」があります。指摘・修正してみてください。
 
 ### 問題 1：ズルが通るソート関数の契約？
 ```rust
@@ -201,31 +209,46 @@ pub fn safe_div(a: u8, b: u8) -> u8
 ### 問題 3：残高の合計が保存される送金関数
 `transfer(from: &mut u64, to: &mut u64, amount: u64)` を設計するとき、必要な `requires`（2 つ）と `ensures`（残高更新と合計保存）を書いてみてください。
 
+### 問題 4：定数と一致することを保証したつもりのパターン契約？
+```rust
+pub const LIMIT: u8 = 100;
+
+#[total]
+pub fn cap_at_limit() -> Option<u8>
+    ensures { elim result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }
+{
+    Some(42) // ← 100 ではなく 42 を返している！
+}
+```
+> 作成者は「必ず `Some(100)` を返す」と約束したつもりですが、実は `Some(42)` を返すバグ実装でも**警告なしで証明が通ってしまいます**。なぜでしょうか？ どう書き直すべきでしょうか？
+
 <details>
 <summary>💡 総合演習の解答・解説を見る</summary>
 
 1. **問題 1 の答え**：
    はい、全要素を `0` で埋めても `IsSorted`（昇順）は真になるため、**証明が通ってしまいます**。
-   `ensures { specs.IsSorted xs.new × specs.IsPermutation xs.old xs.new }` のように、「**元の配列の順列（Permutation：要素の並べ替え）であること**」を論理積 `×` で併記する必要があります。
-   👉 これが「実装を AI に任せるほど、人間の仕様・契約レビュー能力が最重要になる」理由です。
+   `ensures { specs.IsSorted xs.new × specs.IsPermutation xs.old xs.new }`（または `std.List.Perm`）のように、「**元の配列の順列（Permutation：要素の並べ替え）であること**」を論理積 `×` で併記する必要があります。
 2. **問題 2 の答え**：
-   `b == 0` のときにゼロ除算（Division by Zero）が起こるため、Plain Rattle の `/` 演算子が要求する証明義務 `b ≠ 0` を満たせずコンパイルエラーになります。
+   `b == 0` のときにゼロ除算（Division by Zero）が起こるため、Plain Rattle の `/` 演算子が要求する証明義務（`nonzero_div`：`b ≠ 0`）を満たせずコンパイルエラーになります。
    `requires { 0 < b }`（または `b ≢ 0`）を追加する必要があります。
 3. **問題 3 の答え**：
    - **`requires`（2 つ）**：
      1. `amount ≤ from.old`（送金元のアンダーフロー / Underflow 防止）
      2. `to.old + amount < 2 ^ 64`（送金先の `u64` オーバーフロー / Overflow 防止。Rattle のプレリュード / Prelude では累乗 `2 ^ 64` が利用可能）
    - **`ensures`**：
-     - `from.new ≡ from.old - amount × to.new ≡ to.old + amount`
+     - `(from.new ≡ from.old - amount) × (to.new ≡ to.old + amount)`
      - （この 2 式から合計の保存 `from.new + to.new ≡ from.old + to.old` も自動的に導かれます）
+4. **問題 4 の答え**：
+   AnTT のパターン内でコンストラクタではない名前 `LIMIT` を書くと、定数参照ではなく **「新しい変数 `LIMIT` の束縛（ワイルドカード相当）」として解釈され、任意の `Some(_)` にマッチしてしまう**ためです（参照：[`THREAT_MODEL_DETAILS.md#L114`](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL_DETAILS.md#L114)）。
+   定数と等しいことを契約にする場合は、パターンではなく **`ensures { result ≡ Some types.LIMIT }`** と等式で記述します。
 
 </details>
 
 ---
 
-## 🎉 おつかれさまでした！最後に理解度クイズで総仕上げ
+## 総仕上げ：演習と理解度クイズ
 
-次のコマンドで全演習の進捗チェックと Step 0〜7 の理解度クイズに挑戦してみてください。
+ブラウザ版ではナビの **「✏️ 演習」** と **「❓ クイズ」** から全項目の総復習ができます。ローカル CLI で実行する場合は以下のコマンドが使えます。
 
 ```sh
 # macOS / Linux（Windows PowerShell は python3 → python）

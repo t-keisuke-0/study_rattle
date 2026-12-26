@@ -108,8 +108,8 @@ Rattle では `requires` / `ensures` に加え、パニック可否・停止性�
 | 意味 | Rust 本体 | Rattle の契約（AnTT） | 例 |
 | :--- | :---: | :---: | :--- |
 | 等しい（Equality） | `==` | `≡` | `result ≡ x + y` |
-| かつ（AND） | `&&` | `×` | `lo ≤ result × result ≤ hi` |
-| または（OR） | `\|\|` | `⊎` | `result ≡ x ⊎ result ≡ y` |
+| かつ（AND） | `&&` | `×` | `(lo ≤ result) × (result ≤ hi)` |
+| または（OR） | `\|\|` | `⊎` | `(result ≡ x) ⊎ (result ≡ y)` |
 | ならば（IMPLIES） | — | `→` | `x < y → result ≡ y` |
 | 符号なし整数（`u8` 等） | `u8` | `ℕ`（自然数 / Natural Number） | `x + y < 256` |
 | 符号付き整数（`i32` 等） | `i32` | `ℤ`（専用演算子を使用） | `x <ℤ pos 100`、`pos 0 -ℤ pos 5` |
@@ -134,7 +134,7 @@ Rattle では `requires` / `ensures` に加え、パニック可否・停止性�
 たとえば次の関数はコンパイルが通りません。
 
 ```rust
-// ❌ これだけではコンパイル（証明）が通らない！
+// ❌ これだけではコンパイル（証明）が通らない
 #[total]
 pub fn add_u8(a: u8, b: u8) -> u8
     ensures { result ≡ a + b }
@@ -146,7 +146,7 @@ pub fn add_u8(a: u8, b: u8) -> u8
 これを安全に通すには、**`requires` で呼び出し側に事前条件を課します**。
 
 ```rust
-// ✅ 呼び出し側が a + b < 256 を証明すれば、本体は安全＆ゼロコスト！
+// ✅ 呼び出し側が a + b < 256 を証明すれば、本体は安全＆ゼロコスト
 #[total]
 pub fn add_u8(a: u8, b: u8) -> u8
     requires { a + b < 256 }
@@ -162,28 +162,54 @@ pub fn add_u8(a: u8, b: u8) -> u8
 
 ---
 
-## ✏️ Step 2 演習：契約を書いてみよう！
+## 6. 証明に失敗したとき、Rattle はどう止めるのか？
+
+「証明が通らない」とき、コンパイラは単に失敗するだけでなく **「どの証明ゴールが未解決（open goal）で残ったか」「その地点で何の事実（`known.*`）が使えて、どの反例で崩れるか」** を出力します（参照：[`rattle/compiler/proving/derivation/README.md#L44`](https://github.com/anthropics/rattle/blob/main/rattle/compiler/proving/derivation/README.md#L44)・[`skills/rattle/SKILL.md`](https://github.com/anthropics/rattle/blob/main/skills/rattle/SKILL.md)）。
+
+### ① 事前条件や分岐を間違えたときの未解決ゴールと反例
+
+- 上の `add_u8` で `requires { a + b < 256 }` を書き忘れると、加算に対する **`overflow_add-...`** ゴール（`a + b < 256`）が未解決のまま残り、`omega` / `grind_qf` はゴールを破る具体的な値（例：`a = 255, b = 1` など）とともに `"The goal does not follow"` と拒否します。
+- `max(x, y)` の `if x < y` の中身を誤って `{ x } else { y }` と逆に実装した場合も、`returns` ゴール（`result ≡ specs.larger x y`）が `x = 0, y = 1` などの反例で失敗し、ビルド自体が止まります。
+
+### ② 契約句で Rust の癖を書いたときに出る実際のエラー
+
+`requires { ... }` / `ensures { ... }` の中身は Rust ではなく AnTT として解釈されるため、Rust の書き方を持ち込むと特有の型エラーになります（参照：[`skills/rattle/references/errors.md`](https://github.com/anthropics/rattle/blob/main/skills/rattle/references/errors.md)）。
+
+| やりがちな書き方 | 実際に出るエラーの要旨 | 原因と正しい書き方 |
+| :--- | :--- | :--- |
+| `specs.larger(x, y)` | `a tuple is checked against ℕ` | `(x, y)` が 1 個のタプル引数と解釈される → **`specs.larger x y`** |
+| `xs.len()` | `expected an expression, found )` | メソッド呼び出し構文 `()` はない → **`length xs.now`** |
+| `ensures { is_ok }`（`bool` 値） | `expected type Type ?ℓ0, but this has type Bool` | `Bool` は命題（型）ではない → **`ensures { is_ok ≡ true }`** |
+| `x+y` / `a<=b` | 未定義識別子エラー（`Scope`） | スペースなしは 1 単語扱い、ASCII `<=` は非対応 → **`x + y`** / **`a ≤ b`** |
+
+---
+
+## ✏️ Step 2 演習：契約を書いてみよう
 
 > ※ 以下の演習は、公式構文に沿って本教材で独自作成した学習用課題です（`midpoint` の `prove!` 構文は [`GUIDE.md#L171`](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L171) の例を参考にしています）。
 
-[`exercises/step02_contracts/src/lib.rt`](../exercises/step02_contracts/src/lib.rt) と [`exercises/step02_contracts/specs/Lib.antt`](../exercises/step02_contracts/specs/Lib.antt) を開き、`TODO` 箇所を埋めてみましょう。
+ブラウザで読んでいる場合は、画面下のボタンまたはナビの **「✏️ 演習」タブ** からその場で編集・採点できます。ローカル環境では [`exercises/step02_contracts/src/lib.rt`](../exercises/step02_contracts/src/lib.rt) と [`exercises/step02_contracts/specs/Lib.antt`](../exercises/step02_contracts/specs/Lib.antt) の `TODO` を埋めてください。
 
-扱う関数は 3 つです：
 1. **`safe_sub(a: u8, b: u8) -> u8`**：アンダーフローしない引き算（`requires` と `ensures` を書く）
 2. **`midpoint(a: u8, b: u8) -> u8`**：`a / 2 + b / 2` がオーバーフローしないことを `prove!` を使って示す
 3. **`clamp(x: u8, lo: u8, hi: u8) -> u8`**：`x` を `[lo, hi]` の範囲に収める関数（`requires` と `ensures`、および `specs/Lib.antt` の仕様定義）
 
-書き終えたら以下でセルフチェックし、[`solutions/step02_contracts/`](../solutions/step02_contracts/) と比較してみてください。
+<details>
+<summary>ローカル CLI でセルフチェックする場合のコマンド</summary>
 
 ```sh
 # macOS / Linux（Windows は python3 → python）
 python3 scripts/check_exercises.py --step 2
 ```
 
+</details>
+
 ---
 
 ### 📚 このステップの公式参照元
 - [`rattle/docs/GUIDE.md`](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)（契約と `max` 例 `#L50-L71`・4 属性 `#L86`・`prove!` `#L171`・演算子の証明義務 `#L197`）
 - [`rattle/docs/REFERENCE.md`](https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md)（契約構文・符号付き整数 `ℤ` `#L96-L113`）
+- [`rattle/compiler/proving/derivation/README.md`](https://github.com/anthropics/rattle/blob/main/rattle/compiler/proving/derivation/README.md#L44)（`overflow_add` / `in_bounds` 等のゴール命名規則）
+- [`skills/rattle/references/errors.md`](https://github.com/anthropics/rattle/blob/main/skills/rattle/references/errors.md)（契約句での典型エラーと対処表）
 
 ⬅️ 前へ：[Step 1：コード・仕様・証明を 3 フォルダに分ける理由](./step01-project-structure.md) ｜ ➡️ 次へ：[Step 3：配列の境界チェックをゼロコスト化する（`.now` と `Vec::at`）](./step03-memory-safety.md)
