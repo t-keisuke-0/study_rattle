@@ -245,8 +245,8 @@
         fn: checkClause("last", "ensures", [/\bspecs\.IsAt\s+xs\.now\s+\(length\s+xs\.now\s+-\s+1\)\s+result\b/m], "last に `ensures { specs.IsAt xs.now (length xs.now - 1) result }` を書きましょう。"),
       },
       {
-        label: "subslice の requires（start ≤ end × end ≤ length xs.now）",
-        fn: checkClause("subslice", "requires", [/\bstart\s+≤\s+end\b/m, /\s×\s/m, /\bend\s+≤\s+length\s+xs\.now\b/m], "subslice に `requires { start ≤ end × end ≤ length xs.now }` を書きましょう。"),
+        label: "subslice の requires（(start ≤ end) × (end ≤ length xs.now)）",
+        fn: checkClause("subslice", "requires", [/\bstart\s+≤\s+end\b/m, /\s×\s/m, /\bend\s+≤\s+length\s+xs\.now\b/m], "subslice に `requires { (start ≤ end) × (end ≤ length xs.now) }` を書きましょう。"),
       },
       {
         label: "subslice の ensures（result.now の長さ）",
@@ -275,7 +275,7 @@
             /(?:\bself\.new\.count\s+≡\s+self\.old\.count\s+\+\s+1\b|\bself\.old\.count\s+\+\s+1\s+≡\s+self\.new\.count\b)/m,
             /\s×\s/m,
             /(?:\bself\.new\.max\s+≡\s+self\.old\.max\b|\bself\.old\.max\s+≡\s+self\.new\.max\b)/m,
-          ], "increment に `ensures { self.new.count ≡ self.old.count + 1 × self.new.max ≡ self.old.max }` を書きましょう。")
+          ], "increment に `ensures { (self.new.count ≡ self.old.count + 1) × (self.new.max ≡ self.old.max) }` を書きましょう。")
         ),
       },
       {

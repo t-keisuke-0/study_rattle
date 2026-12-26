@@ -31,7 +31,7 @@ Upstream repository: https://github.com/anthropics/rattle (Apache License 2.0)
    - examples/step06_antt_paths/Paths.antt (AnTT path examples inspired by `antt/docs/primer.md`)
    - exercises/step02_contracts/src/lib.rt & solutions/step02_contracts/src/lib.rt (`midpoint` adapts the `prove!` snippet from `rattle/docs/GUIDE.md`)
    - exercises/step06_antt_paths/Paths.antt & solutions/step06_antt_paths/Paths.antt (AnTT path exercises inspired by `antt/docs/primer.md`)
-   - steps/step00-overview.md through steps/step07-x86-and-workflow.md (short quoted code snippets and verbatim documentation excerpts from upstream `README.md`, `rattle/README.md`, `rattle/docs/GUIDE.md`, `rattle/docs/REFERENCE.md`, `rattle/docs/THREAT_MODEL.md`, and `antt/docs/primer.md`)
+   - steps/step00-overview.md through steps/step07-x86-and-workflow.md (short quoted code snippets and verbatim documentation excerpts from upstream `README.md`, `rattle/README.md`, `rattle/docs/GUIDE.md`, `rattle/docs/REFERENCE.md`, `rattle/docs/THREAT_MODEL.md`, `rattle/docs/THREAT_MODEL_DETAILS.md`, `rattle/compiler/proving/derivation/README.md`, `rattle/compiler/proving/statements/README.md`, `skills/rattle/SKILL.md`, `skills/rattle/references/errors.md`, and `antt/docs/primer.md`)
 
 2. Attribution for the 7-line `Vec::at` illustrative snippet quoted from
    `anthropics/rattle` README.md (linked upstream to `rattle/tests/programs/vec/vec/src/lib.rt`,

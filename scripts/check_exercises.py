@@ -365,12 +365,12 @@ SPECS: List[FileSpec] = [
                 ),
             ),
             CheckItem(
-                "subslice の requires（start ≤ end × end ≤ length xs.now）",
+                "subslice の requires（(start ≤ end) × (end ≤ length xs.now)）",
                 check_clause(
                     "subslice",
                     "requires",
                     [r"\bstart\s+≤\s+end\b", r"\s×\s", r"\bend\s+≤\s+length\s+xs\.now\b"],
-                    "subslice に `requires { start ≤ end × end ≤ length xs.now }` を書きましょう。",
+                    "subslice に `requires { (start ≤ end) × (end ≤ length xs.now) }` を書きましょう。",
                 ),
             ),
             CheckItem(
@@ -424,7 +424,7 @@ SPECS: List[FileSpec] = [
                             r"\s×\s",
                             r"(?:\bself\.new\.max\s+≡\s+self\.old\.max\b|\bself\.old\.max\s+≡\s+self\.new\.max\b)",
                         ],
-                        "increment に `ensures { self.new.count ≡ self.old.count + 1 × self.new.max ≡ self.old.max }` を書きましょう。",
+                        "increment に `ensures { (self.new.count ≡ self.old.count + 1) × (self.new.max ≡ self.old.max) }` を書きましょう。",
                     )(code),
                 ),
             ),

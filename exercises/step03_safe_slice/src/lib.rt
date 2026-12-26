@@ -31,7 +31,7 @@ pub fn last(xs: &[u8]) -> u8
 //         戻り値も参照 `&[u8]` なので、`result.now` の長さが `end - start` になることを保証しよう！
 #[total]
 pub fn subslice(xs: &[u8], start: usize, end: usize) -> &[u8]
-    // TODO: start ≤ end × end ≤ length xs.now を requires に書く
+    // TODO: (start ≤ end) × (end ≤ length xs.now) を requires に書く
     // TODO: length result.now ≡ end - start を ensures に書く
 {
     &xs[start..end]

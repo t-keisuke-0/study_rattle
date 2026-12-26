@@ -227,7 +227,7 @@ pub fn cap_at_limit() -> Option<u8>
 
 1. **問題 1 の答え**：
    はい、全要素を `0` で埋めても `IsSorted`（昇順）は真になるため、**証明が通ってしまいます**。
-   `ensures { specs.IsSorted xs.new × specs.IsPermutation xs.old xs.new }`（または `std.List.Perm`）のように、「**元の配列の順列（Permutation：要素の並べ替え）であること**」を論理積 `×` で併記する必要があります。
+   `ensures { (specs.IsSorted xs.new) × (specs.IsPermutation xs.old xs.new) }`（または `std.List.Perm`）のように、「**元の配列の順列（Permutation：要素の並べ替え）であること**」を論理積 `×` で併記する必要があります。
 2. **問題 2 の答え**：
    `b == 0` のときにゼロ除算（Division by Zero）が起こるため、Plain Rattle の `/` 演算子が要求する証明義務（`nonzero_div`：`b ≠ 0`）を満たせずコンパイルエラーになります。
    `requires { 0 < b }`（または `b ≢ 0`）を追加する必要があります。

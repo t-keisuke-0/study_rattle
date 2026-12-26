@@ -35,6 +35,17 @@ AnTT は Anthropic が Rattle のために開発した **依存型証明支援�
 
 つまり「ある定理を証明する」ことは、**「その定理を表す型シグネチャに対して、型エラーなく通る関数実装を 1 つ書くこと」**そのものです。
 
+### 一般プログラミング言語からの読み替え（関数型が初めての方へ）
+
+この先に出てくる AnTT 独特の記号は、普段使っている言語に置き換えるとシンプルに読めます。
+
+| AnTT の書き方 | 普段の言語でのイメージ（TS / Rust / Python） | ポイント |
+| :--- | :--- | :--- |
+| `{A : Type 0}` / `{x : A}` | ジェネリクス `<A>`（型推論で省略可） | 波カッコ `{...}` は呼び出し時に省略できる**暗黙引数** |
+| `A → B → C` | `(a: A, b: B) => C` | 引数を 1 つずつ取るカリー化表記（実質「2 引数で `C` を返す関数」） |
+| `(x : A) → P x` | 引数の**値 `x`** を戻り値型の中で使う関数 | `x` に応じて戻り値の型（命題）が変わる依存関数型 |
+| `λ i. e` / `λ i x. e` | `i => e` / `(i, x) => e`（`lambda i: e`） | 無名関数（ラムダ式）。引数名と本体を `.` で区切る |
+
 ### 最初に押さえる 5 つの構文ルール
 
 AnTT は一般的な C/Rust 系言語と字句ルールが異なります。特に**スペースの扱い**はつまずきやすいので先に確認しましょう（参照：[`antt/docs/primer.md#L343`](https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L343)・[`#L359`](https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L359)・[`#L901`](https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L901)）。

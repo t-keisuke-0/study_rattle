@@ -20,7 +20,7 @@ pub struct BoundedCounter {
 impl BoundedCounter {
     #[total]
     pub fn new(max: u64) -> BoundedCounter
-        ensures { result.count ≡ 0 × result.max ≡ max }
+        ensures { (result.count ≡ 0) × (result.max ≡ max) }
     {
         BoundedCounter { count: 0, max }
     }
@@ -28,7 +28,7 @@ impl BoundedCounter {
     #[total]
     pub fn increment(&mut self)
         requires { self.old.count < self.old.max }
-        ensures { self.new.count ≡ self.old.count + 1 × self.new.max ≡ self.old.max }
+        ensures { (self.new.count ≡ self.old.count + 1) × (self.new.max ≡ self.old.max) }
     {
         self.count += 1;
     }
