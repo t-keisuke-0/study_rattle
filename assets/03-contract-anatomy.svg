@@ -1,0 +1,110 @@
+<!--
+  Diagram created for study_rattle (Apache-2.0).
+  The displayed 7-line `Vec::at` code snippet is quoted from anthropics/rattle README.md
+  (Copyright 2026 Anthropic PBC, SPDX-License-Identifier: Apache-2.0; linked upstream file
+  `rattle/tests/programs/vec/vec/src/lib.rt` derives from The Rustonomicon,
+  Copyright (c) 2010 The Rust Project Developers, MIT or Apache-2.0, used under Apache-2.0).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 486" width="960" height="486" role="img" aria-labelledby="title desc">
+  <title id="title">Rattle 関数の「約束（契約）」の読み方</title>
+  <desc>Rattleの関数コードに含まれる #[total]、requires、ensures、関数本体の意味と、よく出る記号（≡、result、.now、.old / .new）をやさしく図解します。</desc>
+
+  <defs>
+    <style>
+      .sans { font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace; }
+      .title { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 12.5px; fill: #475569; }
+      .code { font-size: 12.5px; }
+      .kw { fill: #93c5fd; font-weight: 700; }
+      .attr { fill: #fcd34d; font-weight: 700; }
+      .fn { fill: #6ee7b7; font-weight: 700; }
+      .ty { fill: #c4b5fd; }
+      .sym { fill: #f8fafc; }
+      .spec { fill: #fda4af; font-weight: 700; }
+      .callout-title { font-size: 13px; font-weight: 700; }
+      .callout-body { font-size: 11.8px; fill: #334155; }
+      .badge { font-size: 11.5px; font-weight: 700; }
+      .tiny { font-size: 10.5px; fill: #64748b; }
+    </style>
+    <marker id="dot-amber" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6">
+      <circle cx="5" cy="5" r="4" fill="#d97706"/>
+    </marker>
+    <marker id="dot-rose" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6">
+      <circle cx="5" cy="5" r="4" fill="#e11d48"/>
+    </marker>
+    <marker id="dot-green" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6">
+      <circle cx="5" cy="5" r="4" fill="#059669"/>
+    </marker>
+    <marker id="dot-blue" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6">
+      <circle cx="5" cy="5" r="4" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="960" height="486" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="480" y="36" text-anchor="middle" class="sans title">1 分でわかる！ Rattle の「契約付き関数」の読み方</text>
+  <text x="480" y="58" text-anchor="middle" class="sans subtitle">見た目はほぼ Rust。そこに「事前条件（requires）」と「事後条件（ensures）」を足すのが基本</text>
+
+  <!-- Code Editor Panel -->
+  <rect x="26" y="80" width="474" height="308" rx="14" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <circle cx="48" cy="102" r="5.5" fill="#ef4444"/>
+  <circle cx="66" cy="102" r="5.5" fill="#f59e0b"/>
+  <circle cx="84" cy="102" r="5.5" fill="#22c55e"/>
+  <text x="108" y="106" class="mono" font-size="11.5" fill="#94a3b8">src/lib.rt — 配列の index 番目を取り出す関数</text>
+  <line x1="26" y1="120" x2="500" y2="120" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Highlight bands inside code -->
+  <rect x="36" y="134" width="454" height="28" rx="6" fill="#f59e0b" fill-opacity="0.16"/>
+  <rect x="36" y="196" width="454" height="34" rx="6" fill="#e11d48" fill-opacity="0.18"/>
+  <rect x="36" y="238" width="454" height="34" rx="6" fill="#10b981" fill-opacity="0.18"/>
+  <rect x="36" y="282" width="454" height="86" rx="6" fill="#3b82f6" fill-opacity="0.14"/>
+
+  <!-- Code lines -->
+  <text x="46" y="153" class="mono code"><tspan class="attr">#[total]</tspan></text>
+  <text x="46" y="181" class="mono code"><tspan class="kw">pub fn</tspan> <tspan class="fn">at</tspan><tspan class="sym">(&amp;self, index: </tspan><tspan class="ty">usize</tspan><tspan class="sym">) -&gt; &amp;</tspan><tspan class="ty">T</tspan></text>
+  <text x="62" y="218" class="mono code"><tspan class="spec">requires</tspan><tspan x="130" class="sym">{ index &lt; length self.now }</tspan></text>
+  <text x="62" y="260" class="mono code"><tspan class="fn">ensures</tspan><tspan x="130" class="sym">{ specs.IsAt self.now index result.now }</tspan></text>
+  <text x="46" y="304" class="mono code"><tspan class="sym">{</tspan></text>
+  <text x="62" y="330" class="mono code"><tspan class="kw">unsafe</tspan><tspan class="sym"> { &amp;*self.buffer.as_ptr().add(index) }</tspan></text>
+  <text x="46" y="356" class="mono code"><tspan class="sym">}</tspan></text>
+
+  <!-- Callout Connectors -->
+  <line x1="490" y1="148" x2="540" y2="118" stroke="#d97706" stroke-width="2" marker-start="url(#dot-amber)"/>
+  <line x1="490" y1="213" x2="540" y2="196" stroke="#e11d48" stroke-width="2" marker-start="url(#dot-rose)"/>
+  <line x1="490" y1="255" x2="540" y2="274" stroke="#059669" stroke-width="2" marker-start="url(#dot-green)"/>
+  <line x1="490" y1="326" x2="540" y2="350" stroke="#2563eb" stroke-width="2" marker-start="url(#dot-blue)"/>
+
+  <!-- Callout 1: #[total] -->
+  <rect x="540" y="80" width="394" height="68" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="556" y="102" class="sans callout-title" fill="#b45309">① #[total]（全域性 / Totality の宣言）</text>
+  <text x="556" y="122" class="sans callout-body">「パニックせず、必ず有限時間で終わる」ことを</text>
+  <text x="556" y="139" class="sans callout-body">コンパイル時に証明させる宣言（※スタック枯渇等は除く）。</text>
+
+  <!-- Callout 2: requires -->
+  <rect x="540" y="158" width="394" height="70" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+  <text x="556" y="180" class="sans callout-title" fill="#be123c">② requires { ... }（事前条件＝呼び出し側の義務）</text>
+  <text x="556" y="200" class="sans callout-body">「index は今の長さ（self.now）未満で呼ぶこと」</text>
+  <text x="556" y="217" class="sans callout-body">これを証明できない呼び出しはコンパイルエラーになる。</text>
+
+  <!-- Callout 3: ensures -->
+  <rect x="540" y="238" width="394" height="70" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="556" y="260" class="sans callout-title" fill="#047857">③ ensures { ... }（事後条件＝関数側の保証）</text>
+  <text x="556" y="280" class="sans callout-body">「戻り値 result は index 番目の要素そのもの」</text>
+  <text x="556" y="297" class="sans callout-body">specs.〜 で specs/Lib.antt に書いた仕様定義を参照。</text>
+
+  <!-- Callout 4: body -->
+  <rect x="540" y="318" width="394" height="70" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="556" y="340" class="sans callout-title" fill="#1d4ed8">④ 関数本体（実装）</text>
+  <text x="556" y="360" class="sans callout-body">② で範囲内と証明済みなので、実行時の境界チェックなしの</text>
+  <text x="556" y="377" class="sans callout-body">ポインタ参照（unsafe）でも安全性を機械証明できる！</text>
+
+  <!-- Bottom Reading Tip -->
+  <rect x="26" y="406" width="908" height="46" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="46" y="434" class="sans callout-body"><tspan class="badge" fill="#6d28d9">よく出る記号：</tspan>　<tspan class="mono" font-weight="700" fill="#0f172a">≡</tspan> 等しい（パス）　｜　<tspan class="mono" font-weight="700" fill="#0f172a">result</tspan> 戻り値　｜　<tspan class="mono" font-weight="700" fill="#0f172a">.now</tspan> &amp;参照先の今の値　｜　<tspan class="mono" font-weight="700" fill="#0f172a">.old / .new</tspan> &amp;mut の変更前 / 後</text>
+
+  <!-- Unofficial footer -->
+  <text x="934" y="474" text-anchor="end" class="sans tiny">Unofficial study diagram — study_rattle</text>
+</svg>

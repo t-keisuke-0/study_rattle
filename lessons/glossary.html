@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Rattle / AnTT 用語集＆記号早見表｜Rattle 形式検証 入門ガイド</title>
+  <meta name="description" content="Anthropic の形式検証プログラミング言語 Rattle と証明支援系 AnTT の日本語用語集＆Unicode 記号早見表。契約、証明義務、不変条件、線形型、依存型、パス型などを英語原語つきで解説。" />
+  <link rel="canonical" href="https://t-keisuke-0.github.io/study_rattle/lessons/glossary.html" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta property="og:title" content="Rattle / AnTT 用語集＆記号早見表｜Rattle 形式検証 入門ガイド" />
+  <meta property="og:description" content="Anthropic の形式検証プログラミング言語 Rattle と証明支援系 AnTT の日本語用語集＆Unicode 記号早見表。契約、証明義務、不変条件、線形型、依存型、パス型などを英語原語つきで解説。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://t-keisuke-0.github.io/study_rattle/lessons/glossary.html" />
+  <meta property="og:site_name" content="Rattle 形式検証 入門ガイド（非公式日本語）" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Rattle 形式検証 入門ガイド（非公式日本語）— 図解・Step 0〜7・ブラウザ演習つき" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Rattle / AnTT 用語集＆記号早見表｜Rattle 形式検証 入門ガイド" />
+  <meta name="twitter:description" content="Anthropic の形式検証プログラミング言語 Rattle と証明支援系 AnTT の日本語用語集＆Unicode 記号早見表。契約、証明義務、不変条件、線形型、依存型、パス型などを英語原語つきで解説。" />
+  <meta name="twitter:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <link rel="stylesheet" href="../site/style.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "DefinedTermSet", "name": "Rattle / AnTT 形式検証 用語集（非公式日本語）", "description": "Anthropic の形式検証プログラミング言語 Rattle と証明支援系 AnTT の日本語用語集＆Unicode 記号早見表。契約、証明義務、不変条件、線形型、依存型、パス型などを英語原語つきで解説。", "inLanguage": "ja", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/glossary.html"}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../index.html" class="brand" aria-label="ホームへ戻る">
+        <span class="brand-badge">Rattle</span>
+        <span class="brand-title">入門ガイド <small>非公式</small></span>
+      </a>
+      <div class="topbar-actions">
+        <a href="../index.html#glossary" class="btn btn-outline btn-sm" style="min-height:32px;padding:4px 10px;font-size:12px;">アプリ版で開く</a>
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="テーマ切替" title="ライト / ダーク切替">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="メインナビゲーション">
+      <nav class="side-nav">
+        <a href="../index.html" class="side-link">🏠 ホーム・全体図解</a>
+        <a href="../index.html#exercises" class="side-link">✏️ 穴埋め演習</a>
+        <a href="../index.html#quiz" class="side-link">❓ 理解度クイズ</a>
+        <a href="./glossary.html" class="side-link active">📘 用語集・記号表</a>
+      </nav>
+      <div class="side-section-label">ステップ解説（Step 0 〜 7）</div>
+      <nav class="side-steps">
+        <a href="./step00.html" class="side-step-link"><span>Step 0：全体像と形式検証</span></a>
+        <a href="./step01.html" class="side-step-link"><span>Step 1：3フォルダ分離と方言</span></a>
+        <a href="./step02.html" class="side-step-link"><span>Step 2：契約の基本</span></a>
+        <a href="./step03.html" class="side-step-link"><span>Step 3：ゼロコスト境界証明</span></a>
+        <a href="./step04.html" class="side-step-link"><span>Step 4：&amp;mut・不変条件・線形型</span></a>
+        <a href="./step05.html" class="side-step-link"><span>Step 5：ループ不変条件と尺度</span></a>
+        <a href="./step06.html" class="side-step-link"><span>Step 6：証明チェッカー AnTT</span></a>
+        <a href="./step07.html" class="side-step-link"><span>Step 7：MIR→x86・実機・AI連携</span></a>
+      </nav>
+      <div class="side-footer">
+        <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">GitHub リポジトリ ↗</a>
+        <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">公式 anthropics/rattle ↗</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      
+      <section class="hero">
+        <h1>📘 Rattle / AnTT 用語集＆記号早見表（英語原語つき）</h1>
+        <p class="hero-sub">形式検証・契約・証明義務・AnTT・Rust 固有の用語（全 24 語）と Unicode 記号の早見表です。リアルタイム検索は <a href="../index.html#glossary">アプリ版</a> で使えます。</p>
+      </section>
+      <article class="glossary-card"><h3>AnTT（アント / Proof Assistant）</h3><ul><li><strong>要約</strong>：Rattle に同梱されている、Anthropic 独自の証明チェッカー（証明支援系 / Proof Assistant）です。</li><li><strong>定義</strong>：人や AI が書いた数学的な仕様と証明を型チェックし、抜け漏れやごまかしがないか自動で検証するツールです。Agda や Lean に似た構文を持ちます。</li><li><strong>Rattle での役割</strong>：<code>specs/*.antt</code> や <code>proofs/*.antt</code> を読み込み、<code>src/*.rt</code> に書かれた契約（<code>requires</code> / <code>ensures</code>）やメモリ安全性・オーバーフロー防止の証明義務を検証します。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/antt/README.md#L7" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/README.md</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L3" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>依存型（Dependent Types）</h3><ul><li><strong>要約</strong>：値に依存して決まる型（例：「長さ <code>n</code> のリスト」という型）を扱える型システムです。</li><li><strong>定義</strong>：通常のジェネリクス（<code>Vec&lt;T&gt;</code> のように型パラメータを取る）をさらに拡張し、整数値などの<strong>実行時の値</strong>を型の一部として表現できる仕組みです。</li><li><strong>Rattle での役割</strong>：配列インデックスが長さ未満であることや、戻り値が仕様関数と等しいことを、型チェックと証明の枠組みで静的に検証するために使われます。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/README.md#L8-L23" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L3" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>クレート（Crate）</h3><ul><li><strong>要約</strong>：Rust / Rattle における 1 つのライブラリまたは実行バイナリのビルド単位です（他言語のパッケージ・モジュールに相当）。</li><li><strong>Rattle での役割</strong>：<code>BUILD.bazel</code> で <code>rattle_library</code> または <code>rattle_binary</code> として定義し、<code>src/</code>・<code>specs/</code>・<code>proofs/</code> をセットで管理します。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L7" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L9" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>契約（Contract） / 契約プログラミング（Design by Contract）</h3><ul><li><strong>要約</strong>：関数の入口（<code>requires</code>）と出口（<code>ensures</code>）に書く、呼び出し側と実装側の約束です。</li><li><strong>定義</strong>：実行時アサーション（<code>assert!</code>）ではなく、コンパイル時の数学的証明としてチェックされる事前条件・事後条件・全域性（<code>#[total]</code>）などの宣言です。</li><li><strong>Rattle での役割</strong>：コードレビュー時、人間は複雑な実装本体ではなく、短い契約と <code>specs/</code>（および参照する <code>lemmas/</code>・<code>BUILD.bazel</code>）を確認することに集中できます。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L50" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md#L3-L5" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/THREAT_MODEL.md</code></a></li></ul>
+<blockquote class="study-quote"><p>💡 補足：この前提は、Rattle コンパイラの一部や AnTT カーネルなどの <strong>信頼ベース（Trusted Computing Base / TCB）</strong> が正しいことに依存します（詳細は <a href="./step07.html" class="int-link">Step 7</a>）。</p></blockquote></article>
+<article class="glossary-card"><h3>形式検証（Formal Verification）</h3><ul><li><strong>要約</strong>：テストで代表例を試すのではなく、数学的証明で<strong>すべての入力パターン</strong>について仕様準拠を静的に保証する手法です。</li><li><strong>定義</strong>：プログラムの振る舞いと仕様を形式的な論理体系で表現し、仕様を満たすことを機械検証可能な証明として構成します。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/README.md#L10-L14" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>ゴースト（Ghost）</h3><ul><li><strong>要約</strong>：証明のためだけに存在し、コンパイル後のバイナリからは完全に消去される変数・フィールド・型です。</li><li><strong>イメージ</strong>：TypeScript の型注釈がトランスパイル後の JavaScript から消えるように、<code>ghost</code> フィールドや <code>prove!</code> は実行時メモリや実行速度に一切コストを残しません（0 バイト・実行時コスト 0）。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L110" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L210" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>所有権（Ownership） / 借用（Borrowing）</h3><ul><li><strong>要約</strong>：Rust / Rattle のメモリ管理ルールです。各値には常に 1 つの「所有者」がおり、所有権を渡さずに一時的に参照を貸し出すことを「借用」と呼びます。</li><li><strong>2 種類の借用</strong>：読み取り専用の不変参照（<code>&amp;T</code>：複数同時に可）と、書き換え可能な可変参照（<code>&amp;mut T</code>：同時に 1 か所のみ）。Rattle の契約では <code>&amp;T</code> の中身を <code>.now</code>、<code>&amp;mut T</code> の変更前後を <code>.old</code> / <code>.new</code> で参照します。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L3" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L99" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md#L99</code></a></li></ul></article>
+<article class="glossary-card"><h3>事前条件（Precondition / `requires`）</h3><ul><li><strong>要約</strong>：関数を<strong>呼び出す側</strong>が、呼び出し前に満たす義務を負う条件です。</li><li><strong>例</strong>：<code>requires { index &lt; length self.now }</code>（インデックスが現在の長さ未満であること）。</li><li><strong>違反時</strong>：呼び出し側が条件を満たすことを証明できない場合、コンパイルエラーになります（実行時チェックは生成されません）。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L86" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>事後条件（Postcondition / `ensures`）</h3><ul><li><strong>要約</strong>：関数が正常にリターンした時点で必ず成り立つことを、<strong>関数側</strong>が保証する条件です。</li><li><strong>例</strong>：<code>ensures { result ≡ specs.larger x y }</code>（戻り値 <code>result</code> は <code>specs.larger x y</code> と等しい）。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L86" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>仕様（Specification / `specs/`）</h3><ul><li><strong>要約</strong>：プログラムが「何を満たすべきか（What）」を数学的な関数・述語で短く定義したものです。</li><li><strong>実装（Implementation / How）との違い</strong>：実装はループ・ポインタ演算・SIMD などで高速化され複雑になりがちですが、仕様は意図がひと目で分かる簡潔な再帰定義や論理式で書きます。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L9-L17" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>証明（Proof）</h3><ul><li><strong>要約</strong>：<code>requires</code> の仮定のもとで、安全性（メモリ安全・オーバーフローなし等）と <code>ensures</code> が必ず成り立つことの論理的根拠です。</li><li><strong>Rattle での役割</strong>：多くは自動タクティク（<code>auto</code> / <code>grind_qf</code>）が裏側で生成し、難しいケースだけ <code>proofs/</code> に手動で記述します。いずれも最終的に AnTT が機械検証します。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L145" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>証明義務（Proof Obligation / ゴール / Goal）</h3><ul><li><strong>要約</strong>：コンパイラ（Compiler）が「ここが安全・仕様通りであることを証明せよ」と生成する検証項目のことです。</li><li><strong>例</strong>：<code>a + b</code> がオーバーフロー（Overflow）しないこと、<code>v[i]</code> が範囲外アクセス（Out-of-Bounds Access）にならないこと、戻り値が <code>ensures</code> を満たすこと。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L145" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L197" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md#L197</code></a></li></ul></article>
+<article class="glossary-card"><h3>ゼロコスト安全性（Zero-Cost Safety）</h3><ul><li><strong>要約</strong>：安全性をコンパイル時に証明し切ることで、実行時のチェック命令（分岐など）を省いても安全に動かせる性質です。</li><li><strong>Rattle での例</strong>：<code>Vec::at</code> は <code>requires { index &lt; length self.now }</code> により呼び出し側が範囲内であることを証明済みのため、関数本体に実行時の境界チェックを置かずに安全なポインタ参照を実現します。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/README.md#L26-L36" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>全域性（Totality / `#[total]`）</h3><ul><li><strong>要約</strong>：「パニックしない」かつ「必ず有限ステップで終了する（停止性 / Termination）」という関数の性質です。</li><li><strong>Rattle での役割</strong>：<code>#[total]</code> を付けた関数は、コンパイラが非パニック性と停止性の両方を証明義務として要求します。ブロッキングしうるシステムコールを含む I/O は原則禁止されます。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L86" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md#L7-L16" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/THREAT_MODEL.md</code></a></li></ul>
+<details class="study-details"><summary>もっと詳しく（読み飛ばして OK）：<code>#[total]</code> の例外条件</summary><div class="details-body"><ul><li>停止性は「スレッドが飢餓しない限り（no thread is starved）」かつ OS がランタイムの呼び出しに応答する前提です。</li><li>スタックオーバーフロー（<code>SIGTRAP</code>）や通常のヒープ枯渇によるアボート（Abort）は、デフォルトの <code>#[total]</code> 契約では除外されません（詳細は <a href="./step07.html" class="int-link">Step 7</a>）。</li></ul></div></details></article>
+<article class="glossary-card"><h3>タクティク（Tactic / `auto`・`grind` など）</h3><ul><li><strong>要約</strong>：定型的な証明を自動で探索・構築してくれる自動化コマンドです。</li><li><strong>Rattle での役割</strong>：<code>proofs/Lib.antt</code> で <code>auto</code> を既定タクティク（<code>default_tactic</code>）に指定しておけば、単純な算術や条件分岐の証明義務を自動で解消できます。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/rattle/compiler/proving/derivation/README.md#L76" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/compiler/proving/derivation/README.md</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L818" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>停止性の尺度（Termination Measure / `loop-*-measure`・`*-size`）</h3><ul><li><strong>要約</strong>：ループや再帰（Recursion）が必ず終了すること（停止性 / Termination）を示すために与える、毎ステップ厳密に減少する自然数（Natural Number, <code>ℕ</code>）などの値です。</li><li><strong>仕組み</strong>：自然数は <code>0</code> 未満になれないため、1 反復ごとに必ず減少する量（例：<code>length - index</code>）を示せば、無限ループに陥らないことが数学的に証明されます。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L330-L332" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/rattle/compiler/proving/derivation/README.md#L39-L41" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/compiler/proving/derivation/README.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>トレイト（Trait）</h3><ul><li><strong>要約</strong>：Rust / Rattle における「型が実装すべきメソッドの仕様」です（他言語の <code>interface</code> に近い仕組み）。</li><li><strong>Rattle での役割</strong>：<code>impl Model for T</code> のように構造体の数学モデルを定義したり、トレイト自体に <code>ghost</code> メンバーや契約を持たせたりできます。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L232" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>パニック（Panic）</h3><ul><li><strong>要約</strong>：実行時に回復不能なエラーが発生し、異常終了することです（Rust 由来の用語。他言語の未捕捉例外やアボートに相当）。</li><li><strong>Rattle での扱い</strong>：Plain Rattle では演算子や配列アクセスでパニックを起こさず、代わりにコンパイル時に安全性を証明させます。<code>#[total]</code> や <code>#[never_panics]</code> を付けた関数はパニックしないことが静的に証明されます。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L234" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>不変条件（Invariant）</h3><ul><li><strong>要約</strong>：状態遷移の前後や任意の時点で、常に成り立ち続ける条件のことです。</li><li><strong>Rattle での 2 種類</strong>：<ul><li><strong>型不変条件（Type Invariant）</strong>：構造体（Struct）の <code>ghost</code> フィールドとして宣言し、その型のすべての値が常に満たすべき制約（例：<code>count ≤ max</code>）。</li><li><strong>ループ不変条件（Loop Invariant）</strong>：<code>for</code> / <code>while</code> ループの各反復の開始・終了時に常に成り立つ性質（<code>proofs/Invariants.antt</code> に記述）。</li></ul></li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L110" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L330" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>キュービカル型理論（Cartesian Cubical Type Theory）</h3><ul><li><strong>要約</strong>：AnTT の基盤となっている現代的な依存型理論で、等価性（<code>≡</code>）を「2 点をつなぐパス（道）」として扱うのが特徴です。</li><li><strong>Rattle でのメリット</strong>：従来の型理論では公理（Axiom）として追加するしかなかった関数外延性（Function Extensionality：全入力で同じ値を返す 2 関数は等しい）などを、計算的に 1 行で証明できます。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/antt/README.md#L7" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/README.md</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L53" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>パス（Path / `≡`）</h3><ul><li><strong>要約</strong>：キュービカル型理論における等価性（<code>x ≡ y</code>）の表現です。</li><li><strong>定義</strong>：区間 <code>𝕀</code>（<code>0</code> から <code>1</code>）を受け取り、<code>0</code> で <code>x</code>、<code>1</code> で <code>y</code> を返す関数 <code>λ i. ...</code> として構成されます。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L53" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L945" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md#L945</code></a></li></ul></article>
+<article class="glossary-card"><h3>ブートストラップ（Bootstrapping） / セルフホスティング（Self-hosting）</h3><ul><li><strong>要約</strong>：コンパイラを自分自身の言語で実装し（セルフホスティング）、既存の小さな処理系から段階的に自分自身をビルドし直すプロセス（ブートストラップ）です。</li><li><strong>Rattle での流れ</strong>：<code>bootstrap.sh</code> は ① Cargo で AnTT をビルド → ② AnTT 上の初期コンパイラで最初の Rattle コンパイラをビルド → ③ Rattle コンパイラ自身で再ビルドを繰り返し、最後の 2 つの O3 バイナリがバイト単位で一致することを検証します。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/rattle/README.md#L13-L23" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/README.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>MIR（Mid-level Intermediate Representation / 中間表現）</h3><ul><li><strong>要約</strong>：Rattle コンパイラ内部で使われる中間表現（Rust の MIR に近い設計）です。</li><li><strong>Rattle での役割</strong>：ソース構文ではなく MIR 上に形式的な意味論（Semantics）が定義されており、契約はこの MIR 上の証明義務に変換されます。さらに検証済みバックエンドによって <code>x86-model</code> 上の機械語（Machine Code）バイナリまで意味保存が証明されます。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/README.md#L38" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a></li></ul></article>
+<article class="glossary-card"><h3>`x86-model`（x86 形式モデル / Formal Model）</h3><ul><li><strong>要約</strong>：x86-64 CPU 命令と Linux プロセス（Process）の振る舞いを数式で厳密に定義した形式モデルです。</li><li><strong>Rattle での役割</strong>：「ソースは正しかったのにコンパイラ最適化のバグで壊れた機械語が出力された」という問題を防ぐため、最終的な実行ファイルのバイト列まで検証をつなげます。</li><li><strong>参照</strong>：<a href="https://github.com/anthropics/rattle/blob/main/README.md#L22" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/x86-model/README.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>x86-model/README.md</code></a></li></ul></article>
+      <section class="card" style="margin-top:18px;">
+        <h2>🔣 よく出る記号・キーワード早見表</h2>
+        <div class="table-wrap"><table><thead><tr><th style="text-align:left">記号・キーワード</th><th style="text-align:left">意味</th><th style="text-align:left">記述する場所</th></tr></thead><tbody><tr><td style="text-align:left"><code>#![dialect(Rust)]</code></td><td style="text-align:left">契約なしで通常の Rust と同様に書く方言モード（Rust Dialect）。<code>.rs</code> ファイルも同様</td><td style="text-align:left"><code>src/*.rt</code> の先頭（任意）</td></tr><tr><td style="text-align:left"><code>#[total]</code></td><td style="text-align:left">非パニックかつ停止性（Totality）を保証する宣言（ブロッキングしうる I/O 不可）</td><td style="text-align:left">関数定義の上</td></tr><tr><td style="text-align:left"><code>#[never_panics]</code></td><td style="text-align:left">絶対にパニック（Panic）しないことの宣言（無限ループは許容）</td><td style="text-align:left">関数定義の上</td></tr><tr><td style="text-align:left"><code>#[unconfined]</code></td><td style="text-align:left"><code>println!</code> などの I/O やプロセス終了を許可する宣言</td><td style="text-align:left"><code>main</code> 関数など</td></tr><tr><td style="text-align:left"><code>#[derive(Drop)]</code></td><td style="text-align:left">スコープ（Scope）終了時の自動破棄を許可する宣言（Rattle デフォルトの線形型 / Linear Type をアフィン型へ緩める）</td><td style="text-align:left"><code>struct</code> / <code>enum</code> の上</td></tr><tr><td style="text-align:left"><code>requires { ... }</code></td><td style="text-align:left">呼び出し側が証明すべき事前条件（Precondition）</td><td style="text-align:left">関数シグネチャ</td></tr><tr><td style="text-align:left"><code>ensures { ... }</code></td><td style="text-align:left">関数側が保証する事後条件（Postcondition）</td><td style="text-align:left">関数シグネチャ</td></tr><tr><td style="text-align:left"><code>prove! { ... };</code></td><td style="text-align:left">複数の証明義務で再利用する中間事実の宣言（実行されない）</td><td style="text-align:left">関数本体</td></tr><tr><td style="text-align:left"><code>result</code></td><td style="text-align:left">関数の戻り値を指す予約名</td><td style="text-align:left"><code>ensures</code> 節</td></tr><tr><td style="text-align:left"><code>≡</code></td><td style="text-align:left">数学的な等価性（AnTT のパス型 / Path Type）</td><td style="text-align:left">契約・<code>.antt</code> ファイル</td></tr><tr><td style="text-align:left"><code>×</code> / <code>⊎</code> / <code>→</code></td><td style="text-align:left">論理積（AND） / 論理和（OR） / 含意（IMPLIES）</td><td style="text-align:left">契約・<code>.antt</code> ファイル</td></tr><tr><td style="text-align:left"><code>ℕ</code> / <code>ℤ</code></td><td style="text-align:left">自然数（Natural Number：<code>u8</code> 等） / 符号付き整数（Integer：<code>i32</code> 等）</td><td style="text-align:left">契約・<code>.antt</code> ファイル</td></tr><tr><td style="text-align:left"><code>abbrev</code></td><td style="text-align:left">証明時に定義を展開して計算可能にする宣言（Abbreviation）</td><td style="text-align:left"><code>specs/*.antt</code> など</td></tr><tr><td style="text-align:left"><code>.now</code></td><td style="text-align:left">不変参照（Immutable Reference, <code>&amp;T</code>）が指す現在の値（例：<code>bytes.now</code>）</td><td style="text-align:left">契約・不変条件</td></tr><tr><td style="text-align:left"><code>λ now. ...</code></td><td style="text-align:left">ループ不変条件で現在のローカル変数スナップショットを受け取る引数（例：<code>now.bytes.now</code>）</td><td style="text-align:left"><code>proofs/Invariants.antt</code></td></tr><tr><td style="text-align:left"><code>.old</code> / <code>.new</code></td><td style="text-align:left">可変参照（Mutable Reference, <code>&amp;mut T</code>）の変更前の値 / 借用終了時の値</td><td style="text-align:left"><code>&amp;mut</code> 引数を持つ関数の <code>ensures</code></td></tr><tr><td style="text-align:left"><code>λ i. ...</code></td><td style="text-align:left">ラムダ式（Lambda Expression：無名関数やパス項の記述）</td><td style="text-align:left"><code>.antt</code> ファイル</td></tr><tr><td style="text-align:left"><code>impl Model for T</code></td><td style="text-align:left">構造体 <code>T</code> を契約内でどの数学的値（Model：例 <code>ℕ</code> や <code>List</code>）として表現するかを定義</td><td style="text-align:left"><code>src/*.rt</code></td></tr></tbody></table></div>
+      </section>
+      <footer class="site-footer">
+        Unofficial study site — <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">t-keisuke-0/study_rattle</a> (Apache-2.0) ・
+        Upstream: <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">anthropics/rattle</a>
+      </footer>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="モバイルナビゲーション">
+    <a href="../index.html" class="bottom-link">
+      <span class="bn-icon">🏠</span>
+      <span class="bn-label">ホーム</span>
+    </a>
+    <a href="./step00.html" class="bottom-link">
+      <span class="bn-icon">📖</span>
+      <span class="bn-label">レッスン</span>
+    </a>
+    <a href="../index.html#exercises" class="bottom-link">
+      <span class="bn-icon">✏️</span>
+      <span class="bn-label">演習</span>
+    </a>
+    <a href="../index.html#quiz" class="bottom-link">
+      <span class="bn-icon">❓</span>
+      <span class="bn-label">クイズ</span>
+    </a>
+    <a href="./glossary.html" class="bottom-link active">
+      <span class="bn-icon">📘</span>
+      <span class="bn-label">用語集</span>
+    </a>
+  </nav>
+
+  <div id="svg-modal" class="svg-modal" hidden role="dialog" aria-modal="true" aria-label="図解の拡大表示">
+    <div class="svg-modal-bar">
+      <span id="svg-modal-title" class="svg-modal-title"></span>
+      <div class="svg-modal-controls">
+        <button type="button" class="zoom-btn" data-zoom-scale="1">100%</button>
+        <button type="button" class="zoom-btn active" data-zoom-scale="1.5">150%</button>
+        <button type="button" class="zoom-btn" data-zoom-scale="2.2">220%</button>
+        <button type="button" id="svg-modal-close" class="zoom-close" aria-label="閉じる">✕</button>
+      </div>
+    </div>
+    <div class="svg-modal-body" id="svg-modal-body">
+      <img id="svg-modal-img" src="" alt="" />
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var KEY = "study_rattle_state_v1";
+    function loadTheme() {
+      try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); if (s.theme) return s.theme; } catch (_) {}
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    function setTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      var b = document.getElementById("theme-toggle");
+      if (b) b.textContent = t === "dark" ? "☀️" : "🌙";
+    }
+    setTheme(loadTheme());
+    var tBtn = document.getElementById("theme-toggle");
+    if (tBtn) tBtn.addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      setTheme(next);
+      try {
+        var s = JSON.parse(localStorage.getItem(KEY) || "{}");
+        s.theme = next;
+        localStorage.setItem(KEY, JSON.stringify(s));
+      } catch (_) {}
+    });
+    var modal = document.getElementById("svg-modal");
+    var mImg = document.getElementById("svg-modal-img");
+    var mTitle = document.getElementById("svg-modal-title");
+    var z = 1.5;
+    function applyZ() {
+      var baseW = Math.min(window.innerWidth - 32, 960);
+      mImg.style.width = Math.round(Math.max(baseW, 640) * z) + "px";
+      document.querySelectorAll(".zoom-btn").forEach(function (b) {
+        b.classList.toggle("active", Number(b.getAttribute("data-zoom-scale")) === z);
+      });
+    }
+    document.addEventListener("click", function (ev) {
+      var cBtn = ev.target.closest("[data-copy]");
+      if (cBtn) {
+        var pre = cBtn.closest(".code-block") && cBtn.closest(".code-block").querySelector("pre code");
+        if (pre && navigator.clipboard) {
+          navigator.clipboard.writeText(pre.textContent || "").then(function () {
+            cBtn.textContent = "コピー済み ✓";
+            setTimeout(function () { cBtn.textContent = "コピー"; }, 1500);
+          });
+        }
+        return;
+      }
+      var img = ev.target.closest(".zoomable-svg");
+      if (img) {
+        mImg.src = img.getAttribute("src");
+        mImg.alt = img.getAttribute("alt") || "";
+        mTitle.textContent = img.getAttribute("alt") || "図解";
+        z = window.innerWidth < 640 ? 1.5 : 1;
+        modal.hidden = false;
+        document.body.style.overflow = "hidden";
+        applyZ();
+        return;
+      }
+      var zBtn = ev.target.closest(".zoom-btn");
+      if (zBtn) { z = Number(zBtn.getAttribute("data-zoom-scale")); applyZ(); }
+    });
+    function closeM() { modal.hidden = true; document.body.style.overflow = ""; }
+    document.getElementById("svg-modal-close").addEventListener("click", closeM);
+    modal.addEventListener("click", function (ev) { if (ev.target === document.getElementById("svg-modal-body")) closeM(); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !modal.hidden) closeM(); });
+  })();
+  </script>
+</body>
+</html>

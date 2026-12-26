@@ -1,0 +1,17 @@
+-- ============================================================
+-- Step 2 演習: clamp の数学的仕様 `clamped` を書こう！
+-- ヒント: examples/step02_max/specs/Lib.antt の `larger` を参考にしよう。
+--   `ltb a b` は `a < b` の真偽値、`cond b t f` は `if b { t } else { f }` です。
+-- ============================================================
+
+from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+
+-- TODO: `abbrev pub clamped : ℕ → ℕ → ℕ → ℕ` を定義しよう
+-- 意味:
+--   x < lo なら lo
+--   そうでなく hi < x なら hi
+--   そうでなければ x
+-- abbrev pub clamped : ℕ → ℕ → ℕ → ℕ
+-- clamped x lo hi = ...

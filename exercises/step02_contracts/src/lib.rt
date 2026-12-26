@@ -1,0 +1,45 @@
+// `midpoint` adapts the `prove!` snippet from anthropics/rattle GUIDE.md
+// (Copyright 2026 Anthropic PBC, SPDX-License-Identifier: Apache-2.0);
+// modified for study_rattle with Japanese instructions and additional exercises.
+// ============================================================
+// Step 2 演習: 契約（#[total] / requires / ensures / prove!）を書いてみよう！
+// 完了したら `python3 scripts/check_exercises.py --step 2`（Windows は `python`）でセルフチェック！
+// 解答は `solutions/step02_contracts/src/lib.rt` にあります。
+// ============================================================
+
+// 【課題 2-1】アンダーフローしない引き算 safe_sub
+// ヒント: Plain Rattle の `a - b` は `b ≤ a`（または `a ≥ b`、AnTT では `b ≤ a` を推奨！）の証明が必要です。
+#[total]
+pub fn safe_sub(a: u8, b: u8) -> u8
+    // TODO: a - b がアンダーフローしないための requires を書く
+    // TODO: 戻り値 result が a - b と等しい（≡）ことを示す ensures を書く
+{
+    a - b
+}
+
+// 【課題 2-2】オーバーフローしない中間値 midpoint
+// `a / 2` は最大 127、`b / 2` も最大 127 なので、足しても 254 < 256 です！
+#[total]
+pub fn midpoint(a: u8, b: u8) -> u8
+    ensures { result ≡ a / 2 + b / 2 }
+{
+    let (left, right) = (a / 2, b / 2);
+    // TODO: `prove! { ... };` を使って `left + right < 256` を中間事実として宣言しよう
+    left + right
+}
+
+// 【課題 2-3】値を [lo, hi] の範囲に収める clamp
+// まず specs/Lib.antt に `clamped` を定義してから、ここを埋めよう！
+#[total]
+pub fn clamp(x: u8, lo: u8, hi: u8) -> u8
+    // TODO: 区間 [lo, hi] が正しい（lo ≤ hi）という requires を書く
+    // TODO: result ≡ specs.clamped x lo hi を示す ensures を書く
+{
+    if x < lo {
+        lo
+    } else if x > hi {
+        hi
+    } else {
+        x
+    }
+}

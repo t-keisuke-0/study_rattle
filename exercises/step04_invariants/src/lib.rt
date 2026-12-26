@@ -1,0 +1,61 @@
+// ============================================================
+// Step 4 演習: 型不変条件（ghost）・Model・線形型（Drop）・&mut（.old / .new）
+// 完了したら `python3 scripts/check_exercises.py --step 4`（Windows は `python`）でセルフチェック！
+// 解答は `solutions/step04_invariants/src/lib.rt` にあります。
+// ============================================================
+
+use std::marker::Model;
+
+// 【課題 4-1】上限 max を超えないカウンタ BoundedCounter
+// TODO: Rust と同じようにスコープ終了時に破棄できるよう `#[derive(Drop)]` を付けよう
+pub struct BoundedCounter {
+    count: u64,
+    max: u64,
+    // TODO: `count ≤ max` を常に保つ ghost フィールド `within` を追加しよう
+}
+
+impl BoundedCounter {
+    #[total]
+    pub fn new(max: u64) -> BoundedCounter
+        ensures { result.count ≡ 0 × result.max ≡ max }
+    {
+        BoundedCounter { count: 0, max }
+    }
+
+    #[total]
+    pub fn increment(&mut self)
+        // TODO: 上限未満（self.old.count < self.old.max）であることを requires に書く
+        // TODO: count が 1 増え、max が変わらないことを ensures に書く（self.new / self.old）
+    {
+        self.count += 1;
+    }
+}
+
+// 【課題 4-2】残高を管理する Wallet（Model を使って契約をスッキリさせる！）
+#[derive(Drop)]
+pub struct Wallet {
+    cents: u64,
+}
+
+impl Model for Wallet {
+    ghost Value = { ℕ };
+    ghost Wallet = { λ cents. cents };
+}
+
+impl Wallet {
+    #[total]
+    pub fn deposit(&mut self, amount: u64)
+        // TODO: 残高 + amount が u64 に収まる requires を書く（ヒント: Rattle プレリュードの `2 ^ 64` を使って `self.old + amount < 2 ^ 64` または `< 18446744073709551616`）
+        // TODO: self.new ≡ self.old + amount を ensures に書く
+    {
+        self.cents += amount;
+    }
+
+    #[total]
+    pub fn withdraw(&mut self, amount: u64)
+        // TODO: 残高不足（アンダーフロー）にならない requires を書く（amount ≤ self.old）
+        // TODO: self.new ≡ self.old - amount を ensures に書く
+    {
+        self.cents -= amount;
+    }
+}

@@ -1,0 +1,24 @@
+# Official upstream reference repo (cloned separately, never commit)
+vendor/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.bak
+
+# Local environment / secrets / build caches
+.env
+.env.*
+bazel-*
+.cache/
+.venv/

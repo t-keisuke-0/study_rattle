@@ -1,0 +1,13 @@
+-- Adapted from anthropics/rattle (Copyright 2026 Anthropic PBC, SPDX-License-Identifier: Apache-2.0).
+-- Modified for study_rattle: added explicit imports and Japanese study comments.
+-- Step 5 完成サンプル: 仕様定義（specs/Lib.antt）
+-- リストの中から `limit` より大きい要素の個数を数える再帰関数
+
+from Prim.Native.Nat use ℕ, ◌+◌
+from native.Bool use ltb
+from std.List use List, [], ◌∷◌
+from std.Bool use cond
+
+abbrev pub above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest

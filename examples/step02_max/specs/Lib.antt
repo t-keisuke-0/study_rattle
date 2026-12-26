@@ -1,0 +1,11 @@
+-- Adapted from anthropics/rattle (Copyright 2026 Anthropic PBC, SPDX-License-Identifier: Apache-2.0).
+-- Modified for study_rattle: added Japanese study comments.
+-- Step 2 完成サンプル: 仕様定義（specs/Lib.antt）
+-- `abbrev` を付けることで、証明時に定義の中身を展開して計算できます。
+
+from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+
+abbrev pub larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x

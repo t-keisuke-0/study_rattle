@@ -1,0 +1,17 @@
+// Adapted from anthropics/rattle (Copyright 2026 Anthropic PBC, SPDX-License-Identifier: Apache-2.0).
+// Modified for study_rattle: added `pub` visibility and Japanese study comments.
+// Step 5 完成サンプル: ループを持つ関数の検証（公式 REFERENCE.md より）
+// ループ不変条件はソースコードを汚さず proofs/Invariants.antt に書きます。
+
+#[total]
+pub fn count_above(readings: &[u32], limit: u32) -> usize
+    ensures { result ≡ specs.above limit readings.now }
+{
+    let mut count = 0;
+    for &x in readings {
+        if x > limit {
+            count += 1;
+        }
+    }
+    count
+}

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="google-site-verification" content="ekjISTq_CZz-0q7HnhM8kvW1o_W9K7b6coaZDIwM6iI" />
+  <title>Rattle 形式検証 入門ガイド（非公式日本語）｜Anthropic Rattle・AnTT を図解＆演習で学ぶ</title>
+  <meta name="description" content="Anthropic の形式検証プログラミング言語 Rattle と証明支援系 AnTT の非公式日本語入門ガイド。環境構築不要・スマホ＆ブラウザ完結で、契約プログラミング（requires/ensures）・ループ不変条件・図解 15 枚・穴埋め演習・クイズを Step 0〜7 で学べます。" />
+  <link rel="canonical" href="https://t-keisuke-0.github.io/study_rattle/" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Rattle入門" />
+  <meta property="og:title" content="Rattle 形式検証 入門ガイド（非公式日本語）｜図解・演習・クイズつき" />
+  <meta property="og:description" content="環境構築不要。スマホやブラウザだけで Anthropic の形式検証言語 Rattle と証明チェッカー AnTT の契約プログラミング・証明の仕組みを Step 0〜7 で学べる非公式日本語ガイド。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://t-keisuke-0.github.io/study_rattle/" />
+  <meta property="og:site_name" content="Rattle 形式検証 入門ガイド（非公式日本語）" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Rattle 形式検証 入門ガイド（非公式日本語）— 図解 15 枚・Step 0〜7・ブラウザ演習＆クイズつき" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Rattle 形式検証 入門ガイド（非公式日本語）" />
+  <meta name="twitter:description" content="Anthropic の形式検証言語 Rattle・証明支援系 AnTT の非公式日本語入門ガイド。図解 15 枚・Step 0〜7・ブラウザ完結の穴埋め演習＆クイズつき。" />
+  <meta name="twitter:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <link rel="stylesheet" href="./site/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    "name": "Rattle 形式検証 入門ガイド（非公式日本語）",
+    "description": "Anthropic の形式検証プログラミング言語 Rattle と証明支援系 AnTT を、プログラミング経験者向けに図解 15 枚・Step 0〜7・穴埋め演習・クイズで解説する非公式日本語ガイド。",
+    "inLanguage": "ja",
+    "isAccessibleForFree": true,
+    "url": "https://t-keisuke-0.github.io/study_rattle/",
+    "hasPart": [
+      { "@type": "TechArticle", "name": "Step 0：Rattle とは？ テストと形式検証の違い", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step00.html" },
+      { "@type": "TechArticle", "name": "Step 1：コード・仕様・証明を 3 フォルダに分ける理由", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step01.html" },
+      { "@type": "TechArticle", "name": "Step 2：契約プログラミングの基本（requires / ensures）", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step02.html" },
+      { "@type": "TechArticle", "name": "Step 3：配列の境界チェックをゼロコスト化する（Vec::at）", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step03.html" },
+      { "@type": "TechArticle", "name": "Step 4：状態変更（&mut）の契約と型の不変条件・線形型", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step04.html" },
+      { "@type": "TechArticle", "name": "Step 5：ループの証明（ループ不変条件と停止性の尺度）", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step05.html" },
+      { "@type": "TechArticle", "name": "Step 6：証明チェッカー AnTT 入門（依存型・パス型）", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step06.html" },
+      { "@type": "TechArticle", "name": "Step 7：MIR→x86-model の検証・信頼ベース・実機ビルド・AI 連携", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step07.html" },
+      { "@type": "DefinedTermSet", "name": "Rattle / AnTT 用語集＆記号早見表", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/glossary.html" }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#home" class="brand" aria-label="ホームへ戻る">
+        <span class="brand-badge">Rattle</span>
+        <span class="brand-title">入門ガイド <small>非公式</small></span>
+      </a>
+      <div class="topbar-actions">
+        <span id="overall-pill" class="progress-pill" title="学習進捗">0%</span>
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="テーマ切替" title="ライト / ダーク切替">🌙</button>
+      </div>
+    </div>
+    <div class="top-progress-track" aria-hidden="true">
+      <div id="top-progress-bar" class="top-progress-fill" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="メインナビゲーション">
+      <nav class="side-nav">
+        <a href="#home" class="side-link" data-tab="home">🏠 ホーム・全体図解</a>
+        <a href="#exercises" class="side-link" data-tab="exercises">✏️ 穴埋め演習 <span id="side-ex-badge" class="nav-badge">0/30</span></a>
+        <a href="#quiz" class="side-link" data-tab="quiz">❓ 理解度クイズ <span id="side-quiz-badge" class="nav-badge">0/8</span></a>
+        <a href="#glossary" class="side-link" data-tab="glossary">📘 用語集・記号表</a>
+      </nav>
+      <div class="side-section-label">ステップ解説（Step 0 〜 7）</div>
+      <nav id="side-steps" class="side-steps"></nav>
+      <div class="side-footer">
+        <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">GitHub リポジトリ ↗</a>
+        <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">公式 anthropics/rattle ↗</a>
+      </div>
+    </aside>
+
+    <main id="app" class="main-content" tabindex="-1">
+      <section class="hero">
+        <div class="unofficial-banner">
+          <strong>⚠️ 非公式の個人学習用サイト</strong>：Anthropic PBC とは無関係の学習ガイドです。公式 Rattle（<a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">anthropics/rattle</a>）は研究プレビュー・監査未実施です。
+        </div>
+        <h1>Rattle 形式検証 入門ガイド（非公式日本語・スマホ＆ブラウザ版）</h1>
+        <p class="hero-sub">環境構築なし・PC なしで、Anthropic の Rust 風形式検証プログラミング言語 <strong>Rattle</strong> と証明チェッカー <strong>AnTT</strong> の契約プログラミング（<code>requires</code> / <code>ensures</code>）・ループ不変条件・依存型を Step 0〜7・図解 15 枚・穴埋め演習・クイズで学べます。</p>
+      </section>
+
+      <section class="card">
+        <h2>🗺️ 学習ステップ一覧（Step 0 〜 Step 7・用語集）</h2>
+        <ul>
+          <li><a href="./lessons/step00.html">Step 0：Rattle とは？ テストと形式検証の違い・3 大コンポーネント</a></li>
+          <li><a href="./lessons/step01.html">Step 1：コード・仕様・証明を 3 フォルダに分ける理由と Rust 方言</a></li>
+          <li><a href="./lessons/step02.html">Step 2：契約プログラミングの基本（#[total]・requires・ensures・証明義務）</a></li>
+          <li><a href="./lessons/step03.html">Step 3：配列の境界チェックをゼロコスト化する（.now・Vec::at・検証付き unsafe）</a></li>
+          <li><a href="./lessons/step04.html">Step 4：状態変更（&amp;mut）の契約と型の不変条件（.old/.new・ghost・線形型）</a></li>
+          <li><a href="./lessons/step05.html">Step 5：ループの証明（ループ不変条件と停止性の尺度 measure）</a></li>
+          <li><a href="./lessons/step06.html">Step 6：証明チェッカー AnTT 入門（依存型・キュービカル型理論・パス型 ≡）</a></li>
+          <li><a href="./lessons/step07.html">Step 7：MIR → x86-model の検証・信頼ベース（TCB）・実機ビルド・AI 連携</a></li>
+          <li><a href="./lessons/glossary.html">📘 Rattle / AnTT 用語集＆Unicode 記号早見表（全 24 語）</a></li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="モバイルナビゲーション">
+    <a href="#home" class="bottom-link" data-tab="home">
+      <span class="bn-icon">🏠</span>
+      <span class="bn-label">ホーム</span>
+    </a>
+    <a href="#step/0" class="bottom-link" data-tab="step" id="bn-step-link">
+      <span class="bn-icon">📖</span>
+      <span class="bn-label">レッスン</span>
+    </a>
+    <a href="#exercises" class="bottom-link" data-tab="exercises">
+      <span class="bn-icon">✏️</span>
+      <span class="bn-label">演習</span>
+    </a>
+    <a href="#quiz" class="bottom-link" data-tab="quiz">
+      <span class="bn-icon">❓</span>
+      <span class="bn-label">クイズ</span>
+    </a>
+    <a href="#glossary" class="bottom-link" data-tab="glossary">
+      <span class="bn-icon">📘</span>
+      <span class="bn-label">用語集</span>
+    </a>
+  </nav>
+
+  <!-- SVG Lightbox Zoom Modal -->
+  <div id="svg-modal" class="svg-modal" hidden role="dialog" aria-modal="true" aria-label="図解の拡大表示">
+    <div class="svg-modal-bar">
+      <span id="svg-modal-title" class="svg-modal-title"></span>
+      <div class="svg-modal-controls">
+        <button type="button" class="zoom-btn" data-zoom-scale="1">100%</button>
+        <button type="button" class="zoom-btn active" data-zoom-scale="1.5">150%</button>
+        <button type="button" class="zoom-btn" data-zoom-scale="2.2">220%</button>
+        <button type="button" id="svg-modal-close" class="zoom-close" aria-label="閉じる">✕</button>
+      </div>
+    </div>
+    <div class="svg-modal-body" id="svg-modal-body">
+      <img id="svg-modal-img" src="" alt="" />
+    </div>
+  </div>
+
+  <script src="./site/data.js"></script>
+  <script src="./site/checker.js"></script>
+  <script src="./site/app.js"></script>
+</body>
+</html>

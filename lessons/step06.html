@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Step 6：証明チェッカー AnTT 入門（依存型とパス型 `≡`）｜Rattle 形式検証 入門ガイド</title>
+  <meta name="description" content="証明チェッカー AnTT の基礎入門。依存型、キュービカル型理論のパス型 ≡、ホール ?、auto などのタクティクを具体例と演習で学ぶ。" />
+  <link rel="canonical" href="https://t-keisuke-0.github.io/study_rattle/lessons/step06.html" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta property="og:title" content="Step 6：証明チェッカー AnTT 入門（依存型とパス型 `≡`）｜Rattle 形式検証 入門ガイド" />
+  <meta property="og:description" content="証明チェッカー AnTT の基礎入門。依存型、キュービカル型理論のパス型 ≡、ホール ?、auto などのタクティクを具体例と演習で学ぶ。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://t-keisuke-0.github.io/study_rattle/lessons/step06.html" />
+  <meta property="og:site_name" content="Rattle 形式検証 入門ガイド（非公式日本語）" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Rattle 形式検証 入門ガイド（非公式日本語）— 図解・Step 0〜7・ブラウザ演習つき" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Step 6：証明チェッカー AnTT 入門（依存型とパス型 `≡`）｜Rattle 形式検証 入門ガイド" />
+  <meta name="twitter:description" content="証明チェッカー AnTT の基礎入門。依存型、キュービカル型理論のパス型 ≡、ホール ?、auto などのタクティクを具体例と演習で学ぶ。" />
+  <meta name="twitter:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <link rel="stylesheet" href="../site/style.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Step 6：証明チェッカー AnTT 入門（依存型とパス型 `≡`）", "description": "証明チェッカー AnTT の基礎入門。依存型、キュービカル型理論のパス型 ≡、ホール ?、auto などのタクティクを具体例と演習で学ぶ。", "inLanguage": "ja", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step06.html", "isPartOf": {"@type": "Course", "name": "Rattle 形式検証 入門ガイド（非公式日本語）", "url": "https://t-keisuke-0.github.io/study_rattle/"}}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../index.html" class="brand" aria-label="ホームへ戻る">
+        <span class="brand-badge">Rattle</span>
+        <span class="brand-title">入門ガイド <small>非公式</small></span>
+      </a>
+      <div class="topbar-actions">
+        <a href="../index.html#step/6" class="btn btn-outline btn-sm" style="min-height:32px;padding:4px 10px;font-size:12px;">アプリ版で開く</a>
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="テーマ切替" title="ライト / ダーク切替">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="メインナビゲーション">
+      <nav class="side-nav">
+        <a href="../index.html" class="side-link">🏠 ホーム・全体図解</a>
+        <a href="../index.html#exercises" class="side-link">✏️ 穴埋め演習</a>
+        <a href="../index.html#quiz" class="side-link">❓ 理解度クイズ</a>
+        <a href="./glossary.html" class="side-link">📘 用語集・記号表</a>
+      </nav>
+      <div class="side-section-label">ステップ解説（Step 0 〜 7）</div>
+      <nav class="side-steps">
+        <a href="./step00.html" class="side-step-link"><span>Step 0：全体像と形式検証</span></a>
+        <a href="./step01.html" class="side-step-link"><span>Step 1：3フォルダ分離と方言</span></a>
+        <a href="./step02.html" class="side-step-link"><span>Step 2：契約の基本</span></a>
+        <a href="./step03.html" class="side-step-link"><span>Step 3：ゼロコスト境界証明</span></a>
+        <a href="./step04.html" class="side-step-link"><span>Step 4：&amp;mut・不変条件・線形型</span></a>
+        <a href="./step05.html" class="side-step-link"><span>Step 5：ループ不変条件と尺度</span></a>
+        <a href="./step06.html" class="side-step-link active"><span>Step 6：証明チェッカー AnTT</span></a>
+        <a href="./step07.html" class="side-step-link"><span>Step 7：MIR→x86・実機・AI連携</span></a>
+      </nav>
+      <div class="side-footer">
+        <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">GitHub リポジトリ ↗</a>
+        <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">公式 anthropics/rattle ↗</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      
+      <div class="step-pills" role="navigation" aria-label="ステップ切替"><a href="./step00.html" class="step-pill">S0</a><a href="./step01.html" class="step-pill">S1</a><a href="./step02.html" class="step-pill">S2</a><a href="./step03.html" class="step-pill">S3</a><a href="./step04.html" class="step-pill">S4</a><a href="./step05.html" class="step-pill">S5</a><a href="./step06.html" class="step-pill active">S6</a><a href="./step07.html" class="step-pill">S7</a></div>
+      <article class="article">
+        <div class="unofficial-banner">
+          <strong>⚠️ 非公式の個人学習用ガイド</strong>：Anthropic PBC とは無関係の学習教材です。進捗保存や穴埋め演習は <a href="../index.html#step/6">アプリ版</a> で利用できます。
+        </div>
+        <h1>Step 6：証明チェッカー AnTT 入門（依存型とパス型 `≡`）</h1>
+        <p><strong>このステップでは、Rattle の検証エンジンである証明支援系 AnTT の基礎文法と、「等しさ（<code>≡</code>）」を証明する独特の仕組み（パス型）を実際に体験します。</strong><br /><strong>普段 Rattle を使うだけなら AnTT の証明を手書きする場面は多くありませんが、仕様（<code>specs/</code>）やエラーメッセージを読む上でここを押さえると一気に視界が開けます。</strong></p>
+<blockquote class="study-callout callout-goal"><p>🎯 <strong>このステップのゴール</strong></p>
+<ul><li>証明チェッカー <strong>AnTT</strong> の基本構文と、スペース・Unicode 記号まわりの重要なルールを押さえる</li><li><strong>「等価性 <code>x ≡ y</code> ＝ 区間 <code>𝕀</code>（<code>0</code>→<code>1</code>）上のパス（関数）」</strong>という直感を掴む</li><li><code>ap f p = λ i. f (p i)</code> や関数外延性 <code>λ i x. h x i</code> がなぜ 1 行で型チェックを通るのか納得する</li><li>対話的な証明開発に使う <strong>ホール <code>?</code> / プローブ <code>{! e !}</code></strong> と、主要タクティク（<code>rw</code> / <code>simp</code> / <code>omega</code> / <code>grind</code> / <code>auto</code>）の役割を理解し、<a href="../index.html#exercise/step06_antt_paths/Paths.antt" class="int-link"><code>exercises/step06_antt_paths/</code></a> を解く</li></ul>
+<p>📘 <strong>このステップで押さえるキーワード</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">用語（英語の原語）</th><th style="text-align:left">意味</th></tr></thead><tbody><tr><td style="text-align:left">依存型（Dependent Types）</td><td style="text-align:left">値に依存する型（例：「長さ <code>n</code> のリスト」や「<code>x</code> と <code>y</code> が等しいという命題」）を扱える型システム</td></tr><tr><td style="text-align:left">パス型（Path Type / <code>≡</code>）</td><td style="text-align:left">キュービカル型理論における等価性。区間 <code>𝕀</code> の <code>0</code> で <code>x</code>、<code>1</code> で <code>y</code> を返す関数</td></tr><tr><td style="text-align:left">区間（Interval / <code>𝕀</code>）</td><td style="text-align:left"><code>0</code> から <code>1</code> までの区間。パス関数の引数 <code>i</code> が動く範囲</td></tr><tr><td style="text-align:left">ホール（Hole / <code>?</code>）</td><td style="text-align:left">未完成の証明箇所に置くプレースホルダ。AnTT が前提とゴールを教えてくれる</td></tr><tr><td style="text-align:left">プローブ（Probe / <code>{! e !}</code>）</td><td style="text-align:left">証明の候補式 <code>e</code> が型（ゴール）と合うかを試すための構文</td></tr><tr><td style="text-align:left">タクティク（Tactic）</td><td style="text-align:left">書き換えや算術・場合分けなどの証明項を自動生成するコマンド</td></tr></tbody></table></div></blockquote>
+<hr />
+<h2>1. AnTT（アント）とは？</h2>
+<p>AnTT は Anthropic が Rattle のために開発した <strong>依存型証明支援系（Dependently-Typed Proof Assistant）</strong> です。公式入門書（<a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L3-L5" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md</code></a>）の冒頭で端的に定義されています。</p>
+<blockquote class="study-quote"><p><strong>AnTT は証明チェッカーです。Agda に似た構文と、Cartesian キュービカル型理論の核を持つ依存型理論です。証明とはあなたが書く項（プログラム）のことです。穴 <code>?</code> を置いておくと、AnTT がその穴の前提（コンテキスト）とゴールを教えてくれます。</strong></p>
+<p>原文（<a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L3-L5" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md</code></a>）：<em>&quot;AnTT is a proof checker: a dependent type theory with Agda-like syntax and a Cartesian cubical core. A proof is a term that you write. You leave a hole, <code>?</code>, and AnTT tells you the hole&#x27;s context and goal.&quot;</em></p></blockquote>
+<p>通常の静的型付き言語の知識から見ると、AnTT は次の対応関係（<strong>カリー＝ハワード対応 / Curry–Howard Correspondence</strong>）で理解するとスムーズです。</p>
+<ul><li><strong>命題（Proposition / 主張）</strong> ＝ <strong>型（Type）</strong>（関数のシグネチャに相当）</li><li><strong>証明（Proof）</strong> ＝ <strong>その型を持つ値・プログラム（Term）</strong>（関数の実装本体に相当）</li></ul>
+<p>つまり「ある定理を証明する」ことは、<strong>「その定理を表す型シグネチャに対して、型エラーなく通る関数実装を 1 つ書くこと」</strong>そのものです。</p>
+<h3>最初に押さえる 5 つの構文ルール</h3>
+<p>AnTT は一般的な C/Rust 系言語と字句ルールが異なります。特に<strong>スペースの扱い</strong>はつまずきやすいので先に確認しましょう（参照：<a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L343" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md#L343</code></a>・<a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L359" target="_blank" rel="noopener noreferrer" class="ext-link"><code>#L359</code></a>・<a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L901" target="_blank" rel="noopener noreferrer" class="ext-link"><code>#L901</code></a>）。</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">ルール</th><th style="text-align:left">正しい書き方</th><th style="text-align:left">やりがちなミス</th></tr></thead><tbody><tr><td style="text-align:left"><strong>1. Unicode 記号を使う</strong></td><td style="text-align:left"><code>→</code>, <code>λ</code>, <code>×</code>, <code>≡</code>, <code>↦</code>, <code>𝕀</code></td><td style="text-align:left"><code>-&gt;</code>, <code>\</code>, <code>==</code> は別扱いまたはエラー</td></tr><tr><td style="text-align:left"><strong>2. 演算子の前後は必ずスペース</strong></td><td style="text-align:left"><code>n + n</code>, <code>x ≡ y</code>, <code>¬ A</code></td><td style="text-align:left"><code>n+n</code> は 1 つの識別子として読まれる</td></tr><tr><td style="text-align:left"><strong>3. リスト <code>[ ]</code> の内側もスペース</strong></td><td style="text-align:left"><code>[ 1, 2 ]</code>, <code>[ value ]</code></td><td style="text-align:left"><code>[1]</code> は単一の識別子とみなされる</td></tr><tr><td style="text-align:left"><strong>4. 関数適用はスペース区切り</strong></td><td style="text-align:left"><code>larger x y</code>, <code>cond b t f</code></td><td style="text-align:left"><code>larger(x, y)</code> のようにカッコ＋カンマは使わない</td></tr><tr><td style="text-align:left"><strong>5. 定義はデフォルトで中身を展開しない</strong></td><td style="text-align:left">展開させたい定義は <code>abbrev</code> または <code>unfolding f</code></td><td style="text-align:left">通常の定義は証明時に中身を自動展開しない</td></tr></tbody></table></div>
+<blockquote class="study-quote"><p>💡 <strong>演算子のインポート名について</strong><br />AnTT では <code>◌</code>（点線の丸、U+25CC）が引数のプレースホルダです。加算演算子の正式名は <code>◌+◌</code>、等号は <code>◌≡◌</code> となるため、インポート時は <code>from Prim.Native.Nat use ℕ, ◌+◌</code> のように記述します。</p></blockquote>
+<hr />
+<h2>2. AnTT の核心：等価性 <code>x ≡ y</code> ＝「区間 <code>𝕀</code> 上のパス（道）」</h2>
+<p>通常の言語では <code>x == y</code> は <code>bool</code> 値を返しますが、AnTT では等価性 <code>x ≡ y</code> を <strong>パス型（Path Type）</strong> として扱います。公式入門書（<a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L53" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md</code></a>）の定義を見てみましょう。</p>
+<blockquote class="study-quote"><p><strong>等しさとはパス型 <code>x ≡ y</code> のことで、両端が固定された区間 <code>𝕀</code> からの関数です。</strong></p>
+<p>原文（<a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L53" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md</code></a>）：<em>&quot;Equality is the path type <code>x ≡ y</code>, a function out of the interval <code>𝕀</code> with fixed ends.&quot;</em></p></blockquote>
+<p>具体的には、<code>0</code> から <code>1</code> までの区間 <code>𝕀</code> の引数 <code>i</code> を受け取り、<code>i = 0</code> で <code>x</code>、<code>i = 1</code> で <code>y</code> を返す連続的な関数 <code>p</code> を書ければ、<code>x ≡ y</code> の証明になります。</p>
+<figure class="diagram-card"><img src="../assets/step06-path-interval.svg" alt="AnTT での等しい（≡）＝スタートからゴールまでの道（パス）" loading="lazy" class="zoomable-svg" /><figcaption class="diagram-caption">AnTT での等しい（≡）＝スタートからゴールまでの道（パス） <span class="zoom-hint">タップで拡大</span></figcaption></figure>
+<p>AnTT の型チェッカーは、与えられた式 <code>λ i. ...</code> に <strong><code>i = 0</code> と <code>i = 1</code> を代入して両端が主張と一致するか</strong> を機械的にチェックします。</p>
+<details class="study-details"><summary>もっと詳しく（読み飛ばして OK）：Cartesian Cubical Type Theory</summary><div class="details-body"><ul><li>この「等価性＝パス関数」という設計は、AnTT の理論基盤である <strong>Cartesian Cubical Type Theory（キュービカル型理論）</strong> に由来します。</li><li>従来の Martin-Löf 型理論（Lean や Coq/Rocq の標準的な <code>Eq</code>）では関数外延性を証明できず公理（Axiom）として追加する必要がありましたが、キュービカル型理論ではパス関数の引数入れ替えだけで計算的に証明できます。</li></ul></div></details>
+<h3>パス型が威力を発揮する 3 つの 1 行証明</h3>
+<p>次の 3 つはいずれも <strong>両端（<code>i = 0</code>, <code>i = 1</code>）を代入して一致するだけ</strong> で証明が完了します（参照：<a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L53" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md#L53</code></a>・<a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L945" target="_blank" rel="noopener noreferrer" class="ext-link"><code>#L945</code></a>）。</p>
+<h4>① 反射律（Reflexivity / <code>refl</code>）：<code>x ≡ x</code></h4>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-text">my-refl : {A : Type 0} {x : A} → x ≡ x
+my-refl {x = x} = λ i. x</code></pre></div>
+<ul><li><code>λ i. x</code> は区間パラメータ <code>i</code> を無視して常に <code>x</code> を返す定数パスです。</li><li><code>i = 0</code> でも <code>i = 1</code> でも <code>x</code> になるため、<code>x ≡ x</code> の型チェックを通過します。</li></ul>
+<h4>② 関数適用（Action on Paths / <code>ap</code>）：<code>x ≡ y → f x ≡ f y</code></h4>
+<p><code>x</code> から <code>y</code> へのパス <code>p</code> のすべての点に <code>f</code> を適用すれば、<code>f x</code> から <code>f y</code> へのパスがそのまま得られます（Lean の <code>congrArg</code>、Agda の <code>cong</code> に相当）。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-text">my-ap : {A B : Type 0} (f : A → B) {x y : A} → x ≡ y → f x ≡ f y
+my-ap f p = λ i. f (p i)</code></pre></div>
+<figure class="diagram-card"><img src="../assets/step06-path-ap.svg" alt="関数適用 ap：道 p に f をかけて影の道を作る" loading="lazy" class="zoomable-svg" /><figcaption class="diagram-caption">関数適用 ap：道 p に f をかけて影の道を作る <span class="zoom-hint">タップで拡大</span></figcaption></figure>
+<ul><li><code>i = 0</code> のとき <code>f (p 0) = f x</code></li><li><code>i = 1</code> のとき <code>f (p 1) = f y</code></li><li>たった 1 行 <strong><code>λ i. f (p i)</code></strong> で証明完了です。</li></ul>
+<h4>③ 関数外延性（Function Extensionality / <code>fun_ext</code>）：<code>((x : A) → f x ≡ g x) → f ≡ g</code></h4>
+<p>「任意の入力 <code>x</code> に対して <code>f x ≡ g x</code> なら、関数本体も <code>f ≡ g</code>」という定理です。キュービカル型理論では <strong>引数 <code>x</code> と <code>i</code> の順番を入れ替えるだけ</strong> で証明できます。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-text">my-fun-ext : {A B : Type 0} {f g : A → B} → ((x : A) → f x ≡ g x) → f ≡ g
+my-fun-ext h = λ i x. h x i</code></pre></div>
+<ul><li><code>i = 0</code> のとき <code>λ x. h x 0 = λ x. f x = f</code></li><li><code>i = 1</code> のとき <code>λ x. h x 1 = λ x. g x = g</code></li></ul>
+<blockquote class="study-quote"><p>💡 <strong>エラーメッセージの読み方</strong><br />もし両端（<code>i = 0</code> や <code>i = 1</code>）が一致しない場合、AnTT は <code>BoundaryMismatch</code>（例：<code>BoundaryMismatch: ... on the face i = 1 ...</code>）として、どちらの端点がずれているかを明示してくれます（参照：<a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L230" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md#L230</code></a>）。</p>
+<p>💡 <strong>標準ライブラリのパス操作</strong>：対称律（Symmetry：<code>x ≡ y → y ≡ x</code>）は <code>sym p</code>、推移律（Transitivity：<code>x ≡ y → y ≡ z → x ≡ z</code>）は <code>p ∙ q</code> として <code>std.Path</code> に用意されています（参照：<a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L945" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md#L945</code></a>）。</p></blockquote>
+<hr />
+<h2>3. 対話的な証明ワークフロー：ホール <code>?</code> とタクティク（Tactic）</h2>
+<h3>① ホール <code>?</code> とプローブ <code>{! e !}</code> による型駆動開発</h3>
+<p>証明を頭の中だけで一発で書く必要はありません。型チェッカーと対話しながら段階的に埋めます。</p>
+<ul><li><strong><code>?</code>（ホール / Hole）</strong>：未完成の箇所に <code>?</code> を置いて <code>antt check --allow-holes FILE</code> を実行すると、現在のコンテキスト（利用可能な前提）とゴール（<code>⊢ ...</code> で表される求める型）が表示されます。</li><li><strong><code>{! e !}</code>（プローブ / Probe）</strong>：候補となる式 <code>e</code> を入れてチェックすると、ゴールと型が一致するか・どこが不一致かを報告してくれます。一致すれば <code>{!</code> と <code>!}</code> を外すだけで完了です。</li></ul>
+<h3>② 主要タクティク（Tactic）一覧</h3>
+<p>AnTT には Lean のような <code>by</code> ブロック構文はなく、タクティクも通常の式（項）として直接記述します（参照：<a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L51" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md#L51</code></a>・<a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L818" target="_blank" rel="noopener noreferrer" class="ext-link"><code>#L818</code></a>・<a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L850" target="_blank" rel="noopener noreferrer" class="ext-link"><code>#L850</code></a>／<code>auto</code> は <a href="https://github.com/anthropics/rattle/blob/main/rattle/compiler/proving/derivation/README.md#L76" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/compiler/proving/derivation/README.md#L76</code></a>）。</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">タクティク</th><th style="text-align:left">得意分野</th><th style="text-align:left">使用例</th></tr></thead><tbody><tr><td style="text-align:left"><strong><code>rw</code></strong></td><td style="text-align:left">等式（パス）を使ってゴール中の項を書き換える</td><td style="text-align:left"><code>rw zero-add refl</code></td></tr><tr><td style="text-align:left"><strong><code>simp</code></strong></td><td style="text-align:left">指定した補題リストで書き換えを反復適用する</td><td style="text-align:left"><code>simp zero-add</code></td></tr><tr><td style="text-align:left"><strong><code>omega</code></strong></td><td style="text-align:left">自然数・整数の線形算術（Linear Arithmetic：加算・減算・定数倍・不等号）を自動解決</td><td style="text-align:left"><code>omega</code></td></tr><tr><td style="text-align:left"><strong><code>cc</code></strong></td><td style="text-align:left">合同閉包（Congruence Closure：<code>a ≡ b, c ≡ d</code> から <code>f a c ≡ f b d</code> 等を導出）</td><td style="text-align:left"><code>cc</code></td></tr><tr><td style="text-align:left"><strong><code>grind</code> / <code>grind_qf</code></strong></td><td style="text-align:left">算術・等式・<code>Bool</code> / <code>enum</code> / <code>Option</code> の場合分けを統合探索</td><td style="text-align:left"><code>grind_qf</code>（Rattle の証明で頻出）</td></tr><tr><td style="text-align:left"><strong><code>auto</code></strong></td><td style="text-align:left">Rattle 標準のルールセットを <code>default_tactic</code> として登録し、<code>grind_qf</code> / <code>grind</code> 経由で自動解決</td><td style="text-align:left"><code>pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></td></tr></tbody></table></div>
+<h3>③ AnTT CLI の主要 5 コマンド（ローカル実行時）</h3>
+<blockquote class="study-quote"><p>実機で <code>antt</code> をビルドして試す手順は <a href="./step07.html" class="int-link">Step 7</a> で紹介します（参照：<a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L11" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md#L11</code></a>）。</p></blockquote>
+<div class="code-block"><div class="code-header"><span class="code-lang">sh</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-sh">antt check --allow-holes FILE   # 作業中：? を許しつつゴールとエラーを見る
+antt check src                  # 仕上げ：穴もエラーも 0 なら exit 0！
+antt info FILE:LINE:COL         # その位置の型・ゴール・定義場所を表示
+antt type FILE NAME             # 定義 NAME の型を表示（antt nf で正規形も表示）
+antt report FILE                # チェック結果とステップ数を JSON 出力</code></pre></div>
+<p>※ <code>antt nf</code> は式を最後まで計算しきった形（正規形 / Normal Form）を表示します。</p>
+<hr />
+<h2>✏️ Step 6 演習：AnTT で仕様とパス型 <code>≡</code> の証明を書いてみよう！</h2>
+<blockquote class="study-quote"><p>※ 以下の演習は、公式入門書 <a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L945" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md</code></a> のパス証明に沿って本教材で作成した練習課題です。</p></blockquote>
+<p><a href="../index.html#exercise/step06_antt_paths/Paths.antt" class="int-link"><code>exercises/step06_antt_paths/Paths.antt</code></a> を開き、<code>TODO</code> を埋めてみましょう。</p>
+<ol><li><code>smaller : ℕ → ℕ → ℕ</code>（2 つの自然数の小さい方を返す <code>abbrev</code> 仕様定義）</li><li><code>my-refl</code>（定数パスによる反射律の証明）</li><li><code>my-ap</code>（関数 <code>f</code> をパス <code>p</code> に沿って適用する証明）</li><li><code>my-fun-ext</code>（関数外延性の 1 行パス証明）</li><li><code>pair-path</code>（2 つのパス <code>p : a ≡ a&#x27;</code> と <code>q : b ≡ b&#x27;</code> からタプル（ペア）のパス <code>Path (A × B) (a, b) (a&#x27;, b&#x27;)</code> を作る。※ AnTT ではタプルの型が自動推論されないため、明示的に <code>Path (A × B)</code> と書きます）</li></ol>
+<blockquote class="study-quote"><p>💡 <strong>ヒント</strong>：迷ったら「<code>i = 0</code> と <code>i = 1</code> を代入したとき、両端が求める型と一致するか？」を確認してください。</p></blockquote>
+<p>書き終えたらチェックし、<a href="../index.html#exercise/step06_antt_paths/Paths.antt" class="int-link"><code>solutions/step06_antt_paths/</code></a> で解答と解説を確認しましょう。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">sh</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-sh"># macOS / Linux（Windows は python3 → python）
+python3 scripts/check_exercises.py --step 6</code></pre></div>
+<hr />
+<h3>📚 このステップの公式参照元</h3>
+<ul><li><a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md</code></a>（概要 <code>#L3-L5</code>・5 コマンド <code>#L11</code>・設計と他系比較 <code>#L51-L53</code>・<code>BoundaryMismatch</code> <code>#L230</code>・構文とスペース規約 <code>#L343-L359</code>・タクティク <code>#L818-L850</code>・<code>abbrev</code>/<code>unfolding</code> <code>#L901</code>・パス型 <code>#L945</code>）</li><li><a href="https://github.com/anthropics/rattle/blob/main/antt/README.md#L7" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/README.md</code></a>（Cartesian cubical type theory 基盤の説明）</li><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/compiler/proving/derivation/README.md#L76" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/compiler/proving/derivation/README.md</code></a>（<code>auto</code> と <code>default_tactic</code> の動作）</li></ul>
+        <div class="step-actions">
+          <a href="../index.html#exercise/step06_antt_paths/Paths.antt" class="btn btn-primary">✏️ スマホで Step 6 の演習を解く（1 ファイル）</a>
+          <a href="../index.html#step/6" class="btn btn-outline">📱 進捗チェック付きアプリ版で開く</a>
+          <div class="step-nav-row">
+            <a href="./step05.html" class="btn btn-outline btn-sm">← Step 5</a>
+            <a href="./step07.html" class="btn btn-outline btn-sm">Step 7 →</a>
+          </div>
+        </div>
+      </article>
+      <footer class="site-footer">
+        Unofficial study site — <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">t-keisuke-0/study_rattle</a> (Apache-2.0) ・
+        Upstream: <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">anthropics/rattle</a>
+      </footer>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="モバイルナビゲーション">
+    <a href="../index.html" class="bottom-link">
+      <span class="bn-icon">🏠</span>
+      <span class="bn-label">ホーム</span>
+    </a>
+    <a href="./step06.html" class="bottom-link active">
+      <span class="bn-icon">📖</span>
+      <span class="bn-label">レッスン</span>
+    </a>
+    <a href="../index.html#exercises" class="bottom-link">
+      <span class="bn-icon">✏️</span>
+      <span class="bn-label">演習</span>
+    </a>
+    <a href="../index.html#quiz" class="bottom-link">
+      <span class="bn-icon">❓</span>
+      <span class="bn-label">クイズ</span>
+    </a>
+    <a href="./glossary.html" class="bottom-link">
+      <span class="bn-icon">📘</span>
+      <span class="bn-label">用語集</span>
+    </a>
+  </nav>
+
+  <div id="svg-modal" class="svg-modal" hidden role="dialog" aria-modal="true" aria-label="図解の拡大表示">
+    <div class="svg-modal-bar">
+      <span id="svg-modal-title" class="svg-modal-title"></span>
+      <div class="svg-modal-controls">
+        <button type="button" class="zoom-btn" data-zoom-scale="1">100%</button>
+        <button type="button" class="zoom-btn active" data-zoom-scale="1.5">150%</button>
+        <button type="button" class="zoom-btn" data-zoom-scale="2.2">220%</button>
+        <button type="button" id="svg-modal-close" class="zoom-close" aria-label="閉じる">✕</button>
+      </div>
+    </div>
+    <div class="svg-modal-body" id="svg-modal-body">
+      <img id="svg-modal-img" src="" alt="" />
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var KEY = "study_rattle_state_v1";
+    function loadTheme() {
+      try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); if (s.theme) return s.theme; } catch (_) {}
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    function setTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      var b = document.getElementById("theme-toggle");
+      if (b) b.textContent = t === "dark" ? "☀️" : "🌙";
+    }
+    setTheme(loadTheme());
+    var tBtn = document.getElementById("theme-toggle");
+    if (tBtn) tBtn.addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      setTheme(next);
+      try {
+        var s = JSON.parse(localStorage.getItem(KEY) || "{}");
+        s.theme = next;
+        localStorage.setItem(KEY, JSON.stringify(s));
+      } catch (_) {}
+    });
+    var modal = document.getElementById("svg-modal");
+    var mImg = document.getElementById("svg-modal-img");
+    var mTitle = document.getElementById("svg-modal-title");
+    var z = 1.5;
+    function applyZ() {
+      var baseW = Math.min(window.innerWidth - 32, 960);
+      mImg.style.width = Math.round(Math.max(baseW, 640) * z) + "px";
+      document.querySelectorAll(".zoom-btn").forEach(function (b) {
+        b.classList.toggle("active", Number(b.getAttribute("data-zoom-scale")) === z);
+      });
+    }
+    document.addEventListener("click", function (ev) {
+      var cBtn = ev.target.closest("[data-copy]");
+      if (cBtn) {
+        var pre = cBtn.closest(".code-block") && cBtn.closest(".code-block").querySelector("pre code");
+        if (pre && navigator.clipboard) {
+          navigator.clipboard.writeText(pre.textContent || "").then(function () {
+            cBtn.textContent = "コピー済み ✓";
+            setTimeout(function () { cBtn.textContent = "コピー"; }, 1500);
+          });
+        }
+        return;
+      }
+      var img = ev.target.closest(".zoomable-svg");
+      if (img) {
+        mImg.src = img.getAttribute("src");
+        mImg.alt = img.getAttribute("alt") || "";
+        mTitle.textContent = img.getAttribute("alt") || "図解";
+        z = window.innerWidth < 640 ? 1.5 : 1;
+        modal.hidden = false;
+        document.body.style.overflow = "hidden";
+        applyZ();
+        return;
+      }
+      var zBtn = ev.target.closest(".zoom-btn");
+      if (zBtn) { z = Number(zBtn.getAttribute("data-zoom-scale")); applyZ(); }
+    });
+    function closeM() { modal.hidden = true; document.body.style.overflow = ""; }
+    document.getElementById("svg-modal-close").addEventListener("click", closeM);
+    modal.addEventListener("click", function (ev) { if (ev.target === document.getElementById("svg-modal-body")) closeM(); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !modal.hidden) closeM(); });
+  })();
+  </script>
+</body>
+</html>

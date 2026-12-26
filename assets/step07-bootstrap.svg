@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 260" width="960" height="260" role="img" aria-labelledby="title desc">
+  <title id="title">コンパイラを自分自身で育てるブートストラップの 3 段階</title>
+  <desc>Cargo で AnTT をビルドし、AnTT 上の初期コンパイラで最初の Rattle を作り、最後に Rattle 自身で 4 回再ビルドしてバイト一致を確認する 3 段階を図解します。</desc>
+  <defs>
+    <style>
+      .sans { font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace; }
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 12px; fill: #475569; }
+      .box-title { font-size: 14px; font-weight: 700; }
+      .label { font-size: 12.5px; font-weight: 700; }
+      .body { font-size: 12px; fill: #334155; }
+      .small { font-size: 11px; fill: #475569; }
+      .tiny { font-size: 10px; fill: #64748b; }
+      .badge { font-size: 11px; font-weight: 700; }
+      .code { font-size: 11.5px; font-weight: 600; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="260" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="480" y="34" text-anchor="middle" class="sans title">コンパイラを自分自身で構築する「ブートストラップ（Bootstrapping）」の 3 段階</text>
+
+  <!-- Stage 1 -->
+  <rect x="28" y="64" width="268" height="162" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <rect x="44" y="78" width="76" height="24" rx="10" fill="#1d4ed8"/>
+  <text x="82" y="94" text-anchor="middle" class="sans badge" fill="#ffffff">Stage 1</text>
+  <text x="44" y="130" class="sans label" fill="#1e3a8a">AnTT を Cargo でビルド</text>
+  <text x="44" y="154" class="sans body">Rust ツールチェーン（Cargo）で</text>
+  <text x="44" y="174" class="sans body">証明チェッカー AnTT を構築</text>
+  <text x="44" y="206" class="sans small">最初の実行基盤を用意</text>
+
+  <line x1="296" y1="145" x2="340" y2="145" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+
+  <!-- Stage 2 -->
+  <rect x="346" y="64" width="268" height="162" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="362" y="78" width="76" height="24" rx="10" fill="#6d28d9"/>
+  <text x="400" y="94" text-anchor="middle" class="sans badge" fill="#ffffff">Stage 2</text>
+  <text x="362" y="130" class="sans label" fill="#4c1d95">初期 Rattle コンパイラを生成</text>
+  <text x="362" y="154" class="sans body">AnTT 上で動く小型コンパイラが</text>
+  <text x="362" y="174" class="sans body">本体のソースをコンパイルする</text>
+  <text x="362" y="206" class="sans small">プリビルドバイナリ不要で起動</text>
+
+  <line x1="614" y1="145" x2="658" y2="145" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-green)"/>
+
+  <!-- Stage 3 -->
+  <rect x="664" y="64" width="268" height="162" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="680" y="78" width="186" height="24" rx="10" fill="#047857"/>
+  <text x="773" y="94" text-anchor="middle" class="sans badge" fill="#ffffff">Stage 3（セルフホスティング）</text>
+  <text x="680" y="130" class="sans label" fill="#065f46">自分自身を 4 回再ビルド</text>
+  <text x="680" y="154" class="sans body">最後の 2 つの O3 ビルドが</text>
+  <text x="680" y="174" class="sans body">バイト単位で完全一致することを</text>
+  <text x="680" y="194" class="sans body">確認して完了 ✓</text>
+  <text x="940" y="250" text-anchor="end" class="sans tiny">Unofficial study diagram — study_rattle</text>
+</svg>

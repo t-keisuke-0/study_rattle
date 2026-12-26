@@ -1,0 +1,8 @@
+# Adapted from anthropics/rattle (Copyright 2026 Anthropic PBC, SPDX-License-Identifier: Apache-2.0).
+# Modified for study_rattle: added Japanese study comments.
+# Step 5 完成サンプル: count_above クレート定義（公式 REFERENCE.md より）
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "spikes",
+)

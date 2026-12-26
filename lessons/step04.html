@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Step 4：状態変更（`&amp;mut`）の契約と型の不変条件（`.old`/`.new`・`ghost`・線形型）｜Rattle 形式検証 入門ガイド</title>
+  <meta name="description" content="可変参照 &amp;mut の契約に使う .old / .new、ghost フィールドによる型不変条件、Rattle 既定の線形型と #[derive(Drop)] を学ぶ。" />
+  <link rel="canonical" href="https://t-keisuke-0.github.io/study_rattle/lessons/step04.html" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta property="og:title" content="Step 4：状態変更（`&amp;mut`）の契約と型の不変条件（`.old`/`.new`・`ghost`・線形型）｜Rattle 形式検証 入門ガイド" />
+  <meta property="og:description" content="可変参照 &amp;mut の契約に使う .old / .new、ghost フィールドによる型不変条件、Rattle 既定の線形型と #[derive(Drop)] を学ぶ。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://t-keisuke-0.github.io/study_rattle/lessons/step04.html" />
+  <meta property="og:site_name" content="Rattle 形式検証 入門ガイド（非公式日本語）" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Rattle 形式検証 入門ガイド（非公式日本語）— 図解・Step 0〜7・ブラウザ演習つき" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Step 4：状態変更（`&amp;mut`）の契約と型の不変条件（`.old`/`.new`・`ghost`・線形型）｜Rattle 形式検証 入門ガイド" />
+  <meta name="twitter:description" content="可変参照 &amp;mut の契約に使う .old / .new、ghost フィールドによる型不変条件、Rattle 既定の線形型と #[derive(Drop)] を学ぶ。" />
+  <meta name="twitter:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <link rel="stylesheet" href="../site/style.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Step 4：状態変更（`&mut`）の契約と型の不変条件（`.old`/`.new`・`ghost`・線形型）", "description": "可変参照 &mut の契約に使う .old / .new、ghost フィールドによる型不変条件、Rattle 既定の線形型と #[derive(Drop)] を学ぶ。", "inLanguage": "ja", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step04.html", "isPartOf": {"@type": "Course", "name": "Rattle 形式検証 入門ガイド（非公式日本語）", "url": "https://t-keisuke-0.github.io/study_rattle/"}}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../index.html" class="brand" aria-label="ホームへ戻る">
+        <span class="brand-badge">Rattle</span>
+        <span class="brand-title">入門ガイド <small>非公式</small></span>
+      </a>
+      <div class="topbar-actions">
+        <a href="../index.html#step/4" class="btn btn-outline btn-sm" style="min-height:32px;padding:4px 10px;font-size:12px;">アプリ版で開く</a>
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="テーマ切替" title="ライト / ダーク切替">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="メインナビゲーション">
+      <nav class="side-nav">
+        <a href="../index.html" class="side-link">🏠 ホーム・全体図解</a>
+        <a href="../index.html#exercises" class="side-link">✏️ 穴埋め演習</a>
+        <a href="../index.html#quiz" class="side-link">❓ 理解度クイズ</a>
+        <a href="./glossary.html" class="side-link">📘 用語集・記号表</a>
+      </nav>
+      <div class="side-section-label">ステップ解説（Step 0 〜 7）</div>
+      <nav class="side-steps">
+        <a href="./step00.html" class="side-step-link"><span>Step 0：全体像と形式検証</span></a>
+        <a href="./step01.html" class="side-step-link"><span>Step 1：3フォルダ分離と方言</span></a>
+        <a href="./step02.html" class="side-step-link"><span>Step 2：契約の基本</span></a>
+        <a href="./step03.html" class="side-step-link"><span>Step 3：ゼロコスト境界証明</span></a>
+        <a href="./step04.html" class="side-step-link active"><span>Step 4：&amp;mut・不変条件・線形型</span></a>
+        <a href="./step05.html" class="side-step-link"><span>Step 5：ループ不変条件と尺度</span></a>
+        <a href="./step06.html" class="side-step-link"><span>Step 6：証明チェッカー AnTT</span></a>
+        <a href="./step07.html" class="side-step-link"><span>Step 7：MIR→x86・実機・AI連携</span></a>
+      </nav>
+      <div class="side-footer">
+        <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">GitHub リポジトリ ↗</a>
+        <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">公式 anthropics/rattle ↗</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      
+      <div class="step-pills" role="navigation" aria-label="ステップ切替"><a href="./step00.html" class="step-pill">S0</a><a href="./step01.html" class="step-pill">S1</a><a href="./step02.html" class="step-pill">S2</a><a href="./step03.html" class="step-pill">S3</a><a href="./step04.html" class="step-pill active">S4</a><a href="./step05.html" class="step-pill">S5</a><a href="./step06.html" class="step-pill">S6</a><a href="./step07.html" class="step-pill">S7</a></div>
+      <article class="article">
+        <div class="unofficial-banner">
+          <strong>⚠️ 非公式の個人学習用ガイド</strong>：Anthropic PBC とは無関係の学習教材です。進捗保存や穴埋め演習は <a href="../index.html#step/4">アプリ版</a> で利用できます。
+        </div>
+        <h1>Step 4：状態変更（`&amp;mut`）の契約と型の不変条件（`.old`/`.new`・`ghost`・線形型）</h1>
+        <blockquote class="study-callout callout-goal"><p>🎯 <strong>このステップのゴール</strong></p>
+<ul><li>可変参照（<code>&amp;mut T</code>）を取る関数で、変更前の値（<code>.old</code>）と変更後の値（<code>.new</code>）の関係を契約として記述できる</li><li><code>ghost</code> フィールドと <code>impl Model</code> を使って、構造体に <strong>型不変条件（Type Invariant）</strong> を持たせる設計を学ぶ</li><li>Rust との重要な違いである <strong>線形型（Linear Type）デフォルト</strong> と <code>#[derive(Drop)]</code> の役割を理解する</li><li><a href="../index.html#exercise/step04_invariants/src/lib.rt" class="int-link"><code>exercises/step04_invariants/</code></a> で不変条件と <code>&amp;mut</code> の契約を書く</li></ul>
+<p>📘 <strong>このステップで押さえるキーワード</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">用語（英語の原語）</th><th style="text-align:left">意味</th></tr></thead><tbody><tr><td style="text-align:left">可変参照（Mutable Reference / <code>&amp;mut T</code>）</td><td style="text-align:left">Rust / Rattle で書き換え権限つきで借りる参照（同時に 1 か所だけ）</td></tr><tr><td style="text-align:left"><code>.old</code> / <code>.new</code></td><td style="text-align:left">契約内で <code>&amp;mut</code> 引数の「呼び出し前の値」と「借用終了後の値」を参照する記法</td></tr><tr><td style="text-align:left">ゴースト（Ghost / <code>ghost</code>）</td><td style="text-align:left">証明のためだけに存在し、コンパイル後バイナリから完全に消えるフィールドや型</td></tr><tr><td style="text-align:left">型不変条件（Type Invariant）</td><td style="text-align:left">ある型のすべての値が常に満たすことをコンパイラが強制する制約</td></tr><tr><td style="text-align:left">線形型（Linear Type）</td><td style="text-align:left">値がちょうど 1 回消費されることを要求する型（暗黙の破棄を禁止）</td></tr></tbody></table></div></blockquote>
+<hr />
+<h2>1. 可変参照（<code>&amp;mut</code>）の契約：<code>.old</code> と <code>.new</code></h2>
+<p>Step 3 の不変参照（Immutable Reference / <code>&amp;T</code>）は中身が変わらないため、<code>.now</code> だけで契約を記述できました。<br />一方、中身を書き換える <strong>可変参照（Mutable Reference / <code>&amp;mut T</code>）</strong> では、変更前後の関係を書く必要があります。公式ガイド（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L99" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a>）はこれを次のように説明しています。</p>
+<blockquote class="study-quote"><p><strong>参照には、値の変化を表す方法が必要です。<code>&amp;</code> では <code>x.now</code> が指し示す先の値を表します。<code>&amp;mut</code> では <code>x.old</code> が呼び出し前の値、<code>x.new</code> が借用が終わったときの値を表します。</strong></p>
+<p>原文（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L99" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a>）：<em>&quot;References need a way to talk about change. For a <code>&amp;</code>, <code>x.now</code> is the value that it points to. For a <code>&amp;mut</code>, <code>x.old</code> is the value before the call and <code>x.new</code> is the value when the borrow ends.&quot;</em></p></blockquote>
+<figure class="diagram-card"><img src="../assets/step04-old-new.svg" alt="可変参照 &amp;mut の .old と .new の関係" loading="lazy" class="zoomable-svg" /><figcaption class="diagram-caption">可変参照 &amp;mut の .old と .new の関係 <span class="zoom-hint">タップで拡大</span></figcaption></figure>
+<p>公式ガイド（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L99-L104" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a>）にある <code>Vec::push</code> の契約を見てみましょう。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">rust</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-rust">pub fn push(&amp;mut self, value: T)
+    ensures { self.new ≡ self.old ++ [ value ] }</code></pre></div>
+<ul><li><code>self.old</code>：呼び出し時点の <code>self</code> のリスト</li><li><code>self.new</code>：借用終了時点（関数リターン後）の <code>self</code> のリスト</li><li><code>++</code>：リスト結合演算子</li><li><strong><code>[ value ]</code></strong>：1 要素リスト<ul><li>⚠️ AnTT の字句ルールにより、<strong><code>[</code> と <code>]</code> の内側には必ずスペースを入れます</strong>（<code>[value]</code> は単一の識別子とみなされます。参照：<a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L359" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md#L359</code></a>）。</li></ul></li></ul>
+<p>同様に、<code>Stack::pop</code>（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L273-L281" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md</code></a>）の契約は次のように簡潔に書けます。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">rust</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-rust">pub fn pop(&amp;mut self) -&gt; T
+    requires { 0 &lt; length self.old }
+    ensures { self.old ≡ self.new ++ [ result ] }
+{
+    self.len -= 1;
+    self.slots[self.len].take()
+}</code></pre></div>
+<p><code>requires</code> で空でないことを要求し、<code>ensures</code> で「元のリスト ＝ 取り出し後のリストの末尾に <code>result</code> を足したもの」と 1 行で仕様を言い切っています。</p>
+<hr />
+<h2>2. 型に制約を焼き込む：<code>ghost</code> フィールドと <code>impl Model</code></h2>
+<p>たとえば「偶数のみを受け取る」関数群がある場合、すべての関数に <code>requires { n % 2 ≡ 0 }</code> を重複記述するのは冗長で保守性も落ちます。<br />Rattle では、<strong>構造体（Struct）自身に「すべての値が常に満たすべき制約」を不変条件（Type Invariant）として持たせる</strong>ことができます。公式ガイド（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L112" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a>）の定義を見てみましょう。</p>
+<blockquote class="study-quote"><p><strong>型にも契約を持たせられます。不変条件とは、検証済みコードがその型のすべての値について常に保ち続ける事実のことであり、モデルとは、契約の中でその型の代わりとなる数学的な値のことです。</strong></p>
+<p>原文（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L112" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a>）：<em>&quot;Types can have contracts too. An invariant is a fact that verified code keeps true for every value of a type, and a model is the mathematical value that stands for it in contracts.&quot;</em></p></blockquote>
+<p>公式ガイドの <code>Even</code> 構造体（<a href="https://github.com/t-keisuke-0/study_rattle/blob/main/examples/step04_even_and_stack/src/lib.rt" target="_blank" rel="noopener noreferrer" class="ext-link"><code>examples/step04_even_and_stack/src/lib.rt</code></a>）を見てみましょう。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">rust</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-rust">use std::marker::Model;
+
+#[derive(Drop)]
+pub struct Even {
+    n: u8,
+    ghost even: { n % 2 ≡ 0 },
+}
+
+impl Model for Even {
+    ghost Value = { ℕ };
+    ghost Even = { λ n. n };
+}
+
+impl Even {
+    #[total]
+    pub fn new() -&gt; Even
+        ensures { result ≡ 0 }
+    {
+        Even { n: 0 }
+    }
+}</code></pre></div>
+<h3>2 つの重要な仕組み</h3>
+<ol><li><strong><code>ghost even: { n % 2 ≡ 0 }</code>（ゴーストフィールド / Ghost Field ＝ 型不変条件）</strong><ul><li><code>ghost</code> フィールドは検証専用であり、TypeScript の型注釈が実行時に消えるのと同じように、<strong>バイナリや実行時メモリには 1 バイトも残りません</strong>。</li><li><code>Even</code> を構築・更新するたびに、コンパイラは <code>n % 2 ≡ 0</code> の成立を <strong>証明義務（Proof Obligation）</strong> として要求します。</li><li>その見返りとして、<code>Even</code> を受け取った関数は事前条件なしで <code>n % 2 ≡ 0</code> を既知の事実として利用できます。</li></ul></li></ol>
+<ol><li><strong><code>impl Model for Even</code>（モデル定義 / Model）</strong><ul><li>契約内で <code>Even</code> 型をどの数学的値として見せるかを定義します。</li><li><code>ghost Value = { ℕ };</code> → 契約中では自然数（Natural Number, <code>ℕ</code>）として扱う。</li><li><code>ghost Even = { λ n. n };</code> → フィールド <code>n</code> の値をそのまま返す（<code>λ n. n</code> は受け取った値をそのまま返す関数）。</li><li>これにより、内部フィールド名 <code>n</code> を外部契約にさらさずに <strong><code>ensures { result ≡ 0 }</code></strong> とすっきり書けます。</li></ul></li></ol>
+<details class="study-details"><summary>もっと詳しく（読み飛ばして OK）：<code>Seen&lt;T&gt;</code> による過去の値の記録</summary><div class="details-body"><p>「初期値を超えないカウントダウン」のように、初期値（過去の値）を不変条件で参照したい場合は <code>std::cell::Seen&lt;u32&gt;</code> を使います（参照：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L286" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md#L286</code></a>）。実行時サイズは 0 バイトです。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">rust</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-rust">#[derive(Drop)]
+pub struct Countdown {
+    start: Seen&lt;u32&gt;,
+    left: u32,
+    ghost within: { left ≤ start.1 },
+}</code></pre></div></div></details>
+<hr />
+<h2>3. Rust との重要な違い：Rattle はデフォルトが「線形型（Linear Type）」</h2>
+<p>上の <code>Even</code> にわざわざ <code>#[derive(Drop)]</code> が付いている点に注目してください。<br />通常の Rust では、値はスコープ（Scope）を抜けると暗黙に破棄されます（アフィン型 / Affine Type）。<br />これに対し <strong>Rattle のデフォルトは線形型（Linear Type）であり、値はちょうど 1 回明示的に消費しないとコンパイルエラー</strong>になります（参照：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L213" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md#L213</code></a>）。</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">分類</th><th style="text-align:left">振る舞い</th><th style="text-align:left">指定方法</th></tr></thead><tbody><tr><td style="text-align:left"><strong>線形型（Linear Type）</strong></td><td style="text-align:left"><strong>Rattle のデフォルト。</strong> 明示的に消費せずにスコープを抜けることをコンパイル時に禁止する</td><td style="text-align:left">指定なし</td></tr><tr><td style="text-align:left"><strong><code>Drop</code>（アフィン型 / Affine Type）</strong></td><td style="text-align:left">Rust と同じ。スコープ終了時に自動破棄（デストラクタ / Destructor の実行も可）</td><td style="text-align:left"><code>#[derive(Drop)]</code> または <code>fn drop(&amp;mut self)</code></td></tr><tr><td style="text-align:left"><strong><code>Copy</code></strong></td><td style="text-align:left">暗黙コピー可能かつ暗黙破棄可能（<code>u8</code>、<code>bool</code> 等）</td><td style="text-align:left"><code>#[derive(Copy, Clone)]</code> 等</td></tr></tbody></table></div>
+<p><strong>線形型の実用的なメリット：</strong><br />ファイルハンドルのクローズ漏れ、ロックの解放漏れ、トランザクションのコミット／ロールバック漏れといった「必ず後処理すべきリソース」の扱い忘れを、コンパイルエラーとして防げます。</p>
+<p>通常のデータ構造として Rust と同じ感覚で自動破棄を許したい場合は、<code>#[derive(Drop)]</code> を明示してください。</p>
+<hr />
+<h2>✏️ Step 4 演習：型不変条件と <code>&amp;mut</code> の契約を書こう！</h2>
+<blockquote class="study-quote"><p>※ 以下の演習は、公式の不変条件・<code>&amp;mut</code> 契約・線形型のルールに沿って本教材で独自作成した学習用課題です。</p></blockquote>
+<p><a href="../index.html#exercise/step04_invariants/src/lib.rt" class="int-link"><code>exercises/step04_invariants/src/lib.rt</code></a> を開き、<code>TODO</code> を埋めてみましょう。</p>
+<p>扱うのは実用的な 2 つの型です。</p>
+<ol><li><strong><code>BoundedCounter</code></strong>（値が上限 <code>max</code> 以下に常に収まるカウンター）<ul><li><code>ghost</code> フィールドで型不変条件 <code>count ≤ max</code> を宣言する</li><li><code>#[derive(Drop)]</code> を付与する</li><li><code>increment(&amp;mut self)</code> に <code>requires { self.old.count &lt; self.old.max }</code> と <code>ensures { self.new.count ≡ self.old.count + 1 × self.new.max ≡ self.old.max }</code>（<code>×</code> は論理積 AND）を記述する</li></ul></li><li><strong><code>Wallet</code></strong>（残高を管理する構造体）<ul><li><code>deposit(&amp;mut self, amount: u64)</code>：オーバーフロー（Overflow）防止の <code>requires</code> と残高加算の <code>ensures</code></li><li><code>withdraw(&amp;mut self, amount: u64)</code>：残高不足（アンダーフロー）防止の <code>requires</code> と残高減算の <code>ensures</code></li></ul></li></ol>
+<p>書き終えたらセルフチェックを実行し、<a href="../index.html#exercise/step04_invariants/src/lib.rt" class="int-link"><code>solutions/step04_invariants/</code></a> の解答例と照合しましょう。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">sh</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-sh"># macOS / Linux（Windows は python3 → python）
+python3 scripts/check_exercises.py --step 4</code></pre></div>
+<hr />
+<h3>📚 このステップの公式参照元</h3>
+<ul><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a>（<code>.old</code>/<code>.new</code> と <code>Vec::push</code> <code>#L99</code>・<code>Even</code> 不変条件と <code>impl Model</code> <code>#L110-L112</code>・線形型デフォルト / <code>Drop</code> / <code>Copy</code> <code>#L213</code>）</li><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md</code></a>（<code>Stack::pop</code> <code>#L273-L281</code>・<code>Seen&lt;T&gt;</code> <code>#L286</code>）</li><li><a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md#L359" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md</code></a>（リスト <code>[ value ]</code> のスペース規約）</li></ul>
+        <div class="step-actions">
+          <a href="../index.html#exercise/step04_invariants/src/lib.rt" class="btn btn-primary">✏️ スマホで Step 4 の演習を解く（1 ファイル）</a>
+          <a href="../index.html#step/4" class="btn btn-outline">📱 進捗チェック付きアプリ版で開く</a>
+          <div class="step-nav-row">
+            <a href="./step03.html" class="btn btn-outline btn-sm">← Step 3</a>
+            <a href="./step05.html" class="btn btn-outline btn-sm">Step 5 →</a>
+          </div>
+        </div>
+      </article>
+      <footer class="site-footer">
+        Unofficial study site — <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">t-keisuke-0/study_rattle</a> (Apache-2.0) ・
+        Upstream: <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">anthropics/rattle</a>
+      </footer>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="モバイルナビゲーション">
+    <a href="../index.html" class="bottom-link">
+      <span class="bn-icon">🏠</span>
+      <span class="bn-label">ホーム</span>
+    </a>
+    <a href="./step04.html" class="bottom-link active">
+      <span class="bn-icon">📖</span>
+      <span class="bn-label">レッスン</span>
+    </a>
+    <a href="../index.html#exercises" class="bottom-link">
+      <span class="bn-icon">✏️</span>
+      <span class="bn-label">演習</span>
+    </a>
+    <a href="../index.html#quiz" class="bottom-link">
+      <span class="bn-icon">❓</span>
+      <span class="bn-label">クイズ</span>
+    </a>
+    <a href="./glossary.html" class="bottom-link">
+      <span class="bn-icon">📘</span>
+      <span class="bn-label">用語集</span>
+    </a>
+  </nav>
+
+  <div id="svg-modal" class="svg-modal" hidden role="dialog" aria-modal="true" aria-label="図解の拡大表示">
+    <div class="svg-modal-bar">
+      <span id="svg-modal-title" class="svg-modal-title"></span>
+      <div class="svg-modal-controls">
+        <button type="button" class="zoom-btn" data-zoom-scale="1">100%</button>
+        <button type="button" class="zoom-btn active" data-zoom-scale="1.5">150%</button>
+        <button type="button" class="zoom-btn" data-zoom-scale="2.2">220%</button>
+        <button type="button" id="svg-modal-close" class="zoom-close" aria-label="閉じる">✕</button>
+      </div>
+    </div>
+    <div class="svg-modal-body" id="svg-modal-body">
+      <img id="svg-modal-img" src="" alt="" />
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var KEY = "study_rattle_state_v1";
+    function loadTheme() {
+      try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); if (s.theme) return s.theme; } catch (_) {}
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    function setTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      var b = document.getElementById("theme-toggle");
+      if (b) b.textContent = t === "dark" ? "☀️" : "🌙";
+    }
+    setTheme(loadTheme());
+    var tBtn = document.getElementById("theme-toggle");
+    if (tBtn) tBtn.addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      setTheme(next);
+      try {
+        var s = JSON.parse(localStorage.getItem(KEY) || "{}");
+        s.theme = next;
+        localStorage.setItem(KEY, JSON.stringify(s));
+      } catch (_) {}
+    });
+    var modal = document.getElementById("svg-modal");
+    var mImg = document.getElementById("svg-modal-img");
+    var mTitle = document.getElementById("svg-modal-title");
+    var z = 1.5;
+    function applyZ() {
+      var baseW = Math.min(window.innerWidth - 32, 960);
+      mImg.style.width = Math.round(Math.max(baseW, 640) * z) + "px";
+      document.querySelectorAll(".zoom-btn").forEach(function (b) {
+        b.classList.toggle("active", Number(b.getAttribute("data-zoom-scale")) === z);
+      });
+    }
+    document.addEventListener("click", function (ev) {
+      var cBtn = ev.target.closest("[data-copy]");
+      if (cBtn) {
+        var pre = cBtn.closest(".code-block") && cBtn.closest(".code-block").querySelector("pre code");
+        if (pre && navigator.clipboard) {
+          navigator.clipboard.writeText(pre.textContent || "").then(function () {
+            cBtn.textContent = "コピー済み ✓";
+            setTimeout(function () { cBtn.textContent = "コピー"; }, 1500);
+          });
+        }
+        return;
+      }
+      var img = ev.target.closest(".zoomable-svg");
+      if (img) {
+        mImg.src = img.getAttribute("src");
+        mImg.alt = img.getAttribute("alt") || "";
+        mTitle.textContent = img.getAttribute("alt") || "図解";
+        z = window.innerWidth < 640 ? 1.5 : 1;
+        modal.hidden = false;
+        document.body.style.overflow = "hidden";
+        applyZ();
+        return;
+      }
+      var zBtn = ev.target.closest(".zoom-btn");
+      if (zBtn) { z = Number(zBtn.getAttribute("data-zoom-scale")); applyZ(); }
+    });
+    function closeM() { modal.hidden = true; document.body.style.overflow = ""; }
+    document.getElementById("svg-modal-close").addEventListener("click", closeM);
+    modal.addEventListener("click", function (ev) { if (ev.target === document.getElementById("svg-modal-body")) closeM(); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !modal.hidden) closeM(); });
+  })();
+  </script>
+</body>
+</html>

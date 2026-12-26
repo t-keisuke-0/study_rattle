@@ -1,0 +1,16 @@
+-- ============================================================
+-- Step 5 演習（仕様）: バイト列内の `0` の個数を数える仕様 `zeros`
+-- ヒント: `eqb x 0` で `x == 0` を判定できます（`native.Bool` より）。
+-- ============================================================
+
+from Prim.Native.Nat use ℕ, ◌+◌
+from native.Bool use eqb
+from std.List use List, [], ◌∷◌
+from std.Bool use cond
+
+-- TODO: `abbrev pub zeros : List ℕ → ℕ` を定義しよう
+-- 空リスト [] のときは 0
+-- 先頭 x と残り rest のときは、x が 0 なら 1、そうでなければ 0 を `zeros rest` に足す
+-- abbrev pub zeros : List ℕ → ℕ
+-- zeros [] = ...
+-- zeros (x ∷ rest) = ...

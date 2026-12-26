@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 526" width="960" height="526" role="img" aria-labelledby="title desc">
+  <title id="title">Rattle の検証パイプライン：ソースコードから検証済みバイナリまで</title>
+  <desc>実装(.rt)・仕様(.antt)・証明(.antt)を Rattle コンパイラと証明チェッカー AnTT が検証し、x86-model を通じて検証済み実行バイナリを生成する流れを図解します。</desc>
+
+  <defs>
+    <style>
+      .sans { font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace; }
+      .title { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 12.5px; fill: #475569; }
+      .box-title { font-size: 14.5px; font-weight: 700; }
+      .label { font-size: 12.5px; font-weight: 700; }
+      .body { font-size: 12px; fill: #334155; }
+      .small { font-size: 11px; fill: #475569; }
+      .tiny { font-size: 10.5px; fill: #64748b; }
+      .code { font-size: 11.5px; font-weight: 600; }
+    </style>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="960" height="526" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="480" y="36" text-anchor="middle" class="sans title">Rattle の全体像 — ソースコードから検証済みバイナリまで</text>
+  <text x="480" y="58" text-anchor="middle" class="sans subtitle">ソース（.rt）だけでなく、中間表現 MIR と検証済みバックエンドを通して x86-64 バイナリまで検証をつなぐ</text>
+
+  <!-- COLUMN 1: Project Files (Inputs) -->
+  <rect x="26" y="80" width="236" height="316" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="144" y="104" text-anchor="middle" class="sans box-title" fill="#0f172a">① プロジェクトの 3 ファイル</text>
+
+  <!-- src/ -->
+  <rect x="42" y="118" width="204" height="78" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="54" y="139" class="mono code" fill="#1d4ed8">src/lib.rt</text>
+  <text x="54" y="158" class="sans label" fill="#1e3a8a">実装コード ＋ 契約</text>
+  <text x="54" y="176" class="sans small">Rust 風の構文で処理と</text>
+  <text x="54" y="190" class="sans small">requires / ensures を書く</text>
+
+  <!-- specs/ -->
+  <rect x="42" y="208" width="204" height="78" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="54" y="229" class="mono code" fill="#6d28d9">specs/Lib.antt</text>
+  <text x="54" y="248" class="sans label" fill="#4c1d95">仕様（Specification）</text>
+  <text x="54" y="266" class="sans small">期待する振る舞いの数学定義</text>
+  <text x="54" y="280" class="sans small">★ 人間がレビューする場所</text>
+
+  <!-- proofs/ -->
+  <rect x="42" y="298" width="204" height="82" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="54" y="319" class="mono code" fill="#b45309">proofs/Lib.antt など</text>
+  <text x="54" y="338" class="sans label" fill="#78350f">証明・ループ不変条件</text>
+  <text x="54" y="356" class="sans small">多くは auto が自動証明。</text>
+  <text x="54" y="370" class="sans small">複雑な箇所だけ手で補う</text>
+
+  <!-- Arrows Col 1 -> Col 2 -->
+  <line x1="262" y1="158" x2="314" y2="158" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+  <line x1="262" y1="248" x2="314" y2="292" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr-purple)"/>
+  <line x1="262" y1="338" x2="314" y2="328" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr-purple)"/>
+
+  <!-- COLUMN 2: Rattle Compiler + AnTT -->
+  <!-- Box 2A: Rattle Compiler -->
+  <rect x="322" y="80" width="270" height="150" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="457" y="106" text-anchor="middle" class="sans box-title" fill="#1d4ed8">② Rattle コンパイラ（rattle/）</text>
+  <rect x="340" y="120" width="234" height="44" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="457" y="139" text-anchor="middle" class="sans label" fill="#1e3a8a">中間表現 MIR へ変換</text>
+  <text x="457" y="156" text-anchor="middle" class="sans small">型・所有権・借用をチェック</text>
+  <rect x="340" y="174" width="234" height="44" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="457" y="193" text-anchor="middle" class="sans label" fill="#1e3a8a">証明義務（Proof Obligation）生成</text>
+  <text x="457" y="210" text-anchor="middle" class="sans small">契約・配列境界・オーバーフロー等を出力</text>
+
+  <!-- Exchange arrows between Compiler and AnTT -->
+  <line x1="425" y1="230" x2="425" y2="258" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr-purple)"/>
+  <text x="372" y="249" text-anchor="middle" class="sans small" fill="#6d28d9">証明ゴール送付</text>
+  <line x1="490" y1="264" x2="490" y2="236" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-green)"/>
+  <text x="546" y="249" text-anchor="middle" class="sans small" fill="#047857">証明 OK / エラー</text>
+
+  <!-- Box 2B: AnTT -->
+  <rect x="322" y="264" width="270" height="132" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="457" y="290" text-anchor="middle" class="sans box-title" fill="#5b21b6">③ 証明チェッカー AnTT（antt/）</text>
+  <text x="457" y="312" text-anchor="middle" class="sans body">仕様と証明を検証する専用エンジン</text>
+  <rect x="340" y="324" width="234" height="58" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.2"/>
+  <text x="457" y="344" text-anchor="middle" class="sans label" fill="#5b21b6">機械的な数学チェック</text>
+  <text x="457" y="362" text-anchor="middle" class="sans small">・すべての証明義務を 1 件ずつ検証</text>
+  <text x="457" y="376" text-anchor="middle" class="sans small">・1 つでも未証明ならビルドエラー！</text>
+
+  <!-- Arrow Col 2 -> Col 3 -->
+  <line x1="592" y1="154" x2="646" y2="154" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+  <text x="619" y="144" text-anchor="middle" class="sans small" fill="#1d4ed8">MIR</text>
+  <line x1="592" y1="326" x2="646" y2="258" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-purple)"/>
+
+  <!-- COLUMN 3: Machine code check -->
+  <rect x="654" y="80" width="280" height="196" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+  <text x="794" y="106" text-anchor="middle" class="sans box-title" fill="#047857">④ x86 形式モデル（x86-model/）</text>
+  <rect x="670" y="120" width="248" height="62" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>
+  <text x="794" y="140" text-anchor="middle" class="sans label" fill="#065f46">x86-64 CPU と Linux の数式モデル</text>
+  <text x="794" y="158" text-anchor="middle" class="sans small">MIR から機械語への変換（O3 最適化含む）</text>
+  <text x="794" y="173" text-anchor="middle" class="sans small">で意味が変わらないことを証明済み</text>
+
+  <rect x="670" y="194" width="248" height="66" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="794" y="214" text-anchor="middle" class="sans label" fill="#0f172a">なぜ機械語まで検証するのか？</text>
+  <text x="794" y="232" text-anchor="middle" class="sans small">コンパイラ最適化のバグで、証明済みの</text>
+  <text x="794" y="247" text-anchor="middle" class="sans small">コードが壊れる抜け穴を防ぐため</text>
+
+  <!-- Arrow to Output -->
+  <line x1="794" y1="276" x2="794" y2="306" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-green)"/>
+
+  <!-- Output -->
+  <rect x="654" y="314" width="280" height="82" rx="14" fill="#059669"/>
+  <text x="794" y="342" text-anchor="middle" class="sans box-title" fill="#ffffff">⑤ 検証済み実行バイナリ</text>
+  <text x="794" y="364" text-anchor="middle" class="mono code" fill="#d1fae5">x86-64 Linux ELF バイナリ</text>
+  <text x="794" y="382" text-anchor="middle" font-size="10" class="sans" fill="#ecfdf5">信頼ベース（TCB）前提で機械語モデルまで検証済み ✓</text>
+
+  <!-- Bottom Legend Strip -->
+  <rect x="26" y="416" width="908" height="72" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="44" y="439" class="sans label" fill="#0f172a">公式リポジトリ（anthropics/rattle）の 4 フォルダ：</text>
+
+  <rect x="44" y="450" width="205" height="26" rx="6" fill="#eff6ff"/>
+  <text x="54" y="467" class="mono code" fill="#1d4ed8">rattle/</text>
+  <text x="116" y="467" class="sans small">言語・コンパイラ（②）</text>
+
+  <rect x="262" y="450" width="205" height="26" rx="6" fill="#f5f3ff"/>
+  <text x="272" y="467" class="mono code" fill="#6d28d9">antt/</text>
+  <text x="320" y="467" class="sans small">証明チェッカー（③）</text>
+
+  <rect x="480" y="450" width="215" height="26" rx="6" fill="#ecfdf5"/>
+  <text x="490" y="467" class="mono code" fill="#047857">x86-model/</text>
+  <text x="576" y="467" class="sans small">x86 形式モデル（④）</text>
+
+  <rect x="708" y="450" width="210" height="26" rx="6" fill="#fffbeb"/>
+  <text x="718" y="467" class="mono code" fill="#b45309">skills/</text>
+  <text x="778" y="467" class="sans small">AI エージェント用スキル</text>
+
+  <!-- Unofficial footer -->
+  <text x="26" y="514" class="sans tiny">※ 各レイヤの詳細は Step 6（AnTT）・Step 7（MIR / x86-model / 信頼ベース）で解説します</text>
+  <text x="934" y="514" text-anchor="end" class="sans tiny">Unofficial study diagram — study_rattle</text>
+</svg>

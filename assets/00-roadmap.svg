@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 270" width="960" height="270" role="img" aria-labelledby="title desc">
+  <title id="title">学習ロードマップ（Step 0 〜 Step 7）</title>
+  <desc>Step 0 から Step 7 までの学習の流れを示したロードマップ図です。</desc>
+  <defs>
+    <style>
+      .sans { font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace; }
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 12px; fill: #475569; }
+      .box-title { font-size: 14px; font-weight: 700; }
+      .label { font-size: 12.5px; font-weight: 700; }
+      .body { font-size: 12px; fill: #334155; }
+      .small { font-size: 11px; fill: #475569; }
+      .tiny { font-size: 10px; fill: #64748b; }
+      .badge { font-size: 11px; font-weight: 700; }
+      .code { font-size: 11.5px; font-weight: 600; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="270" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="480" y="34" text-anchor="middle" class="sans title">学習ロードマップ（Step 0 〜 Step 7）</text>
+  <text x="480" y="54" text-anchor="middle" class="sans subtitle">上から順番に、少しずつステップアップしていく構成です</text>
+  <rect x="28" y="74" width="208" height="72" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8"/>
+  <rect x="38" y="83" width="54" height="20" rx="10" fill="#1d4ed8"/>
+  <text x="65" y="97" text-anchor="middle" class="sans badge" fill="#ffffff">Step 0</text>
+  <text x="42" y="120" class="sans label" fill="#0f172a">Rattle と形式検証</text>
+  <text x="42" y="136" class="sans small">テストとの違い・全体像</text>
+  <rect x="260" y="74" width="208" height="72" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8"/>
+  <rect x="270" y="83" width="54" height="20" rx="10" fill="#1d4ed8"/>
+  <text x="297" y="97" text-anchor="middle" class="sans badge" fill="#ffffff">Step 1</text>
+  <text x="274" y="120" class="sans label" fill="#0f172a">3 フォルダ分離</text>
+  <text x="274" y="136" class="sans small">src / specs / proofs</text>
+  <rect x="492" y="74" width="208" height="72" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.8"/>
+  <rect x="502" y="83" width="54" height="20" rx="10" fill="#047857"/>
+  <text x="529" y="97" text-anchor="middle" class="sans badge" fill="#ffffff">Step 2</text>
+  <text x="506" y="120" class="sans label" fill="#0f172a">契約プログラミング</text>
+  <text x="506" y="136" class="sans small">requires / ensures</text>
+  <rect x="724" y="74" width="208" height="72" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.8"/>
+  <rect x="734" y="83" width="54" height="20" rx="10" fill="#047857"/>
+  <text x="761" y="97" text-anchor="middle" class="sans badge" fill="#ffffff">Step 3</text>
+  <text x="738" y="120" class="sans label" fill="#0f172a">境界チェックを 0 に</text>
+  <text x="738" y="136" class="sans small">.now と Vec::at</text>
+  <rect x="28" y="174" width="208" height="72" rx="12" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.8"/>
+  <rect x="38" y="183" width="54" height="20" rx="10" fill="#6d28d9"/>
+  <text x="65" y="197" text-anchor="middle" class="sans badge" fill="#ffffff">Step 4</text>
+  <text x="42" y="220" class="sans label" fill="#0f172a">状態変更と不変条件</text>
+  <text x="42" y="236" class="sans small">.old/.new・ghost・線形型</text>
+  <rect x="260" y="174" width="208" height="72" rx="12" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.8"/>
+  <rect x="270" y="183" width="54" height="20" rx="10" fill="#6d28d9"/>
+  <text x="297" y="197" text-anchor="middle" class="sans badge" fill="#ffffff">Step 5</text>
+  <text x="274" y="220" class="sans label" fill="#0f172a">ループの証明</text>
+  <text x="274" y="236" class="sans small">ループ不変条件・尺度</text>
+  <rect x="492" y="174" width="208" height="72" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.8"/>
+  <rect x="502" y="183" width="54" height="20" rx="10" fill="#b45309"/>
+  <text x="529" y="197" text-anchor="middle" class="sans badge" fill="#ffffff">Step 6</text>
+  <text x="506" y="220" class="sans label" fill="#0f172a">証明チェッカー AnTT</text>
+  <text x="506" y="236" class="sans small">依存型とパス型 ≡</text>
+  <rect x="724" y="174" width="208" height="72" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.8"/>
+  <rect x="734" y="183" width="54" height="20" rx="10" fill="#b45309"/>
+  <text x="761" y="197" text-anchor="middle" class="sans badge" fill="#ffffff">Step 7</text>
+  <text x="738" y="220" class="sans label" fill="#0f172a">MIR → x86 と AI 連携</text>
+  <text x="738" y="236" class="sans small">x86-model・TCB・実機</text>
+  <line x1="236" y1="110" x2="256" y2="110" stroke="#64748b" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <line x1="468" y1="110" x2="488" y2="110" stroke="#64748b" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <line x1="700" y1="110" x2="720" y2="110" stroke="#64748b" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <line x1="236" y1="210" x2="256" y2="210" stroke="#64748b" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <line x1="468" y1="210" x2="488" y2="210" stroke="#64748b" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <line x1="700" y1="210" x2="720" y2="210" stroke="#64748b" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <path d="M 828 146 L 828 160 L 132 160 L 132 170" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-slate)"/>
+  <text x="940" y="260" text-anchor="end" class="sans tiny">Unofficial study diagram — study_rattle</text>
+</svg>

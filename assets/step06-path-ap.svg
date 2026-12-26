@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 326" width="960" height="326" role="img" aria-labelledby="title desc">
+  <title id="title">関数適用 ap：道 p に f をかけて影の道を作る</title>
+  <desc>型 A の道 p : x ≡ y のすべての点に f をかけることで、型 B の道 λ i. f (p i) : f x ≡ f y ができる様子を図解します。</desc>
+  <defs>
+    <style>
+      .sans { font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace; }
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 12px; fill: #475569; }
+      .box-title { font-size: 14px; font-weight: 700; }
+      .label { font-size: 12.5px; font-weight: 700; }
+      .body { font-size: 12px; fill: #334155; }
+      .small { font-size: 11px; fill: #475569; }
+      .tiny { font-size: 10px; fill: #64748b; }
+      .badge { font-size: 11px; font-weight: 700; }
+      .code { font-size: 11.5px; font-weight: 600; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="326" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="480" y="34" text-anchor="middle" class="sans title">道に光を当てて影をうつす — ap f p ＝ λ i. f (p i)</text>
+
+  <!-- Top world: Type A -->
+  <rect x="40" y="54" width="880" height="94" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8"/>
+  <text x="64" y="78" class="sans label" fill="#1d4ed8">もとの世界（型 A）</text>
+
+  <rect x="130" y="88" width="200" height="44" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="1.8"/>
+  <text x="230" y="115" text-anchor="middle" class="mono code" fill="#1e3a8a">p 0 ＝ x</text>
+
+  <line x1="330" y1="110" x2="622" y2="110" stroke="#2563eb" stroke-width="3" marker-end="url(#arr-blue)"/>
+  <rect x="424" y="88" width="112" height="28" rx="8" fill="#dbeafe"/>
+  <text x="480" y="107" text-anchor="middle" class="sans label" fill="#1d4ed8">道 p : x ≡ y</text>
+
+  <rect x="630" y="88" width="200" height="44" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="1.8"/>
+  <text x="730" y="115" text-anchor="middle" class="mono code" fill="#1e3a8a">p 1 ＝ y</text>
+
+  <!-- Bottom world: Type B (drawn before projection arrows so arrowheads stay visible) -->
+  <rect x="40" y="204" width="880" height="96" rx="14" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.8"/>
+  <text x="64" y="228" class="sans label" fill="#047857">うつした先の世界（型 B）</text>
+
+  <rect x="110" y="238" width="240" height="44" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+  <text x="230" y="265" text-anchor="middle" class="mono code" fill="#065f46">f (p 0) ＝ f x</text>
+
+  <line x1="350" y1="260" x2="602" y2="260" stroke="#059669" stroke-width="3" marker-end="url(#arr-green)"/>
+  <rect x="386" y="238" width="188" height="28" rx="8" fill="#d1fae5"/>
+  <text x="480" y="257" text-anchor="middle" class="mono code" fill="#047857">道 λ i. f (p i)</text>
+
+  <rect x="610" y="238" width="240" height="44" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+  <text x="730" y="265" text-anchor="middle" class="mono code" fill="#065f46">f (p 1) ＝ f y</text>
+
+  <!-- Vertical projection arrows (drawn on top) -->
+  <line x1="230" y1="132" x2="230" y2="232" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-purple)"/>
+  <rect x="166" y="162" width="128" height="26" rx="8" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.2"/>
+  <text x="230" y="179" text-anchor="middle" class="sans small" fill="#5b21b6">f でうつす</text>
+
+  <line x1="730" y1="132" x2="730" y2="232" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-purple)"/>
+  <rect x="666" y="162" width="128" height="26" rx="8" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.2"/>
+  <text x="730" y="179" text-anchor="middle" class="sans small" fill="#5b21b6">f でうつす</text>
+  <text x="940" y="316" text-anchor="end" class="sans tiny">Unofficial study diagram — study_rattle</text>
+</svg>

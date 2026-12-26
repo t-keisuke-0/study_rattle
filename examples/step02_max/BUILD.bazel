@@ -1,0 +1,8 @@
+# Based on examples from anthropics/rattle (Copyright 2026 Anthropic PBC, SPDX-License-Identifier: Apache-2.0).
+# Modified for study_rattle with Japanese comments and renamed crate.
+# Step 1 & Step 2 サンプル: 最小の Rattle ライブラリ定義
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "my_max",
+)

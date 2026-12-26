@@ -1,0 +1,63 @@
+// ============================================================
+// Step 4 解答例: 型不変条件（ghost）・Model・線形型（Drop）・&mut（.old / .new）
+// ============================================================
+
+use std::marker::Model;
+
+// 【課題 4-1】上限 max を超えないカウンタ BoundedCounter
+// 解説:
+//   - Rattle では型がデフォルトで線形型なので、普通に破棄したい構造体には `#[derive(Drop)]` を付けます。
+//   - `ghost within: { count ≤ max }` は実行時には 0 バイトで消えますが、
+//     作成・更新のたびに必ず成り立つことがコンパイル時に強制されます。
+#[derive(Drop)]
+pub struct BoundedCounter {
+    count: u64,
+    max: u64,
+    ghost within: { count ≤ max },
+}
+
+impl BoundedCounter {
+    #[total]
+    pub fn new(max: u64) -> BoundedCounter
+        ensures { result.count ≡ 0 × result.max ≡ max }
+    {
+        BoundedCounter { count: 0, max }
+    }
+
+    #[total]
+    pub fn increment(&mut self)
+        requires { self.old.count < self.old.max }
+        ensures { self.new.count ≡ self.old.count + 1 × self.new.max ≡ self.old.max }
+    {
+        self.count += 1;
+    }
+}
+
+// 【課題 4-2】残高を管理する Wallet（impl Model で契約をシンプルに）
+#[derive(Drop)]
+pub struct Wallet {
+    cents: u64,
+}
+
+impl Model for Wallet {
+    ghost Value = { ℕ };
+    ghost Wallet = { λ cents. cents };
+}
+
+impl Wallet {
+    #[total]
+    pub fn deposit(&mut self, amount: u64)
+        requires { self.old + amount < 2 ^ 64 }
+        ensures { self.new ≡ self.old + amount }
+    {
+        self.cents += amount;
+    }
+
+    #[total]
+    pub fn withdraw(&mut self, amount: u64)
+        requires { amount ≤ self.old }
+        ensures { self.new ≡ self.old - amount }
+    {
+        self.cents -= amount;
+    }
+}

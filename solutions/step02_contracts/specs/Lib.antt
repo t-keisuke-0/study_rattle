@@ -1,0 +1,10 @@
+-- ============================================================
+-- Step 2 解答例: clamp の数学的仕様 `clamped`
+-- ============================================================
+
+from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+
+abbrev pub clamped : ℕ → ℕ → ℕ → ℕ
+clamped x lo hi = cond (ltb x lo) lo (cond (ltb hi x) hi x)

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Step 5：ループの証明（ループ不変条件と停止性の尺度）｜Rattle 形式検証 入門ガイド</title>
+  <meta name="description" content="ループの正しさと停止性を証明するループ不変条件（Loop Invariant）と停止性の尺度（measure）を proofs/Invariants.antt の実例で解説。" />
+  <link rel="canonical" href="https://t-keisuke-0.github.io/study_rattle/lessons/step05.html" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta property="og:title" content="Step 5：ループの証明（ループ不変条件と停止性の尺度）｜Rattle 形式検証 入門ガイド" />
+  <meta property="og:description" content="ループの正しさと停止性を証明するループ不変条件（Loop Invariant）と停止性の尺度（measure）を proofs/Invariants.antt の実例で解説。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://t-keisuke-0.github.io/study_rattle/lessons/step05.html" />
+  <meta property="og:site_name" content="Rattle 形式検証 入門ガイド（非公式日本語）" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Rattle 形式検証 入門ガイド（非公式日本語）— 図解・Step 0〜7・ブラウザ演習つき" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Step 5：ループの証明（ループ不変条件と停止性の尺度）｜Rattle 形式検証 入門ガイド" />
+  <meta name="twitter:description" content="ループの正しさと停止性を証明するループ不変条件（Loop Invariant）と停止性の尺度（measure）を proofs/Invariants.antt の実例で解説。" />
+  <meta name="twitter:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <link rel="stylesheet" href="../site/style.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Step 5：ループの証明（ループ不変条件と停止性の尺度）", "description": "ループの正しさと停止性を証明するループ不変条件（Loop Invariant）と停止性の尺度（measure）を proofs/Invariants.antt の実例で解説。", "inLanguage": "ja", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step05.html", "isPartOf": {"@type": "Course", "name": "Rattle 形式検証 入門ガイド（非公式日本語）", "url": "https://t-keisuke-0.github.io/study_rattle/"}}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../index.html" class="brand" aria-label="ホームへ戻る">
+        <span class="brand-badge">Rattle</span>
+        <span class="brand-title">入門ガイド <small>非公式</small></span>
+      </a>
+      <div class="topbar-actions">
+        <a href="../index.html#step/5" class="btn btn-outline btn-sm" style="min-height:32px;padding:4px 10px;font-size:12px;">アプリ版で開く</a>
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="テーマ切替" title="ライト / ダーク切替">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="メインナビゲーション">
+      <nav class="side-nav">
+        <a href="../index.html" class="side-link">🏠 ホーム・全体図解</a>
+        <a href="../index.html#exercises" class="side-link">✏️ 穴埋め演習</a>
+        <a href="../index.html#quiz" class="side-link">❓ 理解度クイズ</a>
+        <a href="./glossary.html" class="side-link">📘 用語集・記号表</a>
+      </nav>
+      <div class="side-section-label">ステップ解説（Step 0 〜 7）</div>
+      <nav class="side-steps">
+        <a href="./step00.html" class="side-step-link"><span>Step 0：全体像と形式検証</span></a>
+        <a href="./step01.html" class="side-step-link"><span>Step 1：3フォルダ分離と方言</span></a>
+        <a href="./step02.html" class="side-step-link"><span>Step 2：契約の基本</span></a>
+        <a href="./step03.html" class="side-step-link"><span>Step 3：ゼロコスト境界証明</span></a>
+        <a href="./step04.html" class="side-step-link"><span>Step 4：&amp;mut・不変条件・線形型</span></a>
+        <a href="./step05.html" class="side-step-link active"><span>Step 5：ループ不変条件と尺度</span></a>
+        <a href="./step06.html" class="side-step-link"><span>Step 6：証明チェッカー AnTT</span></a>
+        <a href="./step07.html" class="side-step-link"><span>Step 7：MIR→x86・実機・AI連携</span></a>
+      </nav>
+      <div class="side-footer">
+        <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">GitHub リポジトリ ↗</a>
+        <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">公式 anthropics/rattle ↗</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      
+      <div class="step-pills" role="navigation" aria-label="ステップ切替"><a href="./step00.html" class="step-pill">S0</a><a href="./step01.html" class="step-pill">S1</a><a href="./step02.html" class="step-pill">S2</a><a href="./step03.html" class="step-pill">S3</a><a href="./step04.html" class="step-pill">S4</a><a href="./step05.html" class="step-pill active">S5</a><a href="./step06.html" class="step-pill">S6</a><a href="./step07.html" class="step-pill">S7</a></div>
+      <article class="article">
+        <div class="unofficial-banner">
+          <strong>⚠️ 非公式の個人学習用ガイド</strong>：Anthropic PBC とは無関係の学習教材です。進捗保存や穴埋め演習は <a href="../index.html#step/5">アプリ版</a> で利用できます。
+        </div>
+        <h1>Step 5：ループの証明（ループ不変条件と停止性の尺度）</h1>
+        <blockquote class="study-callout callout-goal"><p>🎯 <strong>このステップのゴール</strong></p>
+<ul><li>ループ検証で <strong>ループ不変条件（Loop Invariant）</strong> が必要になる理由と、確認する 3 フェーズ（初期化・保存・終了）を理解する</li><li>公式リファレンスの例 <code>count_above</code> と <code>proofs/Invariants.antt</code> を読み解ける</li><li><code>#[total]</code> 関数内の <code>while</code> ループや再帰で必須となる <strong>停止性の尺度（Termination Measure）</strong> の書き方を学び、<a href="../index.html#exercise/step05_loop_invariant/src/lib.rt" class="int-link"><code>exercises/step05_loop_invariant/</code></a> を解く</li></ul>
+<p>📘 <strong>このステップで押さえるキーワード</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">用語（英語の原語）</th><th style="text-align:left">意味</th></tr></thead><tbody><tr><td style="text-align:left">ループ不変条件（Loop Invariant）</td><td style="text-align:left">ループの各反復の開始・終了時点で常に成り立ち続ける述語</td></tr><tr><td style="text-align:left">数学的帰納法（Mathematical Induction）</td><td style="text-align:left">基底（0 回目）と帰納ステップ（k→k+1 回目）から任意回数の成立を導く証明法</td></tr><tr><td style="text-align:left">停止性（Termination）</td><td style="text-align:left">ループや再帰が無限に続かず、必ず有限回で終了する性質</td></tr><tr><td style="text-align:left">停止性の尺度（Termination Measure）</td><td style="text-align:left">1 反復ごとに厳密に減少する自然数（<code>ℕ</code>）等の量。無限ループ不可能性の根拠</td></tr></tbody></table></div></blockquote>
+<hr />
+<h2>1. なぜループだけは不変条件のヒントが必要なのか？</h2>
+<p><code>if</code> 分岐なら <code>true</code> / <code>false</code> の 2 パスを辿れば網羅できますが、<code>for</code> / <code>while</code> ループは実行時の入力長に応じて 0 回にも 100 万回にもなりえます。コンパイラがすべての反復回数を展開して検証することはできません。</p>
+<p>そこで形式検証では、<strong>数学的帰納法（Mathematical Induction）</strong> に基づいて「ループの毎周で保たれる性質（<strong>ループ不変条件 / Loop Invariant</strong> <code>I</code>）」を与え、次の 3 つを検証します。</p>
+<figure class="diagram-card"><img src="../assets/step05-loop-induction.svg" alt="ループ不変条件で確かめる 3 つの場面" loading="lazy" class="zoomable-svg" /><figcaption class="diagram-caption">ループ不変条件で確かめる 3 つの場面 <span class="zoom-hint">タップで拡大</span></figcaption></figure>
+<ol><li><strong>初期化（Base case）</strong>：ループ突入直前に <code>I</code> が成立する</li><li><strong>保存（Inductive step）</strong>：ある反復の開始時に <code>I</code> が成立するなら、本体を 1 回実行した後も <code>I</code> が成立する</li><li><strong>終了（Postcondition）</strong>：<code>I</code> と「ループ終了条件」を組み合わせることで、関数の <code>ensures</code> が導かれる</li></ol>
+<hr />
+<h2>2. 公式リファレンス例 <code>count_above</code> を解剖する</h2>
+<p>公式リファレンス（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L338-L382" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md</code></a>）に掲載されている実動例を確認しましょう（一式は <a href="https://github.com/t-keisuke-0/study_rattle/tree/main/examples/step05_count_above" target="_blank" rel="noopener noreferrer" class="ext-link"><code>examples/step05_count_above/</code></a> に収録）。</p>
+<h3>① 仕様定義（<code>specs/Lib.antt</code>）</h3>
+<p>リスト中で <code>limit</code> より大きい要素の個数を数える仕様を、素直な再帰（Recursion）で簡潔に定義します。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-text">from Prim.Native.Nat use ℕ, ◌+◌
+from native.Bool use ltb
+from std.List use List, [], ◌∷◌
+from std.Bool use cond
+
+abbrev pub above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb limit x) 1 0 + above limit rest</code></pre></div>
+<ul><li>空リスト <code>[]</code> は <code>0</code>。</li><li>先頭 <code>x</code> と残り <code>rest</code>（<code>x ∷ rest</code>）に分解し、<code>limit &lt; x</code> なら <code>1</code>、そうでなければ <code>0</code> を <code>above limit rest</code> に加算します。</li></ul>
+<h3>② 実装と契約（<code>src/lib.rt</code>。※ <code>examples/</code> 用に <code>pub</code> を付与）</h3>
+<div class="code-block"><div class="code-header"><span class="code-lang">rust</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-rust">#[total]
+pub fn count_above(readings: &amp;[u32], limit: u32) -&gt; usize
+    ensures { result ≡ specs.above limit readings.now }
+{
+    let mut count = 0;
+    for &amp;x in readings {
+        if x &gt; limit {
+            count += 1;
+        }
+    }
+    count
+}</code></pre></div>
+<p>注目すべき点は、<strong><code>src/lib.rt</code> のループ本体に不変条件アノテーションを一切書かない</strong>ことです。<br />Rattle では実装の可読性を保つため、ループ不変条件を <code>proofs/Invariants.antt</code> へ分離します。公式リファレンス（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L330" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md</code></a>）の記述を確認しましょう。</p>
+<blockquote class="study-quote"><p><strong>ループの不変条件は <code>proofs/Invariants.antt</code> に書きます。ループが必ず終わる必要があるときは、減っていく尺度（measure）も一緒に書きます。</strong></p>
+<p>原文（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L330" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md</code></a>）：<em>&quot;A loop&#x27;s invariant goes in <code>proofs/Invariants.antt</code>, with a decreasing measure if the loop has to end.&quot;</em></p></blockquote>
+<h3>③ ループ不変条件（<code>proofs/Invariants.antt</code>）</h3>
+<p>公式リファレンス（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L363" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md</code></a>）の説明：</p>
+<blockquote class="study-quote"><p><strong>ループには変数の名前が付き、<code>x-iterator</code> は残りの要素のリストです。不変条件の前半が <code>ensures</code> を導き、後半が <code>count</code> がオーバーフローしないことを示します。各証明ゴールは既定のタクティクが解きます。</strong></p>
+<p>原文（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L363" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md</code></a>）：<em>&quot;The loop is named after its variable, and <code>x-iterator</code> is the list of what is left. The first half of the invariant gives the <code>ensures</code>, and the second shows that <code>count</code> doesn&#x27;t overflow. The default tactic proves each goal.&quot;</em></p></blockquote>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-text">from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.spikes.crate.given use count_above-given
+from Rattle.spikes.specs use above
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌≤◌
+from native.List use length, take
+from std.Path use ◌≡◌
+
+abbrev pub count_above {𝓁} : count_above-given {𝓁, _}
+count_above = record {
+  loop-x = λ now.
+    (now.count + above now.limit now.x-iterator ≡ above now.limit now.readings.now)
+    × (now.count + length now.x-iterator ≤ length now.readings.now);
+}</code></pre></div>
+<h3>不変条件の構造を読み解く</h3>
+<p><code>loop-x</code> は <code>for &amp;x in readings</code> の不変条件であり、引数 <code>now</code> には各反復時点のローカル変数スナップショットが入ります。</p>
+<ul><li><code>now.count</code>：処理済み要素のうち条件を満たした個数</li><li><code>now.x-iterator</code>：未処理の<strong>残り要素リスト</strong></li><li><code>now.readings.now</code>：入力された<strong>全体リスト</strong></li></ul>
+<p>不変条件は「かつ」（<code>×</code>）で結ばれた <strong>2 つの条件</strong> から成ります。</p>
+<ol><li><strong>前半（事後条件 <code>ensures</code> を導くための保存則）</strong><blockquote class="study-quote"><p><code>処理済みカウント + 残りリスト内の該当数 ≡ 全体リスト内の該当数</code></p></blockquote>
+<ul><li><strong>初期化</strong>：<code>count = 0</code>、<code>x-iterator = 全体</code> なので <code>0 + above 全体 ≡ above 全体</code> がそのまま成り立ちます。</li><li><strong>保存</strong>：先頭要素が <code>limit</code> より大きければ <code>count</code> が <code>+1</code>、残り側の <code>above</code> が <code>-1</code> され、和は不変。</li><li><strong>終了</strong>：<code>x-iterator = []</code> で <code>above [] = 0</code> となるため、<code>count ≡ above 全体</code>（＝ <code>ensures</code>）が導かれます。</li></ul></li></ol>
+<ol><li><strong>後半（<code>count += 1</code> のオーバーフローを防ぐ上界条件）</strong><blockquote class="study-quote"><p><code>処理済みカウント + 残り要素数 ≤ 全体の長さ</code></p></blockquote>
+<ul><li>未処理要素が 1 つ以上残っている限り <code>count &lt; length readings.now ≤ usize::MAX</code> が言えるため、<code>count += 1</code> が絶対にオーバーフローしないことを証明できます。</li><li>実務の形式検証で忘れがちな「<strong>数値上界の補助不変条件</strong>」の典型パターンです。</li></ul></li></ol>
+<blockquote class="study-quote"><p>💡 <strong>構文メモ</strong>：<code>abbrev pub count_above ... = record { ... }</code> は関数 <code>count_above</code> が要求する不変条件セットをレコード（<code>record</code>）として定義しています。<code>λ now. ...</code> は <code>now</code> を引数に取るラムダ式（Lambda Expression）です。</p></blockquote>
+<hr />
+<h2>3. 停止性（Termination）の証明：<code>loop-*-measure</code> と <code>*-size</code></h2>
+<p><code>#[total]</code> 関数内でループや再帰を使う場合、無限ループしないこと（<strong>停止性 / Termination</strong>）の証明も求められます（参照：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L330-L332" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md#L330-L332</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/rattle/compiler/proving/derivation/README.md#L39-L41" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/compiler/proving/derivation/README.md#L39-L41</code></a>）。</p>
+<ul><li><strong><code>for &amp;x in slice</code> のようなイテレータループ</strong>：イテレータの残り要素数が有限であることで終了が示されるため、原則として <code>loop-x-measure</code> を手動で書く必要はありません（参照：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L381" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md#L381</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/rattle/compiler/proving/derivation/README.md#L40" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/compiler/proving/derivation/README.md#L40</code></a>）。</li><li><strong><code>while index &lt; bytes.len()</code> のような手動制御ループ</strong>：<code>proofs/Invariants.antt</code> に <strong><code>loop-&lt;変数名&gt;-measure</code></strong> を追加します。</li></ul>
+<p>公式テスト <a href="https://github.com/anthropics/rattle/blob/main/rattle/tests/programs/vec/app/proofs/Invariants.antt#L26-L30" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/tests/programs/vec/app/proofs/Invariants.antt</code></a> の例：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-text">abbrev pub impl-Node-sum {𝓁} : impl-Node-sum-given {𝓁, _}
+impl-Node-sum = record {
+  loop-index = λ now. now.total + sum_from now.index (children now.self.now) ≡ sum now.self.now;
+  loop-index-measure = λ now. length (children now.self) - now.index;
+}</code></pre></div>
+<ul><li><strong><code>loop-index-measure</code></strong>：毎反復で<strong>厳密に減少する自然数（<code>ℕ</code>, 0 以上）</strong>を指定します。<ul><li><code>length - index</code> は <code>index</code> が 1 増えるたびに必ず 1 減少し、<code>0</code> 未満にはなれないため、有限回での終了が数学的に保証されます。</li><li>なお、公式リファレンスの仕様（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L330" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md#L330</code></a>）として、不変条件内では <code>&amp;</code> 参照に <code>.now</code> が必要ですが、<code>measure</code> 内では直接 <code>now.self</code> のように書けます。</li></ul></li><li><strong>再帰関数の場合</strong>：同じ <code>proofs/Invariants.antt</code> に <code>abbrev pub &lt;関数名&gt;-size : ... → ℕ</code> を定義し、再帰呼び出しごとに値が減少することを示します（参照：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L332" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md#L332</code></a>）。</li></ul>
+<hr />
+<h2>✏️ Step 5 演習：ループ不変条件と停止性の尺度を書こう！</h2>
+<blockquote class="study-quote"><p>※ 以下の演習は、公式の <code>count_above</code> と <code>loop-*-measure</code> の仕様に沿って本教材で独自作成した学習用課題です。</p></blockquote>
+<p><a href="../index.html#exercise/step05_loop_invariant/src/lib.rt" class="int-link"><code>exercises/step05_loop_invariant/</code></a> の 3 ファイルを開き、<code>TODO</code> を埋めてみましょう。</p>
+<ul><li>題材：<strong><code>count_zeros(bytes: &amp;[u8]) -&gt; usize</code></strong>（<code>for</code> ループ版：バイト列中の <code>0</code> の個数を数える）＋ <strong><code>count_zeros_while(bytes: &amp;[u8]) -&gt; usize</code></strong>（<code>while</code> ループ版：添字 <code>i</code> の不変条件と停止性尺度を記述）</li></ul>
+<ol><li><code>specs/Lib.antt</code>：<code>zeros : List ℕ → ℕ</code> の再帰仕様定義</li><li><code>src/lib.rt</code>：<code>count_zeros</code> の <code>#[total]</code> と <code>ensures</code></li><li><code>proofs/Invariants.antt</code>：<ul><li><code>count_zeros</code> のループ不変条件（保存則 <code>×</code> オーバーフロー防止上界）</li><li><code>count_zeros_while</code> の <code>loop-i</code> 不変条件と停止性の尺度 <code>loop-i-measure</code></li></ul></li></ol>
+<p>書き終えたらセルフチェックし、<a href="../index.html#exercise/step05_loop_invariant/src/lib.rt" class="int-link"><code>solutions/step05_loop_invariant/</code></a> で解説を確認しましょう。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">sh</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-sh"># macOS / Linux（Windows は python3 → python）
+python3 scripts/check_exercises.py --step 5</code></pre></div>
+<hr />
+<h3>📚 このステップの公式参照元</h3>
+<ul><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md</code></a>（<code>proofs/Invariants.antt</code> と <code>*-size</code> <code>#L330-L332</code>・<code>count_above</code> 全文 <code>#L338-L382</code>）</li><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/compiler/proving/derivation/README.md#L39-L41" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/compiler/proving/derivation/README.md</code></a>（<code>for</code> ループと <code>while</code> / 再帰の停止性仕様）</li><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/tests/programs/vec/app/proofs/Invariants.antt#L26-L30" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/tests/programs/vec/app/proofs/Invariants.antt</code></a>（<code>loop-index-measure</code> の実例）</li></ul>
+        <div class="step-actions">
+          <a href="../index.html#exercise/step05_loop_invariant/specs/Lib.antt" class="btn btn-primary">✏️ スマホで Step 5 の演習を解く（3 ファイル）</a>
+          <a href="../index.html#step/5" class="btn btn-outline">📱 進捗チェック付きアプリ版で開く</a>
+          <div class="step-nav-row">
+            <a href="./step04.html" class="btn btn-outline btn-sm">← Step 4</a>
+            <a href="./step06.html" class="btn btn-outline btn-sm">Step 6 →</a>
+          </div>
+        </div>
+      </article>
+      <footer class="site-footer">
+        Unofficial study site — <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">t-keisuke-0/study_rattle</a> (Apache-2.0) ・
+        Upstream: <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">anthropics/rattle</a>
+      </footer>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="モバイルナビゲーション">
+    <a href="../index.html" class="bottom-link">
+      <span class="bn-icon">🏠</span>
+      <span class="bn-label">ホーム</span>
+    </a>
+    <a href="./step05.html" class="bottom-link active">
+      <span class="bn-icon">📖</span>
+      <span class="bn-label">レッスン</span>
+    </a>
+    <a href="../index.html#exercises" class="bottom-link">
+      <span class="bn-icon">✏️</span>
+      <span class="bn-label">演習</span>
+    </a>
+    <a href="../index.html#quiz" class="bottom-link">
+      <span class="bn-icon">❓</span>
+      <span class="bn-label">クイズ</span>
+    </a>
+    <a href="./glossary.html" class="bottom-link">
+      <span class="bn-icon">📘</span>
+      <span class="bn-label">用語集</span>
+    </a>
+  </nav>
+
+  <div id="svg-modal" class="svg-modal" hidden role="dialog" aria-modal="true" aria-label="図解の拡大表示">
+    <div class="svg-modal-bar">
+      <span id="svg-modal-title" class="svg-modal-title"></span>
+      <div class="svg-modal-controls">
+        <button type="button" class="zoom-btn" data-zoom-scale="1">100%</button>
+        <button type="button" class="zoom-btn active" data-zoom-scale="1.5">150%</button>
+        <button type="button" class="zoom-btn" data-zoom-scale="2.2">220%</button>
+        <button type="button" id="svg-modal-close" class="zoom-close" aria-label="閉じる">✕</button>
+      </div>
+    </div>
+    <div class="svg-modal-body" id="svg-modal-body">
+      <img id="svg-modal-img" src="" alt="" />
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var KEY = "study_rattle_state_v1";
+    function loadTheme() {
+      try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); if (s.theme) return s.theme; } catch (_) {}
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    function setTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      var b = document.getElementById("theme-toggle");
+      if (b) b.textContent = t === "dark" ? "☀️" : "🌙";
+    }
+    setTheme(loadTheme());
+    var tBtn = document.getElementById("theme-toggle");
+    if (tBtn) tBtn.addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      setTheme(next);
+      try {
+        var s = JSON.parse(localStorage.getItem(KEY) || "{}");
+        s.theme = next;
+        localStorage.setItem(KEY, JSON.stringify(s));
+      } catch (_) {}
+    });
+    var modal = document.getElementById("svg-modal");
+    var mImg = document.getElementById("svg-modal-img");
+    var mTitle = document.getElementById("svg-modal-title");
+    var z = 1.5;
+    function applyZ() {
+      var baseW = Math.min(window.innerWidth - 32, 960);
+      mImg.style.width = Math.round(Math.max(baseW, 640) * z) + "px";
+      document.querySelectorAll(".zoom-btn").forEach(function (b) {
+        b.classList.toggle("active", Number(b.getAttribute("data-zoom-scale")) === z);
+      });
+    }
+    document.addEventListener("click", function (ev) {
+      var cBtn = ev.target.closest("[data-copy]");
+      if (cBtn) {
+        var pre = cBtn.closest(".code-block") && cBtn.closest(".code-block").querySelector("pre code");
+        if (pre && navigator.clipboard) {
+          navigator.clipboard.writeText(pre.textContent || "").then(function () {
+            cBtn.textContent = "コピー済み ✓";
+            setTimeout(function () { cBtn.textContent = "コピー"; }, 1500);
+          });
+        }
+        return;
+      }
+      var img = ev.target.closest(".zoomable-svg");
+      if (img) {
+        mImg.src = img.getAttribute("src");
+        mImg.alt = img.getAttribute("alt") || "";
+        mTitle.textContent = img.getAttribute("alt") || "図解";
+        z = window.innerWidth < 640 ? 1.5 : 1;
+        modal.hidden = false;
+        document.body.style.overflow = "hidden";
+        applyZ();
+        return;
+      }
+      var zBtn = ev.target.closest(".zoom-btn");
+      if (zBtn) { z = Number(zBtn.getAttribute("data-zoom-scale")); applyZ(); }
+    });
+    function closeM() { modal.hidden = true; document.body.style.overflow = ""; }
+    document.getElementById("svg-modal-close").addEventListener("click", closeM);
+    modal.addEventListener("click", function (ev) { if (ev.target === document.getElementById("svg-modal-body")) closeM(); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !modal.hidden) closeM(); });
+  })();
+  </script>
+</body>
+</html>

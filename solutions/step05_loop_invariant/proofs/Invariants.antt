@@ -1,0 +1,34 @@
+-- ============================================================
+-- Step 5 解答例（ループ不変条件と停止性尺度）: proofs/Invariants.antt
+-- ============================================================
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.zero_counter.crate.given use count_zeros-given, count_zeros_while-given
+from Rattle.zero_counter.specs use zeros
+from Prim.Native.Nat use ◌+◌, ◌-◌, ◌≤◌
+from native.List use length, drop
+from std.Path use ◌≡◌
+
+-- 【課題 5-3】for ループ版: 結果の一致 ＋ オーバーフロー防止の上界
+abbrev pub count_zeros {𝓁} : count_zeros-given {𝓁, _}
+count_zeros = record {
+  loop-x = λ now.
+    (now.count + zeros now.x-iterator ≡ zeros now.bytes.now)
+    × (now.count + length now.x-iterator ≤ length now.bytes.now);
+}
+
+-- 【課題 5-4】while ループ版:
+--   - 不変条件では i ≤ length かつ count ≤ i（オーバーフロー防止）かつ
+--     これまでの count + 残り部分 (drop i) の zeros が全体の zeros に等しいことを示す。
+--   - 停止性尺度 (measure) は毎周 1 ずつ減る自然数 `length now.bytes - now.i`！
+--     （※ 公式 REFERENCE.md のルール: measure は `&` 参照を `.now` なしで直接見ます）
+abbrev pub count_zeros_while {𝓁} : count_zeros_while-given {𝓁, _}
+count_zeros_while = record {
+  loop-i = λ now.
+    (now.count + zeros (drop now.i now.bytes.now) ≡ zeros now.bytes.now)
+    × (now.count ≤ now.i)
+    × (now.i ≤ length now.bytes.now);
+  loop-i-measure = λ now. length now.bytes - now.i;
+}

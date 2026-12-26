@@ -1,0 +1,28 @@
+// Adapted from anthropics/rattle README.md (Copyright 2026 Anthropic PBC, SPDX-License-Identifier: Apache-2.0).
+// The upstream linked file (`rattle/tests/programs/vec/vec/src/lib.rt`) derives from
+// The Rustonomicon (Copyright (c) 2010 The Rust Project Developers, MIT or Apache-2.0, used under Apache-2.0).
+// Modified for study_rattle: wrapped `at` as an illustrative excerpt with Japanese comments and added `get_byte`.
+
+// 1. 公式 README.md の `Vec::at` 抜粋（構造体定義・バッファ実装は省略した概念サンプル）
+//    呼び出し側が `index < length self.now` をコンパイル時に証明するため、
+//    実行時の境界チェックなしで安全にポインタアクセスできます。
+/*
+impl<T> Vec<T> {
+    #[total]
+    pub fn at(&self, index: usize) -> &T
+        requires { index < length self.now }
+        ensures { specs.IsAt self.now index result.now }
+    {
+        unsafe { &*self.buffer.as_ptr().add(index) }
+    }
+}
+*/
+
+// 2. 単体でも読めるスライス &[u8] の安全な要素取得の例（specs/Lib.antt の IsAt を参照）
+#[total]
+pub fn get_byte(bytes: &[u8], i: usize) -> u8
+    requires { i < length bytes.now }
+    ensures { specs.IsAt bytes.now i result }
+{
+    bytes[i]
+}

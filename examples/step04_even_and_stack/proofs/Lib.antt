@@ -1,0 +1,7 @@
+-- Adapted from anthropics/rattle (Copyright 2026 Anthropic PBC, SPDX-License-Identifier: Apache-2.0).
+-- Modified for study_rattle: added Japanese study comments.
+-- Step 4 完成サンプル: デフォルトタクティク auto の設定
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

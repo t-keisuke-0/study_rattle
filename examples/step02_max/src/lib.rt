@@ -1,0 +1,31 @@
+// Adapted from anthropics/rattle (Copyright 2026 Anthropic PBC, SPDX-License-Identifier: Apache-2.0).
+// Modified for study_rattle: added Japanese annotations and extra study helper functions (`add_u8`, `avg_floor`).
+// Step 2 完成サンプル: max 関数（公式 GUIDE.md / tests/programs/separate/a より）
+// 実行時のオーバーフローやパニックがなく、常に終了し、
+// 戻り値が specs/Lib.antt の `larger` と数学的に一致することを保証します。
+
+#[total]
+pub fn max(x: u8, y: u8) -> u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x < y { y } else { x }
+}
+
+// おまけ: 事前条件 requires でオーバーフローを防ぐ安全な足し算
+#[total]
+pub fn add_u8(a: u8, b: u8) -> u8
+    requires { a + b < 256 }
+    ensures { result ≡ a + b }
+{
+    a + b
+}
+
+// おまけ: prove! で中間事実を 1 度だけ証明し、後の計算に使い回す例（GUIDE.md より）
+#[total]
+pub fn avg_floor(a: u8, b: u8) -> u8
+    ensures { result ≡ a / 2 + b / 2 }
+{
+    let (left, right) = (a / 2, b / 2);
+    prove! { left + right < 256 };
+    left + right
+}

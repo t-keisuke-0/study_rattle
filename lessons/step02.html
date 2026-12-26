@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Step 2：契約プログラミングの基本（`#[total]`・`requires`・`ensures`）｜Rattle 形式検証 入門ガイド</title>
+  <meta name="description" content="Rattle の契約プログラミングの基本。#[total]・事前条件 requires・事後条件 ensures・証明義務（Proof Obligation）・prove! の書き方を具体例と演習で学ぶ。" />
+  <link rel="canonical" href="https://t-keisuke-0.github.io/study_rattle/lessons/step02.html" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta property="og:title" content="Step 2：契約プログラミングの基本（`#[total]`・`requires`・`ensures`）｜Rattle 形式検証 入門ガイド" />
+  <meta property="og:description" content="Rattle の契約プログラミングの基本。#[total]・事前条件 requires・事後条件 ensures・証明義務（Proof Obligation）・prove! の書き方を具体例と演習で学ぶ。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://t-keisuke-0.github.io/study_rattle/lessons/step02.html" />
+  <meta property="og:site_name" content="Rattle 形式検証 入門ガイド（非公式日本語）" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Rattle 形式検証 入門ガイド（非公式日本語）— 図解・Step 0〜7・ブラウザ演習つき" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Step 2：契約プログラミングの基本（`#[total]`・`requires`・`ensures`）｜Rattle 形式検証 入門ガイド" />
+  <meta name="twitter:description" content="Rattle の契約プログラミングの基本。#[total]・事前条件 requires・事後条件 ensures・証明義務（Proof Obligation）・prove! の書き方を具体例と演習で学ぶ。" />
+  <meta name="twitter:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <link rel="stylesheet" href="../site/style.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Step 2：契約プログラミングの基本（`#[total]`・`requires`・`ensures`）", "description": "Rattle の契約プログラミングの基本。#[total]・事前条件 requires・事後条件 ensures・証明義務（Proof Obligation）・prove! の書き方を具体例と演習で学ぶ。", "inLanguage": "ja", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step02.html", "isPartOf": {"@type": "Course", "name": "Rattle 形式検証 入門ガイド（非公式日本語）", "url": "https://t-keisuke-0.github.io/study_rattle/"}}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../index.html" class="brand" aria-label="ホームへ戻る">
+        <span class="brand-badge">Rattle</span>
+        <span class="brand-title">入門ガイド <small>非公式</small></span>
+      </a>
+      <div class="topbar-actions">
+        <a href="../index.html#step/2" class="btn btn-outline btn-sm" style="min-height:32px;padding:4px 10px;font-size:12px;">アプリ版で開く</a>
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="テーマ切替" title="ライト / ダーク切替">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="メインナビゲーション">
+      <nav class="side-nav">
+        <a href="../index.html" class="side-link">🏠 ホーム・全体図解</a>
+        <a href="../index.html#exercises" class="side-link">✏️ 穴埋め演習</a>
+        <a href="../index.html#quiz" class="side-link">❓ 理解度クイズ</a>
+        <a href="./glossary.html" class="side-link">📘 用語集・記号表</a>
+      </nav>
+      <div class="side-section-label">ステップ解説（Step 0 〜 7）</div>
+      <nav class="side-steps">
+        <a href="./step00.html" class="side-step-link"><span>Step 0：全体像と形式検証</span></a>
+        <a href="./step01.html" class="side-step-link"><span>Step 1：3フォルダ分離と方言</span></a>
+        <a href="./step02.html" class="side-step-link active"><span>Step 2：契約の基本</span></a>
+        <a href="./step03.html" class="side-step-link"><span>Step 3：ゼロコスト境界証明</span></a>
+        <a href="./step04.html" class="side-step-link"><span>Step 4：&amp;mut・不変条件・線形型</span></a>
+        <a href="./step05.html" class="side-step-link"><span>Step 5：ループ不変条件と尺度</span></a>
+        <a href="./step06.html" class="side-step-link"><span>Step 6：証明チェッカー AnTT</span></a>
+        <a href="./step07.html" class="side-step-link"><span>Step 7：MIR→x86・実機・AI連携</span></a>
+      </nav>
+      <div class="side-footer">
+        <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">GitHub リポジトリ ↗</a>
+        <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">公式 anthropics/rattle ↗</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      
+      <div class="step-pills" role="navigation" aria-label="ステップ切替"><a href="./step00.html" class="step-pill">S0</a><a href="./step01.html" class="step-pill">S1</a><a href="./step02.html" class="step-pill active">S2</a><a href="./step03.html" class="step-pill">S3</a><a href="./step04.html" class="step-pill">S4</a><a href="./step05.html" class="step-pill">S5</a><a href="./step06.html" class="step-pill">S6</a><a href="./step07.html" class="step-pill">S7</a></div>
+      <article class="article">
+        <div class="unofficial-banner">
+          <strong>⚠️ 非公式の個人学習用ガイド</strong>：Anthropic PBC とは無関係の学習教材です。進捗保存や穴埋め演習は <a href="../index.html#step/2">アプリ版</a> で利用できます。
+        </div>
+        <h1>Step 2：契約プログラミングの基本（`#[total]`・`requires`・`ensures`）</h1>
+        <blockquote class="study-callout callout-goal"><p>🎯 <strong>このステップのゴール</strong></p>
+<ul><li>事前条件（<code>requires</code>）と事後条件（<code>ensures</code>）の責任分担を理解する</li><li>関数属性 <code>#[total]</code>・<code>#[never_panics]</code>・<code>#[unconfined]</code> の違いを区別できる</li><li>Plain Rattle では通常の四則演算 <code>a + b</code> であっても <strong>証明義務（Proof Obligation）</strong> が発生する理由を知る</li><li><a href="../index.html#exercise/step02_contracts/src/lib.rt" class="int-link"><code>exercises/step02_contracts/</code></a> で実際に契約と仕様を書く</li></ul>
+<p>📘 <strong>このステップで押さえるキーワード</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">用語（英語の原語）</th><th style="text-align:left">意味</th></tr></thead><tbody><tr><td style="text-align:left">契約（Contract）</td><td style="text-align:left">関数の事前条件（<code>requires</code>）と事後条件（<code>ensures</code>）による仕様宣言</td></tr><tr><td style="text-align:left">事前条件（Precondition / <code>requires</code>）</td><td style="text-align:left">呼び出し側がコンパイル時に証明すべき前提条件</td></tr><tr><td style="text-align:left">事後条件（Postcondition / <code>ensures</code>）</td><td style="text-align:left">関数側が終了時に保証する結果条件</td></tr><tr><td style="text-align:left">全域性（Totality / <code>#[total]</code>）</td><td style="text-align:left">パニックせず、必ず有限ステップで終了する（停止性 / Termination）性質</td></tr><tr><td style="text-align:left">証明義務（Proof Obligation）</td><td style="text-align:left">コンパイラが安全・仕様準拠の裏付けとして要求する検証項目</td></tr></tbody></table></div></blockquote>
+<hr />
+<h2>1. 契約（Contract）における呼び出し側と関数側の責任分担</h2>
+<p>公式ガイド（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L52" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a>）は契約を端的にこう定義しています。</p>
+<blockquote class="study-quote"><p><strong>契約は、関数が前提とすること（仮定）と、保証することを述べたものです。</strong></p>
+<p>原文（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L52" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a>）：<em>&quot;A contract states what a function assumes and what it guarantees.&quot;</em></p></blockquote>
+<p>他言語の実行時アサーション（<code>assert</code>）と違い、Rattle の契約は<strong>コンパイル時の静的証明</strong>として強制されます。</p>
+<figure class="diagram-card"><img src="../assets/step02-contract-flow.svg" alt="関数との約束ごと（契約）の責任分担" loading="lazy" class="zoomable-svg" /><figcaption class="diagram-caption">関数との約束ごと（契約）の責任分担 <span class="zoom-hint">タップで拡大</span></figcaption></figure>
+<ul><li><strong><code>requires { P }</code>（事前条件 / Precondition）</strong><ul><li><strong>呼び出し側（Caller）の義務</strong>。呼び出し元のコンテキストから <code>P</code> が成り立つことをコンパイル時に証明できなければエラーになります。</li><li>実行時（Runtime）のチェックコードは一切生成されません。</li></ul></li><li><strong><code>ensures { Q }</code>（事後条件 / Postcondition）</strong><ul><li><strong>関数側（Callee）の保証</strong>。<code>requires</code> が満たされた状態で呼ばれたら、終了時に必ず <code>Q</code> が成立することを関数側が証明します。</li><li>戻り値は予約名 <strong><code>result</code></strong> で参照します。</li></ul></li></ul>
+<hr />
+<h2>2. 公式の最小例 <code>max</code> を 1 行ずつ読む</h2>
+<p><a href="https://github.com/t-keisuke-0/study_rattle/blob/main/examples/step02_max/src/lib.rt" target="_blank" rel="noopener noreferrer" class="ext-link"><code>examples/step02_max/src/lib.rt</code></a>（原典：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L50" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md#L50</code></a> / <a href="https://github.com/anthropics/rattle/tree/main/rattle/tests/programs/separate/a" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/tests/programs/separate/a/</code></a>）を見てみましょう。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">rust</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-rust">#[total]
+pub fn max(x: u8, y: u8) -&gt; u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x &lt; y { y } else { x }
+}</code></pre></div>
+<h3>1 行ずつの解説</h3>
+<ol><li><strong><code>#[total]</code>（全域性 / Totality）</strong>：この関数は「絶対にパニック（Panic）しない」かつ「必ず終了する（無限ループしない）」ことを宣言します。</li><li><strong><code>pub fn max(x: u8, y: u8) -&gt; u8</code></strong>：Rust と同一の関数シグネチャ（Function Signature）です。<code>u8</code> は符号なし 8 ビット整数（0〜255）。</li><li><strong><code>ensures { result ≡ specs.larger x y }</code></strong>：「戻り値 <code>result</code> が仕様 <code>specs.larger x y</code> と等しい（<code>≡</code>）」という事後条件です。<ul><li><code>{ ... }</code> 内は <strong>AnTT の論理式</strong> で記述され、コンパイル後のバイナリには残りません。</li><li><strong>構文ルール①：関数適用はスペース区切り（カッコ不要）</strong></li></ul>
+<p>Rust の <code>specs::larger(x, y)</code> に相当する呼び出しは、AnTT（ML / Haskell / Agda 系構文）では <code>specs.larger x y</code> と書きます。</p>
+<ul><li><strong>構文ルール②：演算子の前後は必ずスペースを空ける</strong></li></ul>
+<p><code>x+y</code> は 1 つの識別子として解釈されます。必ず <code>x + y</code>、<code>result ≡ ...</code> のようにスペースを入れてください。</p>
+<ul><li><strong>構文ルール③：契約内では Rattle の型が数学の値として扱われる</strong></li></ul>
+<p><code>u8</code> や <code>usize</code> は自然数（Natural Number, <code>ℕ</code>）として、<code>Vec&lt;T&gt;</code> はリスト（<code>List</code>）として扱われます。</p></li></ol>
+<p>対応する仕様 <a href="https://github.com/t-keisuke-0/study_rattle/blob/main/examples/step02_max/specs/Lib.antt" target="_blank" rel="noopener noreferrer" class="ext-link"><code>examples/step02_max/specs/Lib.antt</code></a> は次の 5 行です。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-text">from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+
+abbrev pub larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x</code></pre></div>
+<ul><li><code>ltb x y</code>：<code>x &lt; y</code> を <code>Bool</code> で返す関数（less than boolean）。</li><li><code>cond b t f</code>：<code>if b { t } else { f }</code> に相当する条件分岐関数。</li><li><code>abbrev</code>（Abbreviation）：証明のときに中身を展開して計算できるようにする目印（通常の定義はデフォルトでは展開されません）。</li></ul>
+<hr />
+<h2>3. 関数の性質を制御する 4 つの属性（Attribute）</h2>
+<p>Rattle では <code>requires</code> / <code>ensures</code> に加え、パニック可否・停止性・I/O 可否を関数属性で明示的に管理します（参照：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L86" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md#L86</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L96" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md#L96</code></a>）。</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">属性</th><th style="text-align:center">パニックしない？</th><th style="text-align:center">必ず終了する？</th><th style="text-align:center"><code>println!</code> 等の I/O</th><th style="text-align:left">主な用途</th></tr></thead><tbody><tr><td style="text-align:left">（指定なし）</td><td style="text-align:center">しうる</td><td style="text-align:center">無限ループしうる</td><td style="text-align:center">原則不可</td><td style="text-align:left">未定義動作（Undefined Behavior）がないことだけ保証したい場合</td></tr><tr><td style="text-align:left"><code>#[never_panics]</code></td><td style="text-align:center"><strong>◎ しない</strong></td><td style="text-align:center">無限ループしうる</td><td style="text-align:center">原則不可</td><td style="text-align:left">イベントループやサーバー待機など、終了しないが落ちてはいけない処理</td></tr><tr><td style="text-align:left"><code>#[total]</code></td><td style="text-align:center"><strong>◎ しない</strong></td><td style="text-align:center"><strong>◎ 必ず終わる</strong></td><td style="text-align:center"><strong>✕ 不可</strong></td><td style="text-align:left">純粋な計算・アルゴリズム・データ構造操作（最も基本）</td></tr><tr><td style="text-align:left"><code>#[unconfined]</code></td><td style="text-align:center">しうる</td><td style="text-align:center">終了・中断しうる</td><td style="text-align:center"><strong>◎ 何でも可</strong></td><td style="text-align:left"><code>println!</code> やプロセス終了を伴う <code>main</code> 関数など</td></tr></tbody></table></div>
+<details class="study-details"><summary>もっと詳しく（読み飛ばして OK）：クレート既定属性とリソース枯渇</summary><div class="details-body"><ul><li>クレート（Crate）全体のデフォルトを <code>#![total]</code> や <code>#![never_panics]</code> に設定することもできます。個別の関数だけ除外したい場合は <code>#[partial]</code> を付けます。</li><li>なお、<code>#[total]</code> を付けてもスタックオーバーフロー（Stack Overflow：<code>SIGTRAP</code>）や通常のヒープ（Heap）枯渇によるアボート（Abort）は除外されません。信頼ベース（Trusted Computing Base / TCB）の境界は <a href="./step07.html" class="int-link">Step 7</a> で解説します。</li></ul></div></details>
+<hr />
+<h2>4. 契約でよく使う論理記号と数値の書き方</h2>
+<p><code>requires { ... }</code> / <code>ensures { ... }</code> 内では AnTT の記法を使うため、Rust 本体の <code>&amp;&amp;</code> / <code>||</code> / <code>==</code> とは記号が異なります（参照：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L71" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md#L71</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L113" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md#L113</code></a>）。</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">意味</th><th style="text-align:center">Rust 本体</th><th style="text-align:center">Rattle の契約（AnTT）</th><th style="text-align:left">例</th></tr></thead><tbody><tr><td style="text-align:left">等しい（Equality）</td><td style="text-align:center"><code>==</code></td><td style="text-align:center"><code>≡</code></td><td style="text-align:left"><code>result ≡ x + y</code></td></tr><tr><td style="text-align:left">かつ（AND）</td><td style="text-align:center"><code>&amp;&amp;</code></td><td style="text-align:center"><code>×</code></td><td style="text-align:left"><code>lo ≤ result × result ≤ hi</code></td></tr><tr><td style="text-align:left">または（OR）</td><td style="text-align:center">`\</td><td style="text-align:center">\</td><td style="text-align:left">`</td><td style="text-align:left"><code>⊎</code></td><td style="text-align:left"><code>result ≡ x ⊎ result ≡ y</code></td></tr><tr><td style="text-align:left">ならば（IMPLIES）</td><td style="text-align:center">—</td><td style="text-align:center"><code>→</code></td><td style="text-align:left"><code>x &lt; y → result ≡ y</code></td></tr><tr><td style="text-align:left">符号なし整数（<code>u8</code> 等）</td><td style="text-align:center"><code>u8</code></td><td style="text-align:center"><code>ℕ</code>（自然数 / Natural Number）</td><td style="text-align:left"><code>x + y &lt; 256</code></td></tr><tr><td style="text-align:left">符号付き整数（<code>i32</code> 等）</td><td style="text-align:center"><code>i32</code></td><td style="text-align:center"><code>ℤ</code>（専用演算子を使用）</td><td style="text-align:left"><code>x &lt;ℤ pos 100</code>、<code>pos 0 -ℤ pos 5</code></td></tr></tbody></table></div>
+<hr />
+<h2>5. Plain Rattle の特徴：「ただの <code>a + b</code>」でも証明義務が生まれる</h2>
+<p>通常の Rust では、<code>u8</code> の加算 <code>a + b</code> が 255 を超えると、デバッグビルド（Debug Build）ではパニックし、リリースビルド（Release Build）ではラップアラウンド（Wrap-around：折り返し）します。</p>
+<p>一方、Plain Rattle には<strong>実行時のオーバーフローチェックが存在しません</strong>。その代わり、<strong>演算子や添字を使うたびに「安全であること」をコンパイル時に証明する義務（証明義務 / Proof Obligation）</strong>が発生します（参照：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L197" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md#L197</code></a>）。</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">書いたコード</th><th style="text-align:left">コンパイラが要求する証明義務（Proof Obligation）</th></tr></thead><tbody><tr><td style="text-align:left"><code>a + b</code>, <code>a - b</code>, <code>a * b</code>, <code>-a</code></td><td style="text-align:left">オーバーフロー（Overflow）およびアンダーフロー（Underflow）しないこと</td></tr><tr><td style="text-align:left"><code>a / b</code>, <code>a % b</code></td><td style="text-align:left"><code>b ≠ 0</code> であること、かつ商がオーバーフローしないこと（例：<code>i8::MIN / -1</code>）</td></tr><tr><td style="text-align:left"><code>a &lt;&lt; n</code>, <code>a &gt;&gt; n</code></td><td style="text-align:left"><code>n</code> が <code>0</code> 以上かつ <code>a</code> のビット幅未満であること</td></tr><tr><td style="text-align:left"><code>a[i]</code></td><td style="text-align:left"><code>i</code> が配列・スライスの範囲内であること</td></tr><tr><td style="text-align:left"><code>n as u8</code></td><td style="text-align:left">変換後の型の表現範囲に収まること（<code>0 ≤ n &lt; 256</code>）</td></tr><tr><td style="text-align:left"><code>f32</code> / <code>f64</code> の演算</td><td style="text-align:left">結果が <code>NaN</code> にならないこと</td></tr></tbody></table></div>
+<p>たとえば次の関数はコンパイルが通りません。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">rust</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-rust">// ❌ これだけではコンパイル（証明）が通らない！
+#[total]
+pub fn add_u8(a: u8, b: u8) -&gt; u8
+    ensures { result ≡ a + b }
+{
+    a + b // ← a=200, b=100 のとき 300 &gt; 255 でオーバーフロー！証明不能！
+}</code></pre></div>
+<p>これを安全に通すには、<strong><code>requires</code> で呼び出し側に事前条件を課します</strong>。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">rust</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-rust">// ✅ 呼び出し側が a + b &lt; 256 を証明すれば、本体は安全＆ゼロコスト！
+#[total]
+pub fn add_u8(a: u8, b: u8) -&gt; u8
+    requires { a + b &lt; 256 }
+    ensures { result ≡ a + b }
+{
+    a + b
+}</code></pre></div>
+<p>事前条件 <code>a + b &lt; 256</code> があるため、本体では実行時オーバーフローチェックを一切入れずに安全性を保証できます（ゼロコスト / Zero-Cost）。</p>
+<blockquote class="study-quote"><p>💡 <strong>補足</strong>：意図的に折り返し演算を行いたい場合は <code>wrapping_add</code> などを使います（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L197" target="_blank" rel="noopener noreferrer" class="ext-link"><code>GUIDE.md#L197</code></a>）。また、複数の証明義務で共通の中間事実を使いたい場合は、関数本体に <code>prove! { left + right &lt; 256 };</code> と書くことで実行されない証明ヒント（補題）を挟めます（参照：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L171" target="_blank" rel="noopener noreferrer" class="ext-link"><code>GUIDE.md#L171</code></a>）。</p></blockquote>
+<hr />
+<h2>✏️ Step 2 演習：契約を書いてみよう！</h2>
+<blockquote class="study-quote"><p>※ 以下の演習は、公式構文に沿って本教材で独自作成した学習用課題です（<code>midpoint</code> の <code>prove!</code> 構文は <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L171" target="_blank" rel="noopener noreferrer" class="ext-link"><code>GUIDE.md#L171</code></a> の例を参考にしています）。</p></blockquote>
+<p><a href="../index.html#exercise/step02_contracts/src/lib.rt" class="int-link"><code>exercises/step02_contracts/src/lib.rt</code></a> と <a href="../index.html#exercise/step02_contracts/specs/Lib.antt" class="int-link"><code>exercises/step02_contracts/specs/Lib.antt</code></a> を開き、<code>TODO</code> 箇所を埋めてみましょう。</p>
+<p>扱う関数は 3 つです：</p>
+<ol><li><strong><code>safe_sub(a: u8, b: u8) -&gt; u8</code></strong>：アンダーフローしない引き算（<code>requires</code> と <code>ensures</code> を書く）</li><li><strong><code>midpoint(a: u8, b: u8) -&gt; u8</code></strong>：<code>a / 2 + b / 2</code> がオーバーフローしないことを <code>prove!</code> を使って示す</li><li><strong><code>clamp(x: u8, lo: u8, hi: u8) -&gt; u8</code></strong>：<code>x</code> を <code>[lo, hi]</code> の範囲に収める関数（<code>requires</code> と <code>ensures</code>、および <code>specs/Lib.antt</code> の仕様定義）</li></ol>
+<p>書き終えたら以下でセルフチェックし、<a href="../index.html#exercise/step02_contracts/src/lib.rt" class="int-link"><code>solutions/step02_contracts/</code></a> と比較してみてください。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">sh</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-sh"># macOS / Linux（Windows は python3 → python）
+python3 scripts/check_exercises.py --step 2</code></pre></div>
+<hr />
+<h3>📚 このステップの公式参照元</h3>
+<ul><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a>（契約と <code>max</code> 例 <code>#L50-L71</code>・4 属性 <code>#L86</code>・<code>prove!</code> <code>#L171</code>・演算子の証明義務 <code>#L197</code>）</li><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md</code></a>（契約構文・符号付き整数 <code>ℤ</code> <code>#L96-L113</code>）</li></ul>
+        <div class="step-actions">
+          <a href="../index.html#exercise/step02_contracts/src/lib.rt" class="btn btn-primary">✏️ スマホで Step 2 の演習を解く（2 ファイル）</a>
+          <a href="../index.html#step/2" class="btn btn-outline">📱 進捗チェック付きアプリ版で開く</a>
+          <div class="step-nav-row">
+            <a href="./step01.html" class="btn btn-outline btn-sm">← Step 1</a>
+            <a href="./step03.html" class="btn btn-outline btn-sm">Step 3 →</a>
+          </div>
+        </div>
+      </article>
+      <footer class="site-footer">
+        Unofficial study site — <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">t-keisuke-0/study_rattle</a> (Apache-2.0) ・
+        Upstream: <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">anthropics/rattle</a>
+      </footer>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="モバイルナビゲーション">
+    <a href="../index.html" class="bottom-link">
+      <span class="bn-icon">🏠</span>
+      <span class="bn-label">ホーム</span>
+    </a>
+    <a href="./step02.html" class="bottom-link active">
+      <span class="bn-icon">📖</span>
+      <span class="bn-label">レッスン</span>
+    </a>
+    <a href="../index.html#exercises" class="bottom-link">
+      <span class="bn-icon">✏️</span>
+      <span class="bn-label">演習</span>
+    </a>
+    <a href="../index.html#quiz" class="bottom-link">
+      <span class="bn-icon">❓</span>
+      <span class="bn-label">クイズ</span>
+    </a>
+    <a href="./glossary.html" class="bottom-link">
+      <span class="bn-icon">📘</span>
+      <span class="bn-label">用語集</span>
+    </a>
+  </nav>
+
+  <div id="svg-modal" class="svg-modal" hidden role="dialog" aria-modal="true" aria-label="図解の拡大表示">
+    <div class="svg-modal-bar">
+      <span id="svg-modal-title" class="svg-modal-title"></span>
+      <div class="svg-modal-controls">
+        <button type="button" class="zoom-btn" data-zoom-scale="1">100%</button>
+        <button type="button" class="zoom-btn active" data-zoom-scale="1.5">150%</button>
+        <button type="button" class="zoom-btn" data-zoom-scale="2.2">220%</button>
+        <button type="button" id="svg-modal-close" class="zoom-close" aria-label="閉じる">✕</button>
+      </div>
+    </div>
+    <div class="svg-modal-body" id="svg-modal-body">
+      <img id="svg-modal-img" src="" alt="" />
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var KEY = "study_rattle_state_v1";
+    function loadTheme() {
+      try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); if (s.theme) return s.theme; } catch (_) {}
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    function setTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      var b = document.getElementById("theme-toggle");
+      if (b) b.textContent = t === "dark" ? "☀️" : "🌙";
+    }
+    setTheme(loadTheme());
+    var tBtn = document.getElementById("theme-toggle");
+    if (tBtn) tBtn.addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      setTheme(next);
+      try {
+        var s = JSON.parse(localStorage.getItem(KEY) || "{}");
+        s.theme = next;
+        localStorage.setItem(KEY, JSON.stringify(s));
+      } catch (_) {}
+    });
+    var modal = document.getElementById("svg-modal");
+    var mImg = document.getElementById("svg-modal-img");
+    var mTitle = document.getElementById("svg-modal-title");
+    var z = 1.5;
+    function applyZ() {
+      var baseW = Math.min(window.innerWidth - 32, 960);
+      mImg.style.width = Math.round(Math.max(baseW, 640) * z) + "px";
+      document.querySelectorAll(".zoom-btn").forEach(function (b) {
+        b.classList.toggle("active", Number(b.getAttribute("data-zoom-scale")) === z);
+      });
+    }
+    document.addEventListener("click", function (ev) {
+      var cBtn = ev.target.closest("[data-copy]");
+      if (cBtn) {
+        var pre = cBtn.closest(".code-block") && cBtn.closest(".code-block").querySelector("pre code");
+        if (pre && navigator.clipboard) {
+          navigator.clipboard.writeText(pre.textContent || "").then(function () {
+            cBtn.textContent = "コピー済み ✓";
+            setTimeout(function () { cBtn.textContent = "コピー"; }, 1500);
+          });
+        }
+        return;
+      }
+      var img = ev.target.closest(".zoomable-svg");
+      if (img) {
+        mImg.src = img.getAttribute("src");
+        mImg.alt = img.getAttribute("alt") || "";
+        mTitle.textContent = img.getAttribute("alt") || "図解";
+        z = window.innerWidth < 640 ? 1.5 : 1;
+        modal.hidden = false;
+        document.body.style.overflow = "hidden";
+        applyZ();
+        return;
+      }
+      var zBtn = ev.target.closest(".zoom-btn");
+      if (zBtn) { z = Number(zBtn.getAttribute("data-zoom-scale")); applyZ(); }
+    });
+    function closeM() { modal.hidden = true; document.body.style.overflow = ""; }
+    document.getElementById("svg-modal-close").addEventListener("click", closeM);
+    modal.addEventListener("click", function (ev) { if (ev.target === document.getElementById("svg-modal-body")) closeM(); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !modal.hidden) closeM(); });
+  })();
+  </script>
+</body>
+</html>

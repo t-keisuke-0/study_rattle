@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 274" width="960" height="274" role="img" aria-labelledby="title desc">
+  <title id="title">可変参照 &amp;mut の .old と .new の関係</title>
+  <desc>push(&amp;mut self, 30) を呼ぶ直前の値 self.old と、終わった後の値 self.new を ensures で結びつける図です。</desc>
+  <defs>
+    <style>
+      .sans { font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace; }
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 12px; fill: #475569; }
+      .box-title { font-size: 14px; font-weight: 700; }
+      .label { font-size: 12.5px; font-weight: 700; }
+      .body { font-size: 12px; fill: #334155; }
+      .small { font-size: 11px; fill: #475569; }
+      .tiny { font-size: 10px; fill: #64748b; }
+      .badge { font-size: 11px; font-weight: 700; }
+      .code { font-size: 11.5px; font-weight: 600; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="274" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="480" y="34" text-anchor="middle" class="sans title">中身を書き換える関数（&amp;mut）— 「前（.old）」と「後（.new）」を比べる</text>
+
+  <!-- OLD -->
+  <rect x="44" y="60" width="290" height="92" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="189" y="86" text-anchor="middle" class="sans box-title" fill="#1d4ed8">呼ぶ直前の中身：self.old</text>
+  <rect x="84" y="100" width="210" height="36" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="189" y="123" text-anchor="middle" class="mono code" fill="#1e3a8a">例：[ 10, 20 ]</text>
+
+  <!-- Action arrow -->
+  <line x1="334" y1="106" x2="618" y2="106" stroke="#2563eb" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+  <rect x="378" y="64" width="196" height="32" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="476" y="85" text-anchor="middle" class="mono code" fill="#1d4ed8">push(&amp;mut self, 30)</text>
+  <text x="476" y="128" text-anchor="middle" class="sans small">末尾に 30 を追加</text>
+
+  <!-- NEW -->
+  <rect x="626" y="60" width="290" height="92" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="771" y="86" text-anchor="middle" class="sans box-title" fill="#047857">終わった後の中身：self.new</text>
+  <rect x="666" y="100" width="210" height="36" rx="8" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.2"/>
+  <text x="771" y="123" text-anchor="middle" class="mono code" fill="#065f46">例：[ 10, 20, 30 ]</text>
+
+  <!-- Connectors to ensures box -->
+  <path d="M 189 152 L 189 182 L 240 182" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="4 3"/>
+  <path d="M 771 152 L 771 182 L 720 182" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="4 3"/>
+
+  <!-- Ensures box -->
+  <rect x="240" y="174" width="480" height="68" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="480" y="198" text-anchor="middle" class="sans label" fill="#5b21b6">ensures（事後条件）で「前と後の関係」を書く</text>
+  <text x="480" y="224" text-anchor="middle" class="mono code" fill="#4c1d95">ensures { self.new ≡ self.old ++ [ value ] }</text>
+  <text x="940" y="264" text-anchor="end" class="sans tiny">Unofficial study diagram — study_rattle</text>
+</svg>

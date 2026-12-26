@@ -1,0 +1,46 @@
+study_rattle — Unofficial Personal Study Repository for Rattle
+
+This repository is an independent, unofficial study guide and is NOT affiliated
+with, endorsed by, or maintained by Anthropic PBC.
+
+========================================================================
+Upstream Attribution Notice (verbatim excerpt from anthropics/rattle NOTICE)
+========================================================================
+
+Rattle
+Copyright 2026 Anthropic PBC
+
+This product includes software developed at Anthropic PBC.
+
+========================================================================
+Addendum (study_rattle specific attribution & modifications)
+========================================================================
+
+Upstream repository: https://github.com/anthropics/rattle (Apache License 2.0)
+
+1. Files quoting or adapting illustrative snippets from `anthropics/rattle`
+   (Apache-2.0, Copyright 2026 Anthropic PBC), with Japanese study annotations
+   and modifications added:
+   - README.md (short verbatim status/security notices quoted from upstream `README.md`)
+   - assets/03-contract-anatomy.svg (`Vec::at` snippet from README.md)
+   - examples/step02_max/ (`BUILD.bazel`, `src/lib.rt`, `specs/Lib.antt`, `proofs/Lib.antt`)
+   - examples/step03_safe_vec/ (`src/lib.rt` [`Vec::at` snippet from README.md], `specs/Lib.antt` [`IsAt` adapted from `rattle/tests/programs/vec/vec/specs/Elements.antt`])
+   - examples/step04_even_and_stack/ (`src/lib.rt`, `proofs/Lib.antt`: `Even`, `Stack`, `Countdown`)
+   - examples/step05_count_above/ (`BUILD.bazel`, `src/lib.rt`, `specs/Lib.antt`, `proofs/Invariants.antt`, `proofs/Lib.antt`)
+   - examples/step06_antt_paths/Paths.antt (AnTT path examples inspired by `antt/docs/primer.md`)
+   - exercises/step02_contracts/src/lib.rt & solutions/step02_contracts/src/lib.rt (`midpoint` adapts the `prove!` snippet from `rattle/docs/GUIDE.md`)
+   - exercises/step06_antt_paths/Paths.antt & solutions/step06_antt_paths/Paths.antt (AnTT path exercises inspired by `antt/docs/primer.md`)
+   - steps/step00-overview.md through steps/step07-x86-and-workflow.md (short quoted code snippets and verbatim documentation excerpts from upstream `README.md`, `rattle/README.md`, `rattle/docs/GUIDE.md`, `rattle/docs/REFERENCE.md`, `rattle/docs/THREAT_MODEL.md`, and `antt/docs/primer.md`)
+
+2. Attribution for the 7-line `Vec::at` illustrative snippet quoted from
+   `anthropics/rattle` README.md (linked upstream to `rattle/tests/programs/vec/vec/src/lib.rt`,
+   which upstream maintains under `rattle/third_party/nomicon/`):
+   - The Rustonomicon
+     Copyright (c) 2010 The Rust Project Developers
+     Dual-licensed under MIT or Apache-2.0 (used here under Apache-2.0),
+     as modified by Anthropic PBC (2026).
+
+Aside from that 7-line illustrative snippet, no third-party ported libraries or
+code from `anthropics/rattle`'s `third_party/` directories are included in this
+repository. The upstream `anthropics/rattle` repository itself is excluded via
+`.gitignore` (`vendor/`) and is not redistributed here.

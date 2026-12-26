@@ -1,0 +1,31 @@
+// ============================================================
+// Step 5 解答例（本体）: count_zeros と count_zeros_while
+// ============================================================
+
+#[total]
+pub fn count_zeros(bytes: &[u8]) -> usize
+    ensures { result ≡ specs.zeros bytes.now }
+{
+    let mut count = 0;
+    for &x in bytes {
+        if x == 0 {
+            count += 1;
+        }
+    }
+    count
+}
+
+#[total]
+pub fn count_zeros_while(bytes: &[u8]) -> usize
+    ensures { result ≡ specs.zeros bytes.now }
+{
+    let mut i = 0;
+    let mut count = 0;
+    while i < bytes.len() {
+        if bytes[i] == 0 {
+            count += 1;
+        }
+        i += 1;
+    }
+    count
+}

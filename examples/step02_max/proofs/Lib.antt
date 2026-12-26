@@ -1,0 +1,18 @@
+-- Adapted from anthropics/rattle (Copyright 2026 Anthropic PBC, SPDX-License-Identifier: Apache-2.0).
+-- Modified for study_rattle: added Japanese study comments and combined default_tactic with commented manual proof.
+-- Step 2 完成サンプル: 証明ファイル（proofs/Lib.antt）
+-- デフォルトタクティク `auto` を使うと、自明なゴールを自動で解いてくれます。
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+-- 参考: 手動で max の分岐証明を書く場合（公式 tests/programs/separate/a/proofs/Lib.antt）
+-- use Rattle.my_max.crate.needs as needs
+-- from std.Logic use inl, inr
+--
+-- pub max {𝓁} : needs.max-needs {𝓁}
+-- max = record {
+--   returns = λ known. elim known.if-x-y.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ]
+-- }

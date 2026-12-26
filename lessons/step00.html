@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Step 0：Rattle とは？ テストと形式検証の違い｜Rattle 形式検証 入門ガイド</title>
+  <meta name="description" content="Anthropic が公開した形式検証プログラミング言語 Rattle とは何か。従来のテストと形式検証の違い、Rattle・AnTT・x86-model の 3 大コンポーネントを図解で解説。" />
+  <link rel="canonical" href="https://t-keisuke-0.github.io/study_rattle/lessons/step00.html" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta property="og:title" content="Step 0：Rattle とは？ テストと形式検証の違い｜Rattle 形式検証 入門ガイド" />
+  <meta property="og:description" content="Anthropic が公開した形式検証プログラミング言語 Rattle とは何か。従来のテストと形式検証の違い、Rattle・AnTT・x86-model の 3 大コンポーネントを図解で解説。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://t-keisuke-0.github.io/study_rattle/lessons/step00.html" />
+  <meta property="og:site_name" content="Rattle 形式検証 入門ガイド（非公式日本語）" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Rattle 形式検証 入門ガイド（非公式日本語）— 図解・Step 0〜7・ブラウザ演習つき" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Step 0：Rattle とは？ テストと形式検証の違い｜Rattle 形式検証 入門ガイド" />
+  <meta name="twitter:description" content="Anthropic が公開した形式検証プログラミング言語 Rattle とは何か。従来のテストと形式検証の違い、Rattle・AnTT・x86-model の 3 大コンポーネントを図解で解説。" />
+  <meta name="twitter:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <link rel="stylesheet" href="../site/style.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Step 0：Rattle とは？ テストと形式検証の違い", "description": "Anthropic が公開した形式検証プログラミング言語 Rattle とは何か。従来のテストと形式検証の違い、Rattle・AnTT・x86-model の 3 大コンポーネントを図解で解説。", "inLanguage": "ja", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step00.html", "isPartOf": {"@type": "Course", "name": "Rattle 形式検証 入門ガイド（非公式日本語）", "url": "https://t-keisuke-0.github.io/study_rattle/"}}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../index.html" class="brand" aria-label="ホームへ戻る">
+        <span class="brand-badge">Rattle</span>
+        <span class="brand-title">入門ガイド <small>非公式</small></span>
+      </a>
+      <div class="topbar-actions">
+        <a href="../index.html#step/0" class="btn btn-outline btn-sm" style="min-height:32px;padding:4px 10px;font-size:12px;">アプリ版で開く</a>
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="テーマ切替" title="ライト / ダーク切替">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="メインナビゲーション">
+      <nav class="side-nav">
+        <a href="../index.html" class="side-link">🏠 ホーム・全体図解</a>
+        <a href="../index.html#exercises" class="side-link">✏️ 穴埋め演習</a>
+        <a href="../index.html#quiz" class="side-link">❓ 理解度クイズ</a>
+        <a href="./glossary.html" class="side-link">📘 用語集・記号表</a>
+      </nav>
+      <div class="side-section-label">ステップ解説（Step 0 〜 7）</div>
+      <nav class="side-steps">
+        <a href="./step00.html" class="side-step-link active"><span>Step 0：全体像と形式検証</span></a>
+        <a href="./step01.html" class="side-step-link"><span>Step 1：3フォルダ分離と方言</span></a>
+        <a href="./step02.html" class="side-step-link"><span>Step 2：契約の基本</span></a>
+        <a href="./step03.html" class="side-step-link"><span>Step 3：ゼロコスト境界証明</span></a>
+        <a href="./step04.html" class="side-step-link"><span>Step 4：&amp;mut・不変条件・線形型</span></a>
+        <a href="./step05.html" class="side-step-link"><span>Step 5：ループ不変条件と尺度</span></a>
+        <a href="./step06.html" class="side-step-link"><span>Step 6：証明チェッカー AnTT</span></a>
+        <a href="./step07.html" class="side-step-link"><span>Step 7：MIR→x86・実機・AI連携</span></a>
+      </nav>
+      <div class="side-footer">
+        <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">GitHub リポジトリ ↗</a>
+        <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">公式 anthropics/rattle ↗</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      
+      <div class="step-pills" role="navigation" aria-label="ステップ切替"><a href="./step00.html" class="step-pill active">S0</a><a href="./step01.html" class="step-pill">S1</a><a href="./step02.html" class="step-pill">S2</a><a href="./step03.html" class="step-pill">S3</a><a href="./step04.html" class="step-pill">S4</a><a href="./step05.html" class="step-pill">S5</a><a href="./step06.html" class="step-pill">S6</a><a href="./step07.html" class="step-pill">S7</a></div>
+      <article class="article">
+        <div class="unofficial-banner">
+          <strong>⚠️ 非公式の個人学習用ガイド</strong>：Anthropic PBC とは無関係の学習教材です。進捗保存や穴埋め演習は <a href="../index.html#step/0">アプリ版</a> で利用できます。
+        </div>
+        <h1>Step 0：Rattle とは？ テストと形式検証の違い</h1>
+        <blockquote class="study-callout callout-goal"><p>🎯 <strong>このステップのゴール</strong></p>
+<ul><li>通常のテスト（単体テスト等）と <strong>形式検証（Formal Verification）</strong> の決定的な違いを説明できる</li><li>Rattle を構成する 3 大コンポーネント（<code>rattle/</code>・<code>antt/</code>・<code>x86-model/</code>）の役割分担を把握する</li><li>Rattle が「AI 時代のシステム言語」として設計された背景と、研究プレビュー（Research Preview）ゆえの制約を知る</li></ul>
+<p>📘 <strong>このステップで押さえるキーワード</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">用語（英語の原語）</th><th style="text-align:left">意味</th></tr></thead><tbody><tr><td style="text-align:left">形式検証（Formal Verification）</td><td style="text-align:left">プログラムが仕様を満たすことを、数学的証明で静的に検証する手法</td></tr><tr><td style="text-align:left">仕様（Specification / spec）</td><td style="text-align:left">プログラムが満たすべき振る舞い（What）の数学的定義</td></tr><tr><td style="text-align:left">証明支援系（Proof Assistant）</td><td style="text-align:left">仕様と証明を記述し、論理的飛躍がないかを機械検証するツール（Rattle では AnTT）</td></tr><tr><td style="text-align:left">証明支援系（Proof Assistant）</td><td style="text-align:left">仕様と証明を書き、抜け漏れやごまかしがないか自動で検証してくれるツール（Rattle では AnTT）</td></tr><tr><td style="text-align:left">形式モデル（Formal Model）</td><td style="text-align:left">CPU 命令や OS の振る舞いを数式として厳密に定義したもの</td></tr><tr><td style="text-align:left">信頼ベース（Trusted Computing Base / TCB）</td><td style="text-align:left">検証の土台として「正しいと仮定する」必要がある最小限の範囲</td></tr><tr><td style="text-align:left">研究プレビュー（Research Preview）</td><td style="text-align:left">研究目的の公開版。セキュリティ監査未実施・本番利用非推奨</td></tr></tbody></table></div></blockquote>
+<hr />
+<h2>1. テストの限界と「形式検証（Formal Verification）」</h2>
+<p>通常の開発では、単体テスト（Unit Test）や結合テスト（Integration Test）によってコードの正しさを確認します。<br />たとえば <code>add(a, b)</code> をテストする場合、代表的な入力をいくつか選んで期待値と比較します。</p>
+<ul><li><code>add(1, 2) == 3</code> → OK</li><li><code>add(0, 5) == 5</code> → OK</li><li><code>add(100, 20) == 120</code> → OK</li></ul>
+<p>しかし入力空間はすぐに爆発します。<code>u8</code>（0〜255 の符号なし 8 ビット整数）2 つでも <code>256 × 256 = 65,536</code> 通り、<code>u64</code> なら現実的な時間での全件テストは不可能です。ファジングやプロパティベーステストを使っても、探索できるのはあくまで入力空間のごく一部の「点」にすぎません。</p>
+<p>これに対し、<strong>形式検証（Formal Verification）</strong> は入力を 1 件ずつ試すのではなく、数学的証明によって<strong>条件を満たすすべての入力（「面」）</strong>について仕様準拠を一度に検証します。<br />「2 つの偶数の和は必ず偶数になる」ことを、具体的な数値で試す代わりに <code>2m + 2n = 2(m + n)</code> と 1 行で全整数について証明する発想と同じです。</p>
+<p>Rattle はこの仕組みを言語・コンパイラ・バックエンドに組み込み、<strong>コンパイル時に証明が通らないコードはそもそもビルドできない</strong>設計になっています。</p>
+<figure class="diagram-card"><img src="../assets/step00-test-vs-formal.svg" alt="これまでのテストとRattleの形式検証の流れ" loading="lazy" class="zoomable-svg" /><figcaption class="diagram-caption">これまでのテストとRattleの形式検証の流れ <span class="zoom-hint">タップで拡大</span></figcaption></figure>
+<hr />
+<h2>2. なぜ Anthropic は Rattle を作ったのか？</h2>
+<p>Anthropic は公式 <a href="https://github.com/anthropics/rattle/blob/main/README.md#L14" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a> で、Rattle を開発した動機を次のように述べています。</p>
+<blockquote class="study-quote"><p><strong>AI（LLM）がコードの大部分を書く時代には、プログラムが正しく安全に動くようにするために、形式検証が欠かせなくなると考えています。</strong></p>
+<p>原文（<a href="https://github.com/anthropics/rattle/blob/main/README.md#L14" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a>）：<em>&quot;We believe formal verification of programs is a critical technology for enabling the correct and secure development of software when LLMs write most code.&quot;</em></p></blockquote>
+<p>LLM（Large Language Model / 大規模言語モデル）や AI エージェントは、SIMD 命令や生ポインタ演算を駆使した高速で複雑な実装を大量に生成できます。人間がそれを 1 行ずつ目視レビューしてバグや未定義動作を見抜くのは、もはやスケールしません。</p>
+<p>そこで Rattle が目指すのが、人間・AI・機械検証による次の役割分担です。</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">担当</th><th style="text-align:left">役割</th></tr></thead><tbody><tr><td style="text-align:left"><strong>人間</strong></td><td style="text-align:left">短い <strong>仕様（Specification）</strong> と関数の <strong>契約（Contract：<code>requires</code> / <code>ensures</code>）</strong> のレビューに集中する</td></tr><tr><td style="text-align:left"><strong>AI エージェント（AI Agent）</strong></td><td style="text-align:left">高速で複雑な実装コードと、それを裏付ける <strong>証明（Proof）</strong> を生成する</td></tr><tr><td style="text-align:left"><strong>Rattle + AnTT</strong></td><td style="text-align:left">実装が仕様と契約を満たすかを機械的に検証する（※信頼ベース前提。詳細は下を参照）</td></tr></tbody></table></div>
+<details class="study-details"><summary>もっと詳しく（読み飛ばして OK）：前提条件と信頼ベース</summary><div class="details-body"><ul><li>Rattle は研究プレビュー（Research Preview）であり、検証の土台として「正しいと仮定する」部分（<strong>信頼ベース / Trusted Computing Base, TCB</strong>）が存在します。たとえば証明チェッカー AnTT 自身やソース→MIR 変換（フロントエンド）には現時点で未検証の部分があります。詳細は <a href="./step07.html" class="int-link">Step 7</a> で扱います。</li><li>ここでいう「高速で複雑な実装」の代表例が、SIMD（Single Instruction, Multiple Data：1 命令で複数データを並列演算する CPU 命令）やポインタ演算（Pointer Arithmetic）を含む低レイヤコードです。</li><li>ここでいう「高速で複雑な実装」の代表例が、SIMD 命令や生ポインタ演算（Pointer Arithmetic）を使った低レイヤコードです。</li></ul></div></details>
+<p>公式リポジトリの <a href="https://github.com/anthropics/rattle/tree/main/rattle/examples" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/examples/</code></a>（手元に clone した場合は <code>vendor/rattle/rattle/examples/</code>）には、このアプローチで構築されたデモが公開されています（<a href="https://github.com/anthropics/rattle/blob/main/README.md#L46-L48" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a> より）。</p>
+<ul><li><strong>検証済み <code>zlib</code></strong>：予備ベンチマークで最速クラスの未検証ライブラリ <code>libdeflate</code> より約 1.5 倍高速にファイル展開でき、3 つの実装が共通の 500 行仕様を満たすことを証明（インライン AVX-512 アセンブリ含む）。<ul><li>原文：<em>&quot;A verified zlib that decompresses whole files about 1.5x as fast as libdeflate, the fastest unverified library in our preliminary benchmark. Three implementations meet the same 500-line specification, and even the inline AVX-512 assembly is proved.&quot;</em></li></ul></li><li><strong>検証済みレイトレーサー（Ray Tracer）</strong>：実数上のレンダリング方程式（Rendering Equation）から浮動小数点（Floating Point）・SIMD・マルチスレッド（Threads）まで一貫して証明。<ul><li>原文：<em>&quot;A verified ray tracer, proved from the physics over real numbers down to floating point, SIMD and threads.&quot;</em></li></ul></li><li><strong>検証済み式コンパイラ（<code>exprc</code>）</strong>：仕様はシンプルなインタプリタ（Interpreter）のみで、「出力した x86 バイナリを Linux で実行した結果がインタプリタの返り値と一致する」という 1 行の定理（Theorem）を証明。<ul><li>原文：<em>&quot;Its specification is just an interpreter, and its theorem is one line: when Linux loads and runs the bytes it emits, they print what the interpreter returns.&quot;</em></li></ul></li></ul>
+<hr />
+<h2>3. Rattle を構成する 3 大コンポーネント</h2>
+<p>公式リポジトリ（<a href="https://github.com/anthropics/rattle/blob/main/README.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>anthropics/rattle</code></a>／手元では <code>vendor/rattle/</code>）は、大きく 3 つのディレクトリで構成されています。</p>
+<figure class="diagram-card"><img src="../assets/step00-three-parts.svg" alt="Rattle を構成する 3 大コンポーネント" loading="lazy" class="zoomable-svg" /><figcaption class="diagram-caption">Rattle を構成する 3 大コンポーネント <span class="zoom-hint">タップで拡大</span></figcaption></figure>
+<ol><li><strong><code>rattle/</code>（Rattle 言語本体・コンパイラ・標準ライブラリ）</strong><ul><li>Rust に近い構文・型システムを持つシステムプログラミング言語（Systems Programming Language）です。</li><li><strong>3 つの設計目標（公式 <a href="https://github.com/anthropics/rattle/blob/main/README.md#L10-L12" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a>）</strong>：</li><li>① <strong>Correctness</strong>（正しさ）：ターゲット CPU 上で動く実行バイナリのバイト列までエンドツーエンドで検証</li><li>② <strong>Fast compilation</strong>（高速なコンパイル）：Rust の 10 倍速いデバッグビルドと 100ms 未満のインクリメンタルビルドを目標</li><li>③ <strong>Fast binaries</strong>（高速なバイナリ）：LLVM O3 に匹敵する、検証済み・セルフホスティングの O3 バックエンドを搭載</li></ul></li><li><strong><code>antt/</code>（証明チェッカー AnTT ―「アント」と発音）</strong>（参照：<a href="https://github.com/anthropics/rattle/blob/main/antt/README.md#L7" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/README.md</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/README.md#L52" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md#L52</code></a>）<ul><li>Rattle の契約・仕様・証明を記述し、機械的に型チェック・検証する専用の <strong>証明支援系（Proof Assistant）</strong> です。</li><li>Lean の大規模数学ライブラリ Mathlib の大部分（23 万件以上の定理 / Theorems）を変換してチェックできるスケーラビリティを持ちます。</li></ul></li><li><strong><code>x86-model/</code>（x86-64 CPU と Linux の形式モデル）</strong>（参照：<a href="https://github.com/anthropics/rattle/blob/main/README.md#L57" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md#L57</code></a> / <a href="https://github.com/anthropics/rattle/blob/main/x86-model/x86-examples/README.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>x86-model/x86-examples/README.md</code></a>）<ul><li>「ソースコードは正しかったが、コンパイラ最適化のバグで壊れた機械語が出力された」という抜け穴を塞ぐための部品です。</li><li>x86-64 命令と Linux プロセスの挙動を数式で定義した <strong>形式モデル（Formal Model）</strong> であり、このモデル上で本物の Linux カーネルを起動して GCC・Python・nginx・Doom まで動かせる精度を備えています。</li></ul></li></ol>
+<details class="study-details"><summary>もっと詳しく（読み飛ばして OK）：技術スタックの補足</summary><div class="details-body"><ul><li><code>rattle/</code> は Rust と同じく所有権（Ownership）・借用（Borrowing）・<code>struct</code>・<code>enum</code>・ジェネリクス（Generics）・トレイト（Traits）・<code>async</code>・SIMD などをサポートしています。</li><li>コンパイラはソースを <strong>中間表現 MIR（Mid-level Intermediate Representation）</strong> に変換し、契約や安全性の条件を <strong>証明義務（Proof Obligation）</strong> として生成して AnTT に渡します。</li><li>AnTT は Agda や Lean に似た構文の <strong>依存型（Dependent Types）</strong> 証明支援系で、基盤理論に <strong>Cartesian Cubical Type Theory（キュービカル型理論）</strong> を採用しています。</li></ul></div></details>
+<hr />
+<h2>4. 始める前に押さえておく 2 つの制約</h2>
+<ol><li><strong>研究プレビュー（Research Preview）であり、本番利用は非推奨</strong><ul><li>公式 <a href="https://github.com/anthropics/rattle/blob/main/README.md#L3-L6" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a> で、セキュリティ監査未実施・本番利用不可・外部コントリビューション非受付が明記されています。</li></ul>
+<blockquote class="study-quote"><p><strong>研究プレビューです。メンテナンスは行っておらず、外部からのコントリビューションも受け付けていません。Rattle はセキュリティ監査を受けていないため、本番デプロイや、信頼できない・悪意のあるコードの検証には使用しないでください。</strong></p>
+<p>原文（<a href="https://github.com/anthropics/rattle/blob/main/README.md#L3-L6" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a>）：<em>&quot;Research preview. Not maintained and not accepting contributions.&quot;</em> / <em>&quot;Rattle is not security audited, so it should not be used for deployment or verification of untrusted or malicious code.&quot;</em></p></blockquote></li><li><strong>公式ターゲットは x86-64 Linux（AVX2 必須）のみで、初回ビルドが非常に重い</strong>（参照：<a href="https://github.com/anthropics/rattle/blob/main/rattle/README.md#L29-L65" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/README.md#L29-L65</code></a>）<ul><li>Windows や macOS（特に Apple Silicon）ではそのままネイティブビルドできません。</li><li>ソースからの初回ブートストラップ（Bootstrapping：コンパイラ自身を段階的に組み上げるビルド）には、目安として 12 コア・32 GiB RAM で 4〜6 時間かかります。</li><li>そのため本教材では、<strong>環境構築なしで Windows / macOS / Linux のいずれでも Rattle・AnTT の文法・契約設計・証明の仕組みを学べる</strong>構成にしています（実機や VM でのビルド手順は <a href="./step07.html" class="int-link">Step 7</a>）。</li></ul></li></ol>
+<hr />
+<h2>✅ Step 0 確認ミニクイズ</h2>
+<p>頭の中で整理してから解答を開いて確認してください（<code>python3 scripts/check_exercises.py --quiz</code>、Windows は <code>python</code> でも解けます）。</p>
+<ol><li><strong>Q1.</strong> Rattle で検証付きビルドが成功したとき、人間はどこまでレビューすれば「意図した仕様通り」と判断してよいでしょうか？</li><li><strong>Q2.</strong> リポジトリの <code>rattle/</code>・<code>antt/</code>・<code>x86-model/</code> の役割をそれぞれ挙げてください。</li><li><strong>Q3.</strong> 通常のテストと形式検証（Formal Verification）の最も本質的な違いは何ですか？</li></ol>
+<details class="study-details"><summary>💡 解答例を見る</summary><div class="details-body"><ol><li><strong>A1.</strong> 以下を確認すれば十分です（複雑な実装本体や <code>proofs/</code> を 1 行ずつ読む必要はありません）。<ul><li>関数の契約（<code>requires</code> / <code>ensures</code> / <code>#[total]</code> など）</li><li><code>specs/</code>（仕様定義）</li><li>それらがインポートしている定義（<code>lemmas/</code> 等）と <code>BUILD.bazel</code>（許可された公理やビルド設定）</li></ul>
+<p>※ ただし、信頼ベース（TCB）が正しいことが前提です（詳細は <a href="./step07.html" class="int-link">Step 7</a>）。</p></li><li><strong>A2.</strong><ul><li><code>rattle/</code>：Rust に似た言語本体・コンパイラ・標準ライブラリ・デモ</li><li><code>antt/</code>：契約・仕様・証明を記述し、機械検証する証明チェッカー（証明支援系）</li><li><code>x86-model/</code>：x86-64 CPU と Linux プロセスの形式モデル（機械語バイナリまで検証をつなぐ）</li></ul></li><li><strong>A3.</strong> テストは選択した一部の入力（「点」）について実行時の振る舞いを確認します。一方、形式検証は事前条件を満たすすべての入力（「面」）について仕様準拠をコンパイル時に数学的証明で保証します。</li></ol></div></details>
+<hr />
+<h3>📚 このステップの公式参照元</h3>
+<ul><li><a href="https://github.com/anthropics/rattle/blob/main/README.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a>（研究プレビュー注意書き <code>#L3-L6</code>・3 目標 <code>#L10-L12</code>・開発動機 <code>#L14</code>・3 フォルダ構成 <code>#L20-L22</code>・デモ一覧 <code>#L46-L58</code>）</li><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/README.md#L29-L65" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/README.md</code></a>（動作要件・ブートストラップ所要時間）</li><li><a href="https://github.com/anthropics/rattle/blob/main/antt/README.md#L7" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/README.md</code></a>（AnTT の概要と発音）</li></ul>
+        <div class="step-actions">
+          
+          <a href="../index.html#step/0" class="btn btn-outline">📱 進捗チェック付きアプリ版で開く</a>
+          <div class="step-nav-row">
+            <a href="../index.html" class="btn btn-outline btn-sm">← ホーム</a>
+            <a href="./step01.html" class="btn btn-outline btn-sm">Step 1 →</a>
+          </div>
+        </div>
+      </article>
+      <footer class="site-footer">
+        Unofficial study site — <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">t-keisuke-0/study_rattle</a> (Apache-2.0) ・
+        Upstream: <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">anthropics/rattle</a>
+      </footer>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="モバイルナビゲーション">
+    <a href="../index.html" class="bottom-link">
+      <span class="bn-icon">🏠</span>
+      <span class="bn-label">ホーム</span>
+    </a>
+    <a href="./step00.html" class="bottom-link active">
+      <span class="bn-icon">📖</span>
+      <span class="bn-label">レッスン</span>
+    </a>
+    <a href="../index.html#exercises" class="bottom-link">
+      <span class="bn-icon">✏️</span>
+      <span class="bn-label">演習</span>
+    </a>
+    <a href="../index.html#quiz" class="bottom-link">
+      <span class="bn-icon">❓</span>
+      <span class="bn-label">クイズ</span>
+    </a>
+    <a href="./glossary.html" class="bottom-link">
+      <span class="bn-icon">📘</span>
+      <span class="bn-label">用語集</span>
+    </a>
+  </nav>
+
+  <div id="svg-modal" class="svg-modal" hidden role="dialog" aria-modal="true" aria-label="図解の拡大表示">
+    <div class="svg-modal-bar">
+      <span id="svg-modal-title" class="svg-modal-title"></span>
+      <div class="svg-modal-controls">
+        <button type="button" class="zoom-btn" data-zoom-scale="1">100%</button>
+        <button type="button" class="zoom-btn active" data-zoom-scale="1.5">150%</button>
+        <button type="button" class="zoom-btn" data-zoom-scale="2.2">220%</button>
+        <button type="button" id="svg-modal-close" class="zoom-close" aria-label="閉じる">✕</button>
+      </div>
+    </div>
+    <div class="svg-modal-body" id="svg-modal-body">
+      <img id="svg-modal-img" src="" alt="" />
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var KEY = "study_rattle_state_v1";
+    function loadTheme() {
+      try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); if (s.theme) return s.theme; } catch (_) {}
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    function setTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      var b = document.getElementById("theme-toggle");
+      if (b) b.textContent = t === "dark" ? "☀️" : "🌙";
+    }
+    setTheme(loadTheme());
+    var tBtn = document.getElementById("theme-toggle");
+    if (tBtn) tBtn.addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      setTheme(next);
+      try {
+        var s = JSON.parse(localStorage.getItem(KEY) || "{}");
+        s.theme = next;
+        localStorage.setItem(KEY, JSON.stringify(s));
+      } catch (_) {}
+    });
+    var modal = document.getElementById("svg-modal");
+    var mImg = document.getElementById("svg-modal-img");
+    var mTitle = document.getElementById("svg-modal-title");
+    var z = 1.5;
+    function applyZ() {
+      var baseW = Math.min(window.innerWidth - 32, 960);
+      mImg.style.width = Math.round(Math.max(baseW, 640) * z) + "px";
+      document.querySelectorAll(".zoom-btn").forEach(function (b) {
+        b.classList.toggle("active", Number(b.getAttribute("data-zoom-scale")) === z);
+      });
+    }
+    document.addEventListener("click", function (ev) {
+      var cBtn = ev.target.closest("[data-copy]");
+      if (cBtn) {
+        var pre = cBtn.closest(".code-block") && cBtn.closest(".code-block").querySelector("pre code");
+        if (pre && navigator.clipboard) {
+          navigator.clipboard.writeText(pre.textContent || "").then(function () {
+            cBtn.textContent = "コピー済み ✓";
+            setTimeout(function () { cBtn.textContent = "コピー"; }, 1500);
+          });
+        }
+        return;
+      }
+      var img = ev.target.closest(".zoomable-svg");
+      if (img) {
+        mImg.src = img.getAttribute("src");
+        mImg.alt = img.getAttribute("alt") || "";
+        mTitle.textContent = img.getAttribute("alt") || "図解";
+        z = window.innerWidth < 640 ? 1.5 : 1;
+        modal.hidden = false;
+        document.body.style.overflow = "hidden";
+        applyZ();
+        return;
+      }
+      var zBtn = ev.target.closest(".zoom-btn");
+      if (zBtn) { z = Number(zBtn.getAttribute("data-zoom-scale")); applyZ(); }
+    });
+    function closeM() { modal.hidden = true; document.body.style.overflow = ""; }
+    document.getElementById("svg-modal-close").addEventListener("click", closeM);
+    modal.addEventListener("click", function (ev) { if (ev.target === document.getElementById("svg-modal-body")) closeM(); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !modal.hidden) closeM(); });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 286" width="960" height="286" role="img" aria-labelledby="title desc">
+  <title id="title">ループ不変条件で確かめる 3 つの場面</title>
+  <desc>始める前（0周目）、1周ごと、終わったあとの3段階でループの正しさを示す仕組みを図解します。</desc>
+  <defs>
+    <style>
+      .sans { font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace; }
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 12px; fill: #475569; }
+      .box-title { font-size: 14px; font-weight: 700; }
+      .label { font-size: 12.5px; font-weight: 700; }
+      .body { font-size: 12px; fill: #334155; }
+      .small { font-size: 11px; fill: #475569; }
+      .tiny { font-size: 10px; fill: #64748b; }
+      .badge { font-size: 11px; font-weight: 700; }
+      .code { font-size: 11.5px; font-weight: 600; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="286" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="480" y="34" text-anchor="middle" class="sans title">くり返し（ループ）を確かめる 3 つの場面 — ドミノ倒し（数学的帰納法）</text>
+
+  <!-- Step 1 -->
+  <rect x="28" y="64" width="268" height="156" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <rect x="44" y="78" width="144" height="24" rx="10" fill="#1d4ed8"/>
+  <text x="116" y="94" text-anchor="middle" class="sans badge" fill="#ffffff">① 始める前（0 周目）</text>
+  <text x="44" y="130" class="sans label" fill="#1e3a8a">ループに入る直前に</text>
+  <text x="44" y="152" class="sans body">ルール I（ループ不変条件）が</text>
+  <text x="44" y="172" class="sans body">成り立っていることを示す</text>
+  <text x="44" y="202" class="sans small">最初の 1 枚目のドミノが倒れる！</text>
+
+  <line x1="296" y1="142" x2="340" y2="142" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+
+  <!-- Step 2 -->
+  <rect x="346" y="64" width="268" height="156" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="362" y="78" width="124" height="24" rx="10" fill="#6d28d9"/>
+  <text x="424" y="94" text-anchor="middle" class="sans badge" fill="#ffffff">② 1 周ごと</text>
+  <text x="362" y="130" class="sans label" fill="#4c1d95">ある周の始めに I が成り立つなら</text>
+  <text x="362" y="152" class="sans body">1 周まわった後も I が</text>
+  <text x="362" y="172" class="sans body">成り立ち続けることを示す</text>
+  <text x="362" y="202" class="sans small">倒れたら必ず次のドミノを倒す！</text>
+
+  <!-- Loop-back indicator under Step 2 -->
+  <path d="M 556 220 C 556 250, 404 250, 404 224" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-purple)"/>
+  <text x="480" y="262" text-anchor="middle" class="sans small" fill="#5b21b6">何周まわっても I はずっと成り立つ</text>
+
+  <line x1="614" y1="142" x2="658" y2="142" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-green)"/>
+
+  <!-- Step 3 -->
+  <rect x="664" y="64" width="268" height="156" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="680" y="78" width="132" height="24" rx="10" fill="#047857"/>
+  <text x="746" y="94" text-anchor="middle" class="sans badge" fill="#ffffff">③ 終わったあと</text>
+  <text x="680" y="130" class="sans label" fill="#065f46">「ルール I」＋「終了条件」から</text>
+  <text x="680" y="152" class="sans body">関数が約束する結果（ensures）が</text>
+  <text x="680" y="172" class="sans body">必ず成り立つと導ける ✓</text>
+  <text x="680" y="202" class="sans small">最後のゴールまで全部正しい！</text>
+  <text x="940" y="276" text-anchor="end" class="sans tiny">Unofficial study diagram — study_rattle</text>
+</svg>

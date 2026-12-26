@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290" width="960" height="290" role="img" aria-labelledby="title desc">
+  <title id="title">Rattle をつくる 3 つの大きな部品</title>
+  <desc>rattle/、antt/、x86-model/ の 3 つの部品と、それらの関係を図解します。</desc>
+  <defs>
+    <style>
+      .sans { font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace; }
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 12px; fill: #475569; }
+      .box-title { font-size: 14px; font-weight: 700; }
+      .label { font-size: 12.5px; font-weight: 700; }
+      .body { font-size: 12px; fill: #334155; }
+      .small { font-size: 11px; fill: #475569; }
+      .tiny { font-size: 10px; fill: #64748b; }
+      .badge { font-size: 11px; font-weight: 700; }
+      .code { font-size: 11.5px; font-weight: 600; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="290" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="480" y="34" text-anchor="middle" class="sans title">Rattle をつくる 3 つの大きな部品（rattle / antt / x86-model）</text>
+
+  <!-- Left: rattle/ -->
+  <rect x="30" y="76" width="290" height="176" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <rect x="48" y="92" width="84" height="24" rx="8" fill="#1d4ed8"/>
+  <text x="90" y="108" text-anchor="middle" class="mono badge" fill="#ffffff">rattle/</text>
+  <text x="48" y="142" class="sans box-title" fill="#1e3a8a">Rattle 言語そのもの</text>
+  <text x="48" y="168" class="sans body">・Rust に似た書き方の言語</text>
+  <text x="48" y="190" class="sans body">・Rattle コンパイラ（Compiler）</text>
+  <text x="48" y="212" class="sans body">・標準ライブラリとデモ</text>
+
+  <!-- Arrow to antt/ (bidirectional) -->
+  <path d="M 326 122 L 570 112" fill="none" stroke="#7c3aed" stroke-width="2.4" marker-start="url(#arr-purple)" marker-end="url(#arr-purple)"/>
+  <rect x="350" y="76" width="206" height="36" rx="8" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.2"/>
+  <text x="453" y="92" text-anchor="middle" class="sans small" fill="#5b21b6">証明義務（Proof Obligation）を</text>
+  <text x="453" y="106" text-anchor="middle" class="sans small" fill="#5b21b6">渡して機械検証してもらう</text>
+
+  <!-- Arrow to x86-model/ -->
+  <path d="M 320 206 L 570 216" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-green)"/>
+  <rect x="342" y="164" width="222" height="36" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>
+  <text x="453" y="180" text-anchor="middle" class="sans small" fill="#065f46">MIR から x86-64 機械語への</text>
+  <text x="453" y="194" text-anchor="middle" class="sans small" fill="#065f46">変換が意味を保つことを検証</text>
+
+  <!-- Top Right: antt/ -->
+  <rect x="576" y="62" width="354" height="92" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="594" y="76" width="66" height="24" rx="8" fill="#6d28d9"/>
+  <text x="627" y="92" text-anchor="middle" class="mono badge" fill="#ffffff">antt/</text>
+  <text x="672" y="93" class="sans box-title" fill="#4c1d95">証明チェッカー AnTT</text>
+  <text x="594" y="122" class="sans body">約束ごとと証明を書き、数学でチェックする</text>
+  <text x="594" y="140" class="sans small">23 万個以上の定理もチェックできる規模</text>
+
+  <!-- Bottom Right: x86-model/ -->
+  <rect x="576" y="170" width="354" height="92" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <rect x="594" y="184" width="102" height="24" rx="8" fill="#047857"/>
+  <text x="645" y="200" text-anchor="middle" class="mono badge" fill="#ffffff">x86-model/</text>
+  <text x="708" y="201" class="sans box-title" fill="#065f46">CPU と Linux の数式モデル</text>
+  <text x="594" y="230" class="sans body">x86-64 CPU と Linux の動きを数式で定義</text>
+  <text x="594" y="248" class="sans small">モデル上で本物の Linux や Doom まで動く</text>
+  <text x="940" y="280" text-anchor="end" class="sans tiny">Unofficial study diagram — study_rattle</text>
+</svg>

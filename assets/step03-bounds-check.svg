@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 294" width="960" height="294" role="img" aria-labelledby="title desc">
+  <title id="title">ふつうの Rust と Rattle の配列読み取りの違い</title>
+  <desc>Rust は実行のたびに範囲チェックを行うのに対し、Rattle はビルド時に証明済みなので実行時チェック 0 回で読めることを図解します。</desc>
+  <defs>
+    <style>
+      .sans { font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace; }
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 12px; fill: #475569; }
+      .box-title { font-size: 14px; font-weight: 700; }
+      .label { font-size: 12.5px; font-weight: 700; }
+      .body { font-size: 12px; fill: #334155; }
+      .small { font-size: 11px; fill: #475569; }
+      .tiny { font-size: 10px; fill: #64748b; }
+      .badge { font-size: 11px; font-weight: 700; }
+      .code { font-size: 11.5px; font-weight: 600; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="294" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="480" y="34" text-anchor="middle" class="sans title">配列を読むときのちがい — 「毎回チェック」から「事前に証明済み」へ</text>
+
+  <!-- Top row: Ordinary Rust -->
+  <rect x="28" y="54" width="904" height="96" rx="14" fill="#ffffff" stroke="#fecaca" stroke-width="2"/>
+  <rect x="44" y="68" width="210" height="28" rx="8" fill="#fef2f2"/>
+  <text x="149" y="87" text-anchor="middle" class="sans label" fill="#b91c1c">ふつうの Rust：vec[i]</text>
+
+  <rect x="274" y="68" width="320" height="66" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+  <text x="434" y="93" text-anchor="middle" class="sans label" fill="#9f1239">動かすたびに毎回チェック（境界チェック）</text>
+  <text x="434" y="116" text-anchor="middle" class="mono code" fill="#be123c">if i &gt;= len { panic!() }</text>
+
+  <line x1="594" y1="101" x2="664" y2="101" stroke="#dc2626" stroke-width="2.4" marker-end="url(#arr-rose)"/>
+
+  <rect x="670" y="68" width="244" height="66" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="792" y="97" text-anchor="middle" class="sans label" fill="#1e293b">メモリを読む</text>
+  <text x="792" y="117" text-anchor="middle" class="sans small">毎回 if の確認コストがかかる</text>
+
+  <!-- Bottom row: Rattle -->
+  <rect x="28" y="168" width="904" height="96" rx="14" fill="#ffffff" stroke="#a7f3d0" stroke-width="2"/>
+  <rect x="44" y="182" width="210" height="28" rx="8" fill="#ecfdf5"/>
+  <text x="149" y="201" text-anchor="middle" class="sans label" fill="#047857">Rattle：vec.at(i)</text>
+
+  <rect x="274" y="182" width="320" height="66" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="434" y="206" text-anchor="middle" class="sans label" fill="#065f46">ビルドするとき（動かす前）に確かめ済み</text>
+  <text x="434" y="229" text-anchor="middle" class="mono code" fill="#047857">requires { index &lt; length self.now }</text>
+
+  <line x1="594" y1="215" x2="664" y2="215" stroke="#059669" stroke-width="2.4" stroke-dasharray="5 3" marker-end="url(#arr-green)"/>
+  <text x="629" y="204" text-anchor="middle" class="sans badge" fill="#059669">0 回！</text>
+
+  <rect x="670" y="182" width="244" height="66" rx="10" fill="#059669"/>
+  <text x="792" y="210" text-anchor="middle" class="sans label" fill="#ffffff">そのままメモリを読む ✓</text>
+  <text x="792" y="230" text-anchor="middle" class="sans small" fill="#ecfdf5">実行時チェック不要で速い（ゼロコスト）</text>
+  <text x="940" y="284" text-anchor="end" class="sans tiny">Unofficial study diagram — study_rattle</text>
+</svg>

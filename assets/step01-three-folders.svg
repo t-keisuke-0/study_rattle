@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">人間が読んで確かめる範囲と、機械がチェックする範囲</title>
+  <desc>BUILD.bazel・契約・specs/ は人間が読み、関数の中身と proofs/ は Rattle と AnTT が自動チェックしてビルド成功に至る流れを図解します。</desc>
+  <defs>
+    <style>
+      .sans { font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace; }
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 12px; fill: #475569; }
+      .box-title { font-size: 14px; font-weight: 700; }
+      .label { font-size: 12.5px; font-weight: 700; }
+      .body { font-size: 12px; fill: #334155; }
+      .small { font-size: 11px; fill: #475569; }
+      .tiny { font-size: 10px; fill: #64748b; }
+      .badge { font-size: 11px; font-weight: 700; }
+      .code { font-size: 11.5px; font-weight: 600; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="380" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="480" y="34" text-anchor="middle" class="sans title">なぜ 3 つのフォルダに分けるの？ — 「人間が読む場所」と「機械にまかせる場所」</text>
+
+  <!-- Left container: HUMAN -->
+  <rect x="26" y="54" width="430" height="298" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="241" y="80" text-anchor="middle" class="sans box-title" fill="#1d4ed8">人間が読んで確かめる（スタート地点）</text>
+
+  <rect x="46" y="96" width="390" height="62" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="62" y="118" class="mono code" fill="#1d4ed8">BUILD.bazel</text>
+  <text x="62" y="138" class="sans body">前提にする約束（公理）やビルド設定を確認</text>
+
+  <rect x="46" y="172" width="390" height="68" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="62" y="194" class="mono code" fill="#1d4ed8">src/*.rt（約束の行だけ）</text>
+  <text x="62" y="214" class="sans body">requires / ensures / #[total]</text>
+  <text x="62" y="230" class="sans small">「この関数は何を約束するか（What）」を読む</text>
+
+  <line x1="241" y1="244" x2="241" y2="266" stroke="#2563eb" stroke-width="2" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+
+  <rect x="46" y="270" width="390" height="66" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="62" y="292" class="mono code" fill="#6d28d9">specs/Lib.antt と lemmas/</text>
+  <text x="62" y="312" class="sans body">「こう動くべき」という定義（仕様 / Specification）</text>
+  <text x="62" y="328" class="sans small">契約の中で使う言葉の意味を数学で定義</text>
+
+  <!-- Right container: MACHINE -->
+  <rect x="504" y="54" width="430" height="298" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="719" y="80" text-anchor="middle" class="sans box-title" fill="#5b21b6">機械（Rattle と AnTT）がチェックする</text>
+
+  <rect x="524" y="96" width="390" height="64" rx="10" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="540" y="118" class="mono code" fill="#4c1d95">src/*.rt（関数の中身）</text>
+  <text x="540" y="138" class="sans body">プログラム本体（実装 / How）</text>
+  <text x="540" y="153" class="sans small">速く動かすために複雑になりやすい部分</text>
+
+  <line x1="719" y1="160" x2="719" y2="188" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+  <text x="732" y="179" class="sans small" fill="#6d28d9">約束を守っている？</text>
+
+  <rect x="524" y="192" width="390" height="68" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="540" y="214" class="mono code" fill="#b45309">proofs/Lib.antt・Invariants.antt</text>
+  <text x="540" y="234" class="sans body">証明（Proof）とおまかせ機能（auto など）</text>
+  <text x="540" y="250" class="sans small">人間が 1 行ずつ読まなくて OK</text>
+
+  <line x1="719" y1="260" x2="719" y2="288" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <text x="732" y="279" class="sans small" fill="#047857">AnTT が自動で確認</text>
+
+  <rect x="564" y="292" width="310" height="44" rx="12" fill="#059669"/>
+  <text x="719" y="319" text-anchor="middle" class="sans box-title" fill="#ffffff">ビルド成功（exit 0） ✓</text>
+
+  <!-- Connecting arrow Left -> Right -->
+  <line x1="456" y1="205" x2="500" y2="205" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-slate)"/>
+  <text x="940" y="370" text-anchor="end" class="sans tiny">Unofficial study diagram — study_rattle</text>
+</svg>

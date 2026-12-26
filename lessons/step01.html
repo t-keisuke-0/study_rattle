@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Step 1：コード・仕様・証明を 3 フォルダに分ける理由｜Rattle 形式検証 入門ガイド</title>
+  <meta name="description" content="Rattle クレートで実装(src/)・仕様(specs/)・証明(proofs/)を 3 フォルダに分ける理由と、既存 Rust から移行できる Rust 方言（Dialect）を解説。" />
+  <link rel="canonical" href="https://t-keisuke-0.github.io/study_rattle/lessons/step01.html" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta property="og:title" content="Step 1：コード・仕様・証明を 3 フォルダに分ける理由｜Rattle 形式検証 入門ガイド" />
+  <meta property="og:description" content="Rattle クレートで実装(src/)・仕様(specs/)・証明(proofs/)を 3 フォルダに分ける理由と、既存 Rust から移行できる Rust 方言（Dialect）を解説。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://t-keisuke-0.github.io/study_rattle/lessons/step01.html" />
+  <meta property="og:site_name" content="Rattle 形式検証 入門ガイド（非公式日本語）" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Rattle 形式検証 入門ガイド（非公式日本語）— 図解・Step 0〜7・ブラウザ演習つき" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Step 1：コード・仕様・証明を 3 フォルダに分ける理由｜Rattle 形式検証 入門ガイド" />
+  <meta name="twitter:description" content="Rattle クレートで実装(src/)・仕様(specs/)・証明(proofs/)を 3 フォルダに分ける理由と、既存 Rust から移行できる Rust 方言（Dialect）を解説。" />
+  <meta name="twitter:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <link rel="stylesheet" href="../site/style.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Step 1：コード・仕様・証明を 3 フォルダに分ける理由", "description": "Rattle クレートで実装(src/)・仕様(specs/)・証明(proofs/)を 3 フォルダに分ける理由と、既存 Rust から移行できる Rust 方言（Dialect）を解説。", "inLanguage": "ja", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step01.html", "isPartOf": {"@type": "Course", "name": "Rattle 形式検証 入門ガイド（非公式日本語）", "url": "https://t-keisuke-0.github.io/study_rattle/"}}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../index.html" class="brand" aria-label="ホームへ戻る">
+        <span class="brand-badge">Rattle</span>
+        <span class="brand-title">入門ガイド <small>非公式</small></span>
+      </a>
+      <div class="topbar-actions">
+        <a href="../index.html#step/1" class="btn btn-outline btn-sm" style="min-height:32px;padding:4px 10px;font-size:12px;">アプリ版で開く</a>
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="テーマ切替" title="ライト / ダーク切替">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="メインナビゲーション">
+      <nav class="side-nav">
+        <a href="../index.html" class="side-link">🏠 ホーム・全体図解</a>
+        <a href="../index.html#exercises" class="side-link">✏️ 穴埋め演習</a>
+        <a href="../index.html#quiz" class="side-link">❓ 理解度クイズ</a>
+        <a href="./glossary.html" class="side-link">📘 用語集・記号表</a>
+      </nav>
+      <div class="side-section-label">ステップ解説（Step 0 〜 7）</div>
+      <nav class="side-steps">
+        <a href="./step00.html" class="side-step-link"><span>Step 0：全体像と形式検証</span></a>
+        <a href="./step01.html" class="side-step-link active"><span>Step 1：3フォルダ分離と方言</span></a>
+        <a href="./step02.html" class="side-step-link"><span>Step 2：契約の基本</span></a>
+        <a href="./step03.html" class="side-step-link"><span>Step 3：ゼロコスト境界証明</span></a>
+        <a href="./step04.html" class="side-step-link"><span>Step 4：&amp;mut・不変条件・線形型</span></a>
+        <a href="./step05.html" class="side-step-link"><span>Step 5：ループ不変条件と尺度</span></a>
+        <a href="./step06.html" class="side-step-link"><span>Step 6：証明チェッカー AnTT</span></a>
+        <a href="./step07.html" class="side-step-link"><span>Step 7：MIR→x86・実機・AI連携</span></a>
+      </nav>
+      <div class="side-footer">
+        <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">GitHub リポジトリ ↗</a>
+        <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">公式 anthropics/rattle ↗</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      
+      <div class="step-pills" role="navigation" aria-label="ステップ切替"><a href="./step00.html" class="step-pill">S0</a><a href="./step01.html" class="step-pill active">S1</a><a href="./step02.html" class="step-pill">S2</a><a href="./step03.html" class="step-pill">S3</a><a href="./step04.html" class="step-pill">S4</a><a href="./step05.html" class="step-pill">S5</a><a href="./step06.html" class="step-pill">S6</a><a href="./step07.html" class="step-pill">S7</a></div>
+      <article class="article">
+        <div class="unofficial-banner">
+          <strong>⚠️ 非公式の個人学習用ガイド</strong>：Anthropic PBC とは無関係の学習教材です。進捗保存や穴埋め演習は <a href="../index.html#step/1">アプリ版</a> で利用できます。
+        </div>
+        <h1>Step 1：コード・仕様・証明を 3 フォルダに分ける理由</h1>
+        <blockquote class="study-callout callout-goal"><p>🎯 <strong>このステップのゴール</strong></p>
+<ul><li>Rattle のビルド単位（パッケージ相当）である <strong>クレート（Crate）</strong> の基本ディレクトリ構成を覚える</li><li>実装（<code>src/</code>）・仕様（<code>specs/</code>）・証明（<code>proofs/</code>）を分離する設計意図を理解する</li><li>通常モード（Plain Rattle）と Rust 互換モード（<code>#![dialect(Rust)]</code>）の使い分けを知る</li></ul>
+<p>📘 <strong>このステップで押さえるキーワード</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">用語（英語の原語）</th><th style="text-align:left">意味</th></tr></thead><tbody><tr><td style="text-align:left">クレート（Crate）</td><td style="text-align:left">Rust / Rattle におけるライブラリまたはバイナリのビルド単位（他言語のパッケージ／モジュール相当）</td></tr><tr><td style="text-align:left">仕様（Specification / <code>specs/</code>）</td><td style="text-align:left">契約の中で参照する「期待される振る舞い（What）」の数学的定義</td></tr><tr><td style="text-align:left">補題（Lemma / <code>lemmas/</code>）</td><td style="text-align:left">他のクレートからも再利用できる証明済みの補助定理</td></tr><tr><td style="text-align:left">タクティク（Tactic）</td><td style="text-align:left">証明義務を自動で探索・構築してくれる自動化コマンド（<code>auto</code>・<code>grind_qf</code> 等）</td></tr><tr><td style="text-align:left">方言（Dialect）</td><td style="text-align:left">同じ言語内で契約の厳格さや安全性チェック方式を切り替えるモード</td></tr></tbody></table></div></blockquote>
+<hr />
+<h2>1. Rattle クレートの基本フォルダ構成</h2>
+<p>公式ガイド（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L7" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md#L7</code></a>）・リファレンス（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L9" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md#L9</code></a>）では、1 つのクレートを次のレイアウトで構成します。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-text">my_crate/
+├── BUILD.bazel      # Bazel のビルド定義（rattle_library / rattle_binary）
+├── src/
+│   └── lib.rt       # ① 実装コード ＋ 契約（ライブラリは lib.rt、アプリは main.rt）
+├── specs/
+│   └── Lib.antt     # ② 仕様（契約の中で使う数学的な言葉の定義）
+├── proofs/
+│   ├── Lib.antt     # ③ 証明（自動タクティク指定や手動の証明）
+│   └── Invariants.antt # ループ不変条件や停止性の尺度（必要なときだけ）
+└── lemmas/          # （任意）他のクレートからも再利用したい補題（証明済みの定理）</code></pre></div>
+<ul><li><strong><code>BUILD.bazel</code></strong>：ビルドシステム Bazel 用のターゲット定義（ライブラリ名・依存クレート・許可する公理など）。</li><li><strong><code>src/</code></strong>：実装コードと関数の契約（<code>requires</code> / <code>ensures</code> 等）。</li><li><strong><code>specs/</code></strong>：契約から参照する数学的な仕様定義（AnTT で記述）。</li><li><strong><code>proofs/</code></strong>：証明コード。単純な証明は自動タクティク指定だけで済むことが多く、ループを含む場合は <code>Invariants.antt</code> にループ不変条件（Loop Invariant）や停止性の尺度（Termination Measure）を置きます。</li><li><strong><code>lemmas/</code></strong>：他クレートへ公開・再利用したい証明済み補題（Lemma）を置く任意フォルダ。</li></ul>
+<blockquote class="study-quote"><p>💡 <strong>拡張子の使い分け</strong></p>
+<ul><li><strong><code>.rt</code></strong>：Rattle ソースファイル（契約を記述可能）。</li><li><strong><code>.rs</code></strong>：契約なしの Rust ソースファイル（後述の Rust 方言として扱われます）。</li><li><strong><code>.antt</code></strong>：証明チェッカー AnTT（Proof Assistant）用の仕様・証明ファイル。</li></ul></blockquote>
+<hr />
+<h2>2. なぜ 3 つのフォルダに分けるのか？</h2>
+<p>「全部 1 ファイルにまとめた方が手軽では？」と思うかもしれませんが、公式ガイド（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L9" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a>）に明快な理由が書かれています。</p>
+<blockquote class="study-quote"><p><strong>クレートはコード・仕様・証明を別々のフォルダに分けて置きます。そのクレートが何を約束しているかを知るには、契約、<code>specs/</code>、それらが読み込む定義、そして Bazel ファイルだけを読めば十分です。証明は AnTT がチェックしてくれるからです。</strong></p>
+<p>原文（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L9" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a>）：<em>&quot;A crate keeps its code, specifications and proofs in separate folders. To learn what a crate promises, you only need to read its contracts, its <code>specs/</code>, the definitions that they import, and its Bazel file, since AnTT checks the proofs for you.&quot;</em></p></blockquote>
+<p>つまり、<strong>「人間がレビューすべきインターフェース・仕様（What）」と「AnTT の機械検証に任せられる実装・証明（How）」を、ファイル単位で明確に分離する</strong>ためです。</p>
+<figure class="diagram-card"><img src="../assets/step01-three-folders.svg" alt="人間がレビューする範囲と機械が検証する範囲" loading="lazy" class="zoomable-svg" /><figcaption class="diagram-caption">人間がレビューする範囲と機械が検証する範囲 <span class="zoom-hint">タップで拡大</span></figcaption></figure>
+<ul><li><strong>人間がレビューする範囲</strong>：契約（<code>requires</code> / <code>ensures</code> / <code>#[total]</code>）・<code>specs/</code>・契約がインポートする <code>lemmas/</code> 等・<code>BUILD.bazel</code><ul><li>短く意図が明確に保たれるため、レビュー負荷を抑えられます。</li></ul></li><li><strong>機械検証に任せる範囲</strong>：関数本体（<code>src/</code> の中身）と <code>proofs/</code><ul><li>最適化で複雑になっても、AnTT が契約との整合性を検証するため、原則として人間が <code>proofs/</code> を 1 行ずつ精査する必要はありません。</li></ul></li></ul>
+<blockquote class="study-quote"><p>💡 補足：「機械検証に任せられる」のは、Rattle や AnTT などの <strong>信頼ベース（Trusted Computing Base / TCB）</strong> が正しいことが前提です（限界と既知の課題は <a href="./step07.html" class="int-link">Step 7</a> で解説します）。</p></blockquote>
+<hr />
+<h2>3. 最小クレートの全体像を見てみよう</h2>
+<p>公式テスト（<a href="https://github.com/anthropics/rattle/tree/main/rattle/tests/programs/separate/a" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/tests/programs/separate/a/</code></a>／手元では <code>vendor/rattle/rattle/tests/programs/separate/a/</code>）をもとにした最小例を <a href="https://github.com/t-keisuke-0/study_rattle/tree/main/examples/step02_max" target="_blank" rel="noopener noreferrer" class="ext-link"><code>examples/step02_max/</code></a> に用意しています。ここでは全体のつながりだけ掴めば十分です（文法の詳細は Step 2 で解説します）。</p>
+<h3>① <code>BUILD.bazel</code>（ビルド定義）</h3>
+<div class="code-block"><div class="code-header"><span class="code-lang">python</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-python">load(&quot;@rattle//bazel:rules.bzl&quot;, &quot;rattle_library&quot;)
+
+rattle_library(
+    name = &quot;my_max&quot;,
+)</code></pre></div>
+<blockquote class="study-quote"><p>実行バイナリには <code>rattle_binary</code> を使い、標準ライブラリ等を利用する場合は <code>deps = [&quot;@rattle//library/std&quot;]</code> を追加します。<br />ビルドを実行すると、<strong>コンパイルと同時にすべての証明チェックが走り、未証明の項目が 1 つでもあればビルドエラーで停止</strong>します。</p></blockquote>
+<h3>② <code>src/lib.rt</code>（実装 ＋ 契約）</h3>
+<div class="code-block"><div class="code-header"><span class="code-lang">rust</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-rust">#[total]
+pub fn max(x: u8, y: u8) -&gt; u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x &lt; y { y } else { x }
+}</code></pre></div>
+<p><code>ensures</code> で「戻り値 <code>result</code> が <code>specs.larger x y</code> と等しい（<code>≡</code>）」ことを宣言しています。</p>
+<h3>③ <code>specs/Lib.antt</code>（仕様定義）</h3>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-text">from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+
+abbrev pub larger : ℕ → ℕ → ℕ
+larger x y = cond (ltb x y) y x</code></pre></div>
+<p><code>x &lt; y</code> なら <code>y</code>、そうでなければ <code>x</code> を返す数学的定義 <code>larger</code> です。</p>
+<h3>④ <code>proofs/Lib.antt</code>（証明）</h3>
+<p>もっとも手軽なのは、既定タクティク（<code>default_tactic</code>）として自動証明 <code>auto</code> を登録するパターンです（参照：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L168" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md#L168</code></a>）。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-text">from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code></pre></div>
+<p>手動で証明を書く場合は、コンパイラが自動生成した証明義務（Proof Goal：<code>needs.max-needs</code>）のレコードの各フィールドを埋めていきます（参照：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L145" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md#L145</code></a>／公式例を <code>my_max</code> クレート向けに調整）。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-text">from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+use Rattle.my_max.crate.needs as needs
+from std.Logic use inl, inr
+
+pub max {𝓁} : needs.max-needs {𝓁}
+max = record { returns = λ known. elim known.if-x-y.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ] }</code></pre></div>
+<p><strong>ポイント：</strong> 現時点で <code>proofs/Lib.antt</code> の細かい構文を暗記する必要はありません。<br /><strong>「Rattle の証明とは、コンパイラが生成した証明義務レコードのフィールドを（自動タクティクまたは手動で）埋めていく作業」</strong>という全体像だけ押さえておきましょう。</p>
+<hr />
+<h2>4. 2 つのモード（方言 / Dialect）：Plain Rattle と <code>#![dialect(Rust)]</code></h2>
+<p>公式ガイド（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L37" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a>）では、既存 Rust コードから段階的に移行できるよう、<strong>2 つの方言（Dialect）</strong> を混在させる運用が紹介されています。</p>
+<blockquote class="study-quote"><p><strong>いちばん手軽に始める方法は、<code>#![dialect(Rust)]</code> または <code>.rs</code> ファイルで使える Rust 方言です。</strong></p>
+<p>原文（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L37" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a>）：<em>&quot;The easiest way to get started is the Rust dialect, which you get from <code>#![dialect(Rust)]</code> or a <code>.rs</code> file.&quot;</em></p></blockquote>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">モード</th><th style="text-align:left">有効化の方法</th><th style="text-align:left">オーバーフロー・配列範囲外アクセス</th><th style="text-align:left">保証される範囲</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Rust 方言（Rust Dialect）</strong></td><td style="text-align:left">ファイル先頭に <code>#![dialect(Rust)]</code>、または拡張子 <code>.rs</code></td><td style="text-align:left">実行時チェックが入り、違反時はパニック（通常の Rust と同じ）</td><td style="text-align:left"><strong>メモリ安全性（未定義動作 / Undefined Behavior がないこと）</strong>を契約なしで自動証明（パニック・無限ループ・論理バグは起きうる）</td></tr><tr><td style="text-align:left"><strong>Plain Rattle（通常モード）</strong></td><td style="text-align:left">通常の <code>.rt</code> ファイル</td><td style="text-align:left">実行時チェックなし → 代わりに <strong>コンパイル時に安全性の証明が必須</strong></td><td style="text-align:left">メモリ安全性に加えて、<strong>パニックしない・必ず終わる・仕様どおりの結果を返す</strong>ことまで証明可能</td></tr></tbody></table></div>
+<p>公式サンプル <a href="https://github.com/anthropics/rattle/blob/main/rattle/tests/first_programs/bank/src/main.rt" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/tests/first_programs/bank/src/main.rt</code></a> は <code>#![dialect(Rust)]</code> を使って通常の Rust とほぼ同じ形で書かれています。<br />まず Rust 方言で実装を動かし、重要なモジュールから段階的に Plain Rattle へ切り替えて契約を足していく戦略も取れます。</p>
+<hr />
+<h2>✏️ Step 1 設計ワーク（手を動かして確認）</h2>
+<p>次の 5 つの要素を、どのファイル（<code>BUILD.bazel</code> / <code>src/lib.rt</code> / <code>specs/Lib.antt</code> / <code>proofs/Lib.antt</code> / <code>proofs/Invariants.antt</code>）に配置すべきか分類してみましょう。</p>
+<ol><li>「リスト内の合計を計算する数学的な定義 <code>sum_list</code>」</li><li>「実行ファイル名 <code>calc</code> と依存ライブラリ <code>std</code> の宣言」</li><li>「<code>for</code> ループの途中で成り立つ性質（ループ不変条件）」</li><li>「<code>pub fn add_safe(a: u8, b: u8) -&gt; u8</code> の本体と <code>requires</code> / <code>ensures</code>」</li><li>「証明ゴールを自動タクティク <code>auto</code> で解く設定」</li></ol>
+<details class="study-details"><summary>💡 解答を見る</summary><div class="details-body"><ol><li><code>specs/Lib.antt</code>（契約から <code>specs.sum_list</code> として参照する数学的仕様定義）</li><li><code>BUILD.bazel</code>（<code>rattle_binary</code> / <code>rattle_library</code> と <code>deps</code> を書くビルド定義）</li><li><code>proofs/Invariants.antt</code>（ループ不変条件や停止性の尺度を配置する専用ファイル）</li><li><code>src/lib.rt</code>（実装と契約はセットで <code>.rt</code> に記述する）</li><li><code>proofs/Lib.antt</code>（<code>default_tactic</code> の指定や各関数の手動証明を記述する）</li></ol></div></details>
+<hr />
+<h3>📚 このステップの公式参照元</h3>
+<ul><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a>（クレート構成 <code>#L7</code>・3 フォルダ分離の理由 <code>#L9</code>・Rust 方言 <code>#L35-L37</code>・証明と <code>default_tactic</code> <code>#L145-L168</code>）</li><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md#L9" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md</code></a>（クレート構成・<code>BUILD.bazel</code> の詳細）</li><li><a href="https://github.com/anthropics/rattle/tree/main/rattle/tests/programs/separate/a" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/tests/programs/separate/a/</code></a>（<code>max</code> 最小クレートの原典）</li><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/tests/first_programs/bank/src/main.rt" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/tests/first_programs/bank/src/main.rt</code></a>（<code>#![dialect(Rust)]</code> の公式サンプル）</li></ul>
+        <div class="step-actions">
+          
+          <a href="../index.html#step/1" class="btn btn-outline">📱 進捗チェック付きアプリ版で開く</a>
+          <div class="step-nav-row">
+            <a href="./step00.html" class="btn btn-outline btn-sm">← Step 0</a>
+            <a href="./step02.html" class="btn btn-outline btn-sm">Step 2 →</a>
+          </div>
+        </div>
+      </article>
+      <footer class="site-footer">
+        Unofficial study site — <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">t-keisuke-0/study_rattle</a> (Apache-2.0) ・
+        Upstream: <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">anthropics/rattle</a>
+      </footer>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="モバイルナビゲーション">
+    <a href="../index.html" class="bottom-link">
+      <span class="bn-icon">🏠</span>
+      <span class="bn-label">ホーム</span>
+    </a>
+    <a href="./step01.html" class="bottom-link active">
+      <span class="bn-icon">📖</span>
+      <span class="bn-label">レッスン</span>
+    </a>
+    <a href="../index.html#exercises" class="bottom-link">
+      <span class="bn-icon">✏️</span>
+      <span class="bn-label">演習</span>
+    </a>
+    <a href="../index.html#quiz" class="bottom-link">
+      <span class="bn-icon">❓</span>
+      <span class="bn-label">クイズ</span>
+    </a>
+    <a href="./glossary.html" class="bottom-link">
+      <span class="bn-icon">📘</span>
+      <span class="bn-label">用語集</span>
+    </a>
+  </nav>
+
+  <div id="svg-modal" class="svg-modal" hidden role="dialog" aria-modal="true" aria-label="図解の拡大表示">
+    <div class="svg-modal-bar">
+      <span id="svg-modal-title" class="svg-modal-title"></span>
+      <div class="svg-modal-controls">
+        <button type="button" class="zoom-btn" data-zoom-scale="1">100%</button>
+        <button type="button" class="zoom-btn active" data-zoom-scale="1.5">150%</button>
+        <button type="button" class="zoom-btn" data-zoom-scale="2.2">220%</button>
+        <button type="button" id="svg-modal-close" class="zoom-close" aria-label="閉じる">✕</button>
+      </div>
+    </div>
+    <div class="svg-modal-body" id="svg-modal-body">
+      <img id="svg-modal-img" src="" alt="" />
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var KEY = "study_rattle_state_v1";
+    function loadTheme() {
+      try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); if (s.theme) return s.theme; } catch (_) {}
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    function setTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      var b = document.getElementById("theme-toggle");
+      if (b) b.textContent = t === "dark" ? "☀️" : "🌙";
+    }
+    setTheme(loadTheme());
+    var tBtn = document.getElementById("theme-toggle");
+    if (tBtn) tBtn.addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      setTheme(next);
+      try {
+        var s = JSON.parse(localStorage.getItem(KEY) || "{}");
+        s.theme = next;
+        localStorage.setItem(KEY, JSON.stringify(s));
+      } catch (_) {}
+    });
+    var modal = document.getElementById("svg-modal");
+    var mImg = document.getElementById("svg-modal-img");
+    var mTitle = document.getElementById("svg-modal-title");
+    var z = 1.5;
+    function applyZ() {
+      var baseW = Math.min(window.innerWidth - 32, 960);
+      mImg.style.width = Math.round(Math.max(baseW, 640) * z) + "px";
+      document.querySelectorAll(".zoom-btn").forEach(function (b) {
+        b.classList.toggle("active", Number(b.getAttribute("data-zoom-scale")) === z);
+      });
+    }
+    document.addEventListener("click", function (ev) {
+      var cBtn = ev.target.closest("[data-copy]");
+      if (cBtn) {
+        var pre = cBtn.closest(".code-block") && cBtn.closest(".code-block").querySelector("pre code");
+        if (pre && navigator.clipboard) {
+          navigator.clipboard.writeText(pre.textContent || "").then(function () {
+            cBtn.textContent = "コピー済み ✓";
+            setTimeout(function () { cBtn.textContent = "コピー"; }, 1500);
+          });
+        }
+        return;
+      }
+      var img = ev.target.closest(".zoomable-svg");
+      if (img) {
+        mImg.src = img.getAttribute("src");
+        mImg.alt = img.getAttribute("alt") || "";
+        mTitle.textContent = img.getAttribute("alt") || "図解";
+        z = window.innerWidth < 640 ? 1.5 : 1;
+        modal.hidden = false;
+        document.body.style.overflow = "hidden";
+        applyZ();
+        return;
+      }
+      var zBtn = ev.target.closest(".zoom-btn");
+      if (zBtn) { z = Number(zBtn.getAttribute("data-zoom-scale")); applyZ(); }
+    });
+    function closeM() { modal.hidden = true; document.body.style.overflow = ""; }
+    document.getElementById("svg-modal-close").addEventListener("click", closeM);
+    modal.addEventListener("click", function (ev) { if (ev.target === document.getElementById("svg-modal-body")) closeM(); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !modal.hidden) closeM(); });
+  })();
+  </script>
+</body>
+</html>

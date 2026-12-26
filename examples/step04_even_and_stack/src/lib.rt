@@ -1,0 +1,72 @@
+// Adapted from anthropics/rattle (Copyright 2026 Anthropic PBC, SPDX-License-Identifier: Apache-2.0).
+// Modified for study_rattle: combined GUIDE.md / REFERENCE.md snippets (`Even`, `Stack`, `Countdown`), added `add_two` and Japanese comments.
+// Step 4 完成サンプル: ghost フィールド（型不変条件）・impl Model・&mut (.old / .new)
+// 公式 GUIDE.md / REFERENCE.md の実例をもとに構成
+
+use std::cell::Seen;
+use std::marker::Model;
+use std::slot::Slot;
+
+// 1. 常に偶数であることを型レベルで保証する構造体 Even
+//    Rattle では型はデフォルトで線形型（Linear）なので #[derive(Drop)] を付けます。
+#[derive(Drop)]
+pub struct Even {
+    n: u8,
+    ghost even: { n % 2 ≡ 0 },
+}
+
+// 契約（AnTT）の世界では Even を単なる自然数 ℕ として見せる定義
+impl Model for Even {
+    ghost Value = { ℕ };
+    ghost Even = { λ n. n };
+}
+
+impl Even {
+    #[total]
+    pub fn new() -> Even
+        ensures { result ≡ 0 }
+    {
+        Even { n: 0 }
+    }
+
+    #[total]
+    pub fn add_two(&mut self)
+        requires { self.old + 2 < 256 }
+        ensures { self.new ≡ self.old + 2 }
+    {
+        self.n += 2;
+    }
+}
+
+// 2. &mut の変更前 (.old) と変更後 (.new) を使う固定長スタック（REFERENCE.md より抜粋）
+//    ※ 実際のクレートでは `specs.AreFullIn` / `specs.contents` / `specs.take` を
+//       Rattle 標準ライブラリ `core` の `specs/Unsafe/Slot.antt` 等から specs/Lib.antt 経由で参照します。
+pub struct Stack<T> {
+    slots: [Slot<T>; 8],
+    len: usize,
+    ghost packed: { len ≤ 8 × specs.AreFullIn slots 0 len },
+}
+
+impl<T> Model for Stack<T> {
+    ghost Value = { List T };
+    ghost Stack = { λ slots len. specs.contents (specs.take len slots) };
+}
+
+impl<T> Stack<T> {
+    #[total]
+    pub fn pop(&mut self) -> T
+        requires { 0 < length self.old }
+        ensures { self.old ≡ self.new ++ [ result ] }
+    {
+        self.len -= 1;
+        self.slots[self.len].take()
+    }
+}
+
+// 3. 実行時サイズ 0 のスナップショット Seen<T> を使った不変条件（REFERENCE.md より）
+#[derive(Drop)]
+pub struct Countdown {
+    start: Seen<u32>,
+    left: u32,
+    ghost within: { left ≤ start.1 },
+}

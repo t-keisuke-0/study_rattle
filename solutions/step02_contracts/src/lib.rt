@@ -1,0 +1,46 @@
+// `midpoint` adapts the `prove!` snippet from anthropics/rattle GUIDE.md
+// (Copyright 2026 Anthropic PBC, SPDX-License-Identifier: Apache-2.0);
+// modified for study_rattle with Japanese annotations and additional solutions.
+// ============================================================
+// Step 2 解答例: 契約（#[total] / requires / ensures / prove!）
+// ============================================================
+
+// 【課題 2-1】アンダーフローしない引き算 safe_sub
+// 解説: 契約句（RattleGenerated.Prelude）では `≥` も定義されていますが、
+// AnTT 本体（specs/・proofs/）の `std` には `≥` がないため、`b ≤ a` の向きに揃えるのが公式スタイルです。
+#[total]
+pub fn safe_sub(a: u8, b: u8) -> u8
+    requires { b ≤ a }
+    ensures { result ≡ a - b }
+{
+    a - b
+}
+
+// 【課題 2-2】オーバーフローしない中間値 midpoint
+// 解説: prove! で一度だけ中間事実を示しておくと、後続の `left + right` の
+// オーバーフロー証明義務や戻り値の証明に `known.prove` として使い回せます。
+#[total]
+pub fn midpoint(a: u8, b: u8) -> u8
+    ensures { result ≡ a / 2 + b / 2 }
+{
+    let (left, right) = (a / 2, b / 2);
+    prove! { left + right < 256 };
+    left + right
+}
+
+// 【課題 2-3】値を [lo, hi] の範囲に収める clamp
+// 解説: `lo ≤ hi` が前提として成り立つことを呼び出し側に要求し、
+// 戻り値が specs/Lib.antt の `clamped` に一致することを保証します。
+#[total]
+pub fn clamp(x: u8, lo: u8, hi: u8) -> u8
+    requires { lo ≤ hi }
+    ensures { result ≡ specs.clamped x lo hi }
+{
+    if x < lo {
+        lo
+    } else if x > hi {
+        hi
+    } else {
+        x
+    }
+}

@@ -1,0 +1,31 @@
+-- Adapted from anthropics/rattle AnTT primer concepts (Copyright 2026 Anthropic PBC, SPDX-License-Identifier: Apache-2.0).
+-- Modified for study_rattle: solutions with Japanese annotations.
+-- ============================================================
+-- Step 6 解答例: AnTT の仕様関数とキュービカルパス（≡）
+-- ============================================================
+
+from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+from std.Path use Path, ◌≡◌
+
+-- 【課題 6-1】2 つの自然数の小さい方
+abbrev pub smaller : ℕ → ℕ → ℕ
+smaller x y = cond (ltb x y) x y
+
+-- 【課題 6-2】反射律: i = 0 でも i = 1 でもずっと x の定数パス
+my-refl : {A : Type 0} {x : A} → x ≡ x
+my-refl {x = x} = λ i. x
+
+-- 【課題 6-3】関数適用: パス p の各点に f をかぶせるだけ
+my-ap : {A B : Type 0} (f : A → B) {x y : A} → x ≡ y → f x ≡ f y
+my-ap f p = λ i. f (p i)
+
+-- 【課題 6-4】関数外延性: 引数 i と x の順番を入れ替えるだけ！
+my-fun-ext : {A B : Type 0} {f g : A → B} → ((x : A) → f x ≡ g x) → f ≡ g
+my-fun-ext h = λ i x. h x i
+
+-- 【課題 6-5】ペアのパス: 2 本のパス p, q を同時に動かすだけ！
+-- （タプルは型推論されないため、シグネチャで `Path (A × B)` と明示します）
+pair-path : {A B : Type 0} {a a' : A} {b b' : B} → a ≡ a' → b ≡ b' → Path (A × B) (a, b) (a', b')
+pair-path p q = λ i. (p i, q i)

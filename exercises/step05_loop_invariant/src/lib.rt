@@ -1,0 +1,33 @@
+// ============================================================
+// Step 5 演習（本体）: ループを持つ 2 つの関数に契約を付けよう
+// ============================================================
+
+// 【課題 5-1】for ループ版: バイト列中の 0 の個数を数える
+// TODO: #[total] と `ensures { result ≡ specs.zeros bytes.now }` を付けよう
+pub fn count_zeros(bytes: &[u8]) -> usize
+{
+    let mut count = 0;
+    for &x in bytes {
+        if x == 0 {
+            count += 1;
+        }
+    }
+    count
+}
+
+// 【課題 5-2】while ループ版: 添字 i を手動で進めるバージョン
+// （こちらの停止性尺度 measure は proofs/Invariants.antt で書きます！）
+#[total]
+pub fn count_zeros_while(bytes: &[u8]) -> usize
+    // TODO: ensures を書く
+{
+    let mut i = 0;
+    let mut count = 0;
+    while i < bytes.len() {
+        if bytes[i] == 0 {
+            count += 1;
+        }
+        i += 1;
+    }
+    count
+}

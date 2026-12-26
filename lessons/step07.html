@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Step 7：MIR → `x86-model` の検証・実機ビルド・AI 連携｜Rattle 形式検証 入門ガイド</title>
+  <meta name="description" content="中間表現 MIR から O3 最適化込みバックエンド・x86-model 経由で ELF バイナリまで検証する流れ、信頼ベース（TCB）、実機ビルド手順、AI 連携ワークフローを解説。" />
+  <link rel="canonical" href="https://t-keisuke-0.github.io/study_rattle/lessons/step07.html" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta property="og:title" content="Step 7：MIR → `x86-model` の検証・実機ビルド・AI 連携｜Rattle 形式検証 入門ガイド" />
+  <meta property="og:description" content="中間表現 MIR から O3 最適化込みバックエンド・x86-model 経由で ELF バイナリまで検証する流れ、信頼ベース（TCB）、実機ビルド手順、AI 連携ワークフローを解説。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://t-keisuke-0.github.io/study_rattle/lessons/step07.html" />
+  <meta property="og:site_name" content="Rattle 形式検証 入門ガイド（非公式日本語）" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Rattle 形式検証 入門ガイド（非公式日本語）— 図解・Step 0〜7・ブラウザ演習つき" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Step 7：MIR → `x86-model` の検証・実機ビルド・AI 連携｜Rattle 形式検証 入門ガイド" />
+  <meta name="twitter:description" content="中間表現 MIR から O3 最適化込みバックエンド・x86-model 経由で ELF バイナリまで検証する流れ、信頼ベース（TCB）、実機ビルド手順、AI 連携ワークフローを解説。" />
+  <meta name="twitter:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <link rel="stylesheet" href="../site/style.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Step 7：MIR → `x86-model` の検証・実機ビルド・AI 連携", "description": "中間表現 MIR から O3 最適化込みバックエンド・x86-model 経由で ELF バイナリまで検証する流れ、信頼ベース（TCB）、実機ビルド手順、AI 連携ワークフローを解説。", "inLanguage": "ja", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step07.html", "isPartOf": {"@type": "Course", "name": "Rattle 形式検証 入門ガイド（非公式日本語）", "url": "https://t-keisuke-0.github.io/study_rattle/"}}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../index.html" class="brand" aria-label="ホームへ戻る">
+        <span class="brand-badge">Rattle</span>
+        <span class="brand-title">入門ガイド <small>非公式</small></span>
+      </a>
+      <div class="topbar-actions">
+        <a href="../index.html#step/7" class="btn btn-outline btn-sm" style="min-height:32px;padding:4px 10px;font-size:12px;">アプリ版で開く</a>
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="テーマ切替" title="ライト / ダーク切替">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="メインナビゲーション">
+      <nav class="side-nav">
+        <a href="../index.html" class="side-link">🏠 ホーム・全体図解</a>
+        <a href="../index.html#exercises" class="side-link">✏️ 穴埋め演習</a>
+        <a href="../index.html#quiz" class="side-link">❓ 理解度クイズ</a>
+        <a href="./glossary.html" class="side-link">📘 用語集・記号表</a>
+      </nav>
+      <div class="side-section-label">ステップ解説（Step 0 〜 7）</div>
+      <nav class="side-steps">
+        <a href="./step00.html" class="side-step-link"><span>Step 0：全体像と形式検証</span></a>
+        <a href="./step01.html" class="side-step-link"><span>Step 1：3フォルダ分離と方言</span></a>
+        <a href="./step02.html" class="side-step-link"><span>Step 2：契約の基本</span></a>
+        <a href="./step03.html" class="side-step-link"><span>Step 3：ゼロコスト境界証明</span></a>
+        <a href="./step04.html" class="side-step-link"><span>Step 4：&amp;mut・不変条件・線形型</span></a>
+        <a href="./step05.html" class="side-step-link"><span>Step 5：ループ不変条件と尺度</span></a>
+        <a href="./step06.html" class="side-step-link"><span>Step 6：証明チェッカー AnTT</span></a>
+        <a href="./step07.html" class="side-step-link active"><span>Step 7：MIR→x86・実機・AI連携</span></a>
+      </nav>
+      <div class="side-footer">
+        <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">GitHub リポジトリ ↗</a>
+        <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">公式 anthropics/rattle ↗</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      
+      <div class="step-pills" role="navigation" aria-label="ステップ切替"><a href="./step00.html" class="step-pill">S0</a><a href="./step01.html" class="step-pill">S1</a><a href="./step02.html" class="step-pill">S2</a><a href="./step03.html" class="step-pill">S3</a><a href="./step04.html" class="step-pill">S4</a><a href="./step05.html" class="step-pill">S5</a><a href="./step06.html" class="step-pill">S6</a><a href="./step07.html" class="step-pill active">S7</a></div>
+      <article class="article">
+        <div class="unofficial-banner">
+          <strong>⚠️ 非公式の個人学習用ガイド</strong>：Anthropic PBC とは無関係の学習教材です。進捗保存や穴埋め演習は <a href="../index.html#step/7">アプリ版</a> で利用できます。
+        </div>
+        <h1>Step 7：MIR → `x86-model` の検証・実機ビルド・AI 連携</h1>
+        <blockquote class="study-callout callout-goal"><p>🎯 <strong>このステップのゴール</strong></p>
+<ul><li>ソースコードだけでなく <strong>MIR → 機械語（x86-64 ELF バイナリ）まで意味保存を検証するパイプライン</strong> を理解する</li><li><strong>信頼ベース（Trusted Computing Base / TCB）</strong> の範囲と、Rattle が保証しない項目を正確に把握する</li><li>Linux / Windows（WSL2）/ macOS それぞれの環境で、<code>antt</code> 単体および Rattle 本体を試す現実的なルートを知る</li><li>公式 <code>skills/</code> を活用し、AI エージェントと協働して公式コードベースを読み解く方法を身につける</li></ul>
+<p>📘 <strong>このステップで押さえるキーワード</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">用語（英語の原語）</th><th style="text-align:left">意味</th></tr></thead><tbody><tr><td style="text-align:left">中間表現 MIR（Mid-level Intermediate Representation）</td><td style="text-align:left">Rattle コンパイラ内部の中間表現。形式的な意味論と契約の証明義務はこの層で定義される</td></tr><tr><td style="text-align:left"><code>x86-model</code>（x86 Formal Model）</td><td style="text-align:left">x86-64 命令と Linux プロセスの振る舞いを数式で定義した形式モデル</td></tr><tr><td style="text-align:left">信頼ベース（Trusted Computing Base / TCB）</td><td style="text-align:left">検証の前提として「正しいと仮定する」必要があるコンポーネント群</td></tr><tr><td style="text-align:left">セルフホスティング（Self-hosting）</td><td style="text-align:left">コンパイラ自身をその言語（Rattle）で実装すること</td></tr><tr><td style="text-align:left">ブートストラップ（Bootstrapping）</td><td style="text-align:left">既存の小さな処理系から段階的にセルフホスティングコンパイラを構築する手順</td></tr></tbody></table></div></blockquote>
+<hr />
+<h2>1. ソースコードから x86-64 バイナリまでのエンドツーエンド検証</h2>
+<p>従来の多くの形式検証ツールは、ソースコードや中間表現が仕様を満たすところまでを検証対象とします。しかし、その後のコンパイラ最適化（Optimization）やコード生成（バックエンド / Backend）にバグがあれば、せっかく証明した性質も最終的な実行ファイルでは壊れてしまいます。</p>
+<p>Rattle はこのギャップを埋めるため、<strong>MIR → 最適化（O3 含む）→ x86-64 機械語</strong>の変換自体にも意味保存（Semantics Preservation）の証明を与えています。公式 <a href="https://github.com/anthropics/rattle/blob/main/README.md#L38" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a> の説明を見てみましょう。</p>
+<blockquote class="study-quote"><p><strong>Rattle はコンパイラの中間表現である MIR 上に形式的な意味論を完全に定義しており、関数の契約は MIR 上の証明義務へと変換されます。その後、コンパイラは検証済みのバックエンドを通して MIR を x86 Linux 実行ファイルへ変換し、各バックエンドは元のプログラムの意味が保たれることを証明します。現時点では表面言語（ソースコード）の意味論は定義されていないため、Rattle ソースから MIR へのフロントエンドの変換は信頼する前提となっています。</strong></p>
+<p>原文（<a href="https://github.com/anthropics/rattle/blob/main/README.md#L38" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a>）：<em>&quot;Rattle has fully defined formal semantics on its MIR, the compiler&#x27;s intermediate representation, and a function&#x27;s contracts are lifted into proof obligations over its MIR. The compiler then lowers MIR into an x86 Linux executable via its verified backends, and each backend has to prove that it preserves the original program&#x27;s semantics. Because the surface language does not currently have defined semantics, the frontend&#x27;s compilation of Rattle source to MIR is trusted.&quot;</em></p></blockquote>
+<figure class="diagram-card"><img src="../assets/step07-mir-to-x86.svg" alt="Rattle コードから MIR・x86-model を経て実行ファイルになる流れ" loading="lazy" class="zoomable-svg" /><figcaption class="diagram-caption">Rattle コードから MIR・x86-model を経て実行ファイルになる流れ <span class="zoom-hint">タップで拡大</span></figcaption></figure>
+<h3>信頼ベース（Trusted Computing Base / TCB）と保証対象外</h3>
+<p>どのような検証システムにも、「ここは正しいと仮定する」土台である <strong>信頼ベース（Trusted Computing Base / TCB）</strong> が必ず残ります。<br />Rattle の公式文書 <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/THREAT_MODEL.md</code></a> と <a href="https://github.com/anthropics/rattle/blob/main/README.md#L68-L78" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a> は、この信頼ベースと既知の穴を率直に列挙しています。</p>
+<blockquote class="study-quote"><p><strong>信頼ベースが正しいという前提のもと、Rattle は「証明を書いた人が不注意だったり近道を探していたりしても、証明を読まずにプログラムを信頼できる」ように設計されています。</strong></p>
+<p>原文（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md#L3" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/THREAT_MODEL.md</code></a>）：<em>&quot;Given a correct trusted base, Rattle is designed so that you can trust a program without reading its proofs, even if their author is careless or looking for a shortcut.&quot;</em></p></blockquote>
+<p>概要として、次の領域は<strong>信頼する前提</strong>または<strong>保証対象外</strong>です。</p>
+<ul><li><strong>フロントエンドと AnTT カーネル</strong>：ソース→MIR 変換や高速版 AnTT カーネル自体は TCB に含まれる</li><li><strong><code>x86-model</code> と実機の一致</strong>：大規模テストで検証されているが、物理 CPU や Linux カーネル自体にバグがないことは仮定</li><li><strong>リソース枯渇によるアボート（Abort）</strong>：スタックオーバーフローや通常のヒープ枯渇はデフォルト契約では除外されない</li><li><strong>FFI（Foreign Function Interface）</strong>：外部 C 関数の契約は公理（Axiom）として無検証で仮定される</li><li><strong>無検証ビルド（<code>--unproved</code> / <code>proved = False</code>）</strong>：一切の保証なし</li><li><strong>実行時間・メモリ・サイドチャネル</strong>：実行時間・メモリ使用量・定数時間性（Constant Time / タイミング攻撃耐性）は対象外</li></ul>
+<details class="study-details"><summary>もっと詳しく（読み飛ばして OK）：公式 THREAT_MODEL.md の 7 項目</summary><div class="details-body"><p>※ 以下は <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md#L19-L60" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/THREAT_MODEL.md</code></a> および <a href="https://github.com/anthropics/rattle/blob/main/antt/README.md#L67" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/README.md#L67</code></a> に基づく要約です。</p>
+<ol><li><strong>ソース → MIR 変換（フロントエンド / Frontend）</strong>：表面言語の意味論が未定義のため TCB に含まれます（ただし AnTT 呼び出し部を除き、フロントエンド自身のメモリ安全性は証明済み）。また最終的な <code>rattle</code> 実行ファイル自体は AnTT と musl を静的リンクし、無検証でビルドされます。</li><li><strong>AnTT 本体（Rust 実装）</strong>：実用版の高速カーネル（Kernel）・エラボレータ・キャッシュは未検証の Rust コードです（なお <code>antt-core</code> の低速版カーネル規則には Aeneas による検証用モデルが存在します）。</li><li><strong><code>x86-model</code> と実ハードウェアの一致</strong>：Linux 起動や GCC・Doom 実行レベルでテストされていますが、実 CPU / Linux カーネルにバグがなく、デバッガ（Debugger）や <code>/proc</code> 経由のメモリ改ざんがないこと等が実行環境前提となります。</li><li><strong>リソース枯渇によるアボート（Abort）</strong>：スタックオーバーフロー（<code>SIGTRAP</code>）、通常のヒープ枯渇、スレッド枯渇、過度に深いジェネリクスや巨大型による停止はデフォルト契約では防げません（ヒープ枯渇は専用の制限記述と <code>try_</code> 系 API で防止可能）。</li><li><strong>FFI（外部関数呼び出し）</strong>：宣言された契約が公理として扱われ、1 つでも誤った公理があればメモリ安全性を含む全保証が崩れます（最終バイナリの定理も FFI 呼び出しをカバーしません）。</li><li><strong><code>proved = False</code> / <code>rattle build --unproved</code></strong>：証明をスキップしたビルドには安全コードを含め何の保証もありません。</li><li><strong>時間・メモリ・サイドチャネル（Side Channel）・既知の穴</strong>：実行時間や定数時間性（Constant Time）は保証対象外です。研究プレビューゆえ、古いキャッシュ、誤解を招く契約パターン、フロントエンドの既知の不具合等も <a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>THREAT_MODEL.md</code></a> に明記されています。</li></ol></div></details>
+<hr />
+<h2>2. セルフホスティングとブートストラップ（Bootstrapping）</h2>
+<p>Rattle コンパイラは <strong>Rattle 自身で書かれたセルフホスティング（Self-hosting）コンパイラ</strong>であり、プリビルドバイナリは配布されていません。公式 <a href="https://github.com/anthropics/rattle/blob/main/rattle/README.md#L15" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/README.md</code></a> はビルドの仕組みを次のように説明しています。</p>
+<blockquote class="study-quote"><p><strong>Rattle コンパイラは Rattle 自身で書かれているため、最初は別の何かでコンパイルする必要があります。そのために AnTT を使っており、ビルド済みの Rattle バイナリなしにソースからツール群全体を構築できます。</strong></p>
+<p>原文（<a href="https://github.com/anthropics/rattle/blob/main/rattle/README.md#L15" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/README.md</code></a>）：<em>&quot;The Rattle compiler is written in Rattle, so something else has to compile it first. We use AnTT for this, which means that you can build the whole toolchain from source without a prebuilt Rattle binary.&quot;</em></p></blockquote>
+<figure class="diagram-card"><img src="../assets/step07-bootstrap.svg" alt="コンパイラを自分自身で育てるブートストラップの 3 段階" loading="lazy" class="zoomable-svg" /><figcaption class="diagram-caption">コンパイラを自分自身で育てるブートストラップの 3 段階 <span class="zoom-hint">タップで拡大</span></figcaption></figure>
+<p>Stage 3 で自分自身を繰り返しビルドし、最後の 2 つの O3 ビルドがバイト単位で完全一致することを確認することで、何度作り直しても結果がぶれないことをチェックしています。</p>
+<hr />
+<h2>3. 実機で動かしてみたい場合の 2 つのルート（OS 別ガイド）</h2>
+<blockquote class="study-callout callout-note"><p>本教材の学習・演習・クイズを進めるだけなら、ビルドは不要です。実際にツールチェーンを手元で触りたい場合のガイドとして参照してください。<br />※ 公式の動作要件（x86-64 Linux + AVX2）は <a href="https://github.com/anthropics/rattle/blob/main/rattle/README.md#L29-L65" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/README.md#L29-L65</code></a>・<a href="https://github.com/anthropics/rattle/blob/main/antt/README.md#L57" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/README.md#L57</code></a> に基づいています。Windows（WSL2 / NTFS）および macOS 向けの補足は本教材独自のガイドです。</p></blockquote>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">環境</th><th style="text-align:center">本教材の演習・コード読解</th><th style="text-align:center"><code>antt</code> 単体ビルド</th><th style="text-align:center">Rattle 本体フルビルド</th></tr></thead><tbody><tr><td style="text-align:left"><strong>x86-64 Linux（AVX2）</strong></td><td style="text-align:center">◎ そのまま OK</td><td style="text-align:center">◎ 公式テスト済み</td><td style="text-align:center">◎ 公式サポート（32 GiB RAM 推奨）</td></tr><tr><td style="text-align:left"><strong>Windows（x86-64 PC）</strong></td><td style="text-align:center">◎ そのまま OK（<code>vendor/</code> の clone は <code>sparse-checkout</code> 推奨）</td><td style="text-align:center">◎ WSL2（Ubuntu）内で可能</td><td style="text-align:center">○ WSL2 内で可能（32 GiB RAM・AVX2 必須）</td></tr><tr><td style="text-align:left"><strong>macOS（Apple Silicon / M1〜M4）</strong></td><td style="text-align:center">◎ そのまま OK（通常の <code>git clone</code> 可）</td><td style="text-align:center">△ Cargo ビルドは試せるが公式未テスト（確実なのは Linux VM）</td><td style="text-align:center">✕ ネイティブ不可（AVX2 必須のため <strong>x86-64 Linux クラウド VM</strong> を推奨）</td></tr><tr><td style="text-align:left"><strong>macOS（Intel Mac）</strong></td><td style="text-align:center">◎ そのまま OK（通常の <code>git clone</code> 可）</td><td style="text-align:center">○ Lima / Docker 等の x86-64 Linux VM 内で可能</td><td style="text-align:center">○ 32 GiB RAM 以上なら x86-64 Linux VM で可能（クラウド VM も手軽）</td></tr></tbody></table></div>
+<blockquote class="study-quote"><p>⚠️ <strong>Windows（NTFS）での clone 時の注意点</strong><br />上流リポジトリには NTFS でチェックアウトできない 4 ファイル（予約名 <code>con.rs</code> / <code>Con.antt</code> および <code>*</code> を含む <code>pushout_iso*.antt</code>）が含まれるため、Windows 上で閲覧用に clone する場合は <a href="../index.html" class="int-link">README の <code>sparse-checkout</code> 手順</a> を使ってください（シンボリックリンクが 1 行テキストになった場合はリンク先を直接開くか、開発者モード＋<code>-c core.symlinks=true</code> を利用）。<br /><strong>実際にビルド・実行する場合は、必ず WSL2 の Linux ファイルシステム（<code>~/</code> 配下）または x86-64 Linux VM 内で clone してください。</strong></p></blockquote>
+<details class="study-details"><summary>もっと詳しく（読み飛ばして OK）：WSL2 のメモリ上限と macOS APFS</summary><div class="details-body"><ul><li>WSL2 のデフォルトメモリ上限はホスト RAM の 50% のため、32 GiB RAM の Windows PC でフルビルドする場合は <code>%USERPROFILE%\.wslconfig</code> でメモリ上限を引き上げる必要があります。</li><li>macOS（APFS）では予約名や <code>*</code> の制限がなく、大文字・小文字の衝突ファイルも 0 件のため、閲覧用の <code>git clone</code> はそのまま成功します。</li></ul></div></details>
+<h3>ルート A（推奨・手軽）：証明チェッカー <code>antt</code> 単体をビルドして試す</h3>
+<p>Rattle 本体のブートストラップ（4〜6 時間・32 GiB RAM）を行わなくても、<strong><code>antt</code> 単体であれば Cargo で約 15 分・9 GiB RAM 程度でビルドできます</strong>（公式 <a href="https://github.com/anthropics/rattle/blob/main/antt/README.md#getting-started" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/README.md</code></a> より。x86-64 Linux でテスト済み）。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-bash"># x86-64 Linux（または Windows WSL2 / Intel Mac の Linux VM 等）上で実行
+# 必要ツール: rustup（rust-toolchain.toml の nightly を自動取得）＋ C コンパイラ（mimalloc 用）
+git clone --depth 1 https://github.com/anthropics/rattle.git ~/rattle
+cd ~/rattle/antt
+cargo build --release -p antt -p antt-core
+
+# 1. 完成済みサンプルの検証（exit 0 で正常完了！）
+./target/release/antt check docs/primer/src/Toy.antt
+
+# 2. 意図的に穴（?）とプローブ（{! ... !}）が残された教材でゴール表示を体験
+./target/release/antt check --allow-holes docs/primer/src/Holes.antt</code></pre></div>
+<p>これだけで、Step 6 で学んだホール <code>?</code> のゴール表示、<code>antt info</code>、<code>omega</code> / <code>grind</code> タクティクを実機で体験できます。</p>
+<blockquote class="study-quote"><p>💡 <code>docs/primer/src</code> ディレクトリ全体には意図的に未完成の <code>Holes.antt</code> が含まれるため、<code>antt check docs/primer/src</code> は仕様通り exit 1 で終了します。</p></blockquote>
+<h3>ルート B（本格派）：Rattle コンパイラ本体をブートストラップして <code>.rt</code> を検証・実行する</h3>
+<p><strong>公式の動作要件</strong>（参照：<a href="https://github.com/anthropics/rattle/blob/main/rattle/README.md#L29-L65" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/README.md#L29-L65</code></a> / <code>x86-examples</code> のカーネル要件は <a href="https://github.com/anthropics/rattle/blob/main/x86-model/x86-examples/README.md#L34" target="_blank" rel="noopener noreferrer" class="ext-link"><code>x86-model/x86-examples/README.md#L34</code></a>）：</p>
+<ul><li><strong>OS / CPU</strong>：<strong>x86-64 Linux（AVX2 必須）</strong>（Apple Silicon Mac や低スペック PC では EC2 / GCE 等の x86-64 Linux VM を一時利用するのが現実的。<code>x86-model</code> の <code>x86-run</code> は Linux カーネル 6.7 以上が必要）</li><li><strong>RAM</strong>：ブートストラップに <strong>32 GiB</strong>（通常利用は 16 GiB〜）</li><li><strong>ディスク</strong>：10 GB 以上（全テスト実行時は 100 GB 推奨）</li><li><strong>ツール</strong>：<code>rustup</code>（Cargo）、<code>gcc</code>、Bash 4.4+、GNU coreutils 8.31+、Bazelisk（<code>bazel</code> として配置）</li><li><strong>所要時間</strong>：12 コア環境で <strong>4〜6 時間</strong></li></ul>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-bash">cd ~/rattle/rattle
+(cd ../antt &amp;&amp; rustup target add x86_64-unknown-linux-musl)
+./bootstrap.sh
+# ※ 途中 1 時間ほど無出力になることがありますが正常です。完了すると build/rattle ができます。
+
+# サンプルプログラムの証明＆実行！
+echo hello | bazel run //tests/programs/cat
+bazel test //tests/runner/stack:stack_test
+
+# 開発中の高速な差分チェック（証明を部分再チェック）
+bazel run //PACKAGE:NAME.dev -- --only PREFIX</code></pre></div>
+<hr />
+<h2>4. 公式 <code>skills/</code> と AI エージェントで公式コードベースを読み解く</h2>
+<p>公式リポジトリ（手元では <code>vendor/rattle/</code>）には、AI エージェントが Rattle / AnTT の文法と落とし穴を正確に扱うためのスキル定義（Agent Skills 形式）が同梱されています。</p>
+<ul><li><a href="https://github.com/anthropics/rattle/blob/main/skills/rattle/SKILL.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>skills/rattle/SKILL.md</code></a></li><li><a href="https://github.com/anthropics/rattle/blob/main/skills/antt/SKILL.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>skills/antt/SKILL.md</code></a></li><li><a href="https://github.com/anthropics/rattle/blob/main/AGENTS.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>AGENTS.md</code></a></li></ul>
+<p><a href="../index.html" class="int-link">README の手順</a> で <code>vendor/rattle/</code> に公式リポジトリを clone しておけば、32 GiB の Linux マシンがなくても AI エージェントに次のようなプロンプトを投げて公式デモを深く解析できます。</p>
+<h3>そのまま使える学習プロンプト例</h3>
+<ol><li><strong>最小クレートの契約・仕様・証明のつながりを解析する</strong><blockquote class="study-quote"><p><code>vendor/rattle/rattle/docs/GUIDE.md</code> と <code>vendor/rattle/rattle/tests/programs/separate/a/</code> だけを読んで、<code>max</code> の契約・仕様・証明がどう繋がっているか図解して。ビルドは不要。</p></blockquote></li><li><strong>検証済み <code>zlib</code> の 500 行仕様を読む</strong><blockquote class="study-quote"><p><code>vendor/rattle/rattle/examples/zlib/README.md</code> と <code>format/specs/</code>・<code>common/specs/</code> 等を読んで、500 行の仕様で何を保証しているのか整理して。</p></blockquote></li><li><strong>検証済み式コンパイラ <code>exprc</code> の「1 行の定理」を読む</strong><blockquote class="study-quote"><p><code>vendor/rattle/rattle/examples/exprc/README.md</code> を読んで、「x86 バイナリの出力＝インタプリタの結果」という定理がどう表現されているか解説して。</p></blockquote></li></ol>
+<hr />
+<h2>🎓 Step 7 総合演習：契約レビューで「仕様の抜け穴」を見抜こう！</h2>
+<blockquote class="study-quote"><p>※ 以下の 3 問は、公式の契約ルール（<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L197" target="_blank" rel="noopener noreferrer" class="ext-link"><code>GUIDE.md#L197</code></a>・<a href="https://github.com/anthropics/rattle/blob/main/rattle/logic/generated/src/Prelude.antt#L7" target="_blank" rel="noopener noreferrer" class="ext-link"><code>Prelude.antt#L7</code></a>・<a href="https://github.com/anthropics/rattle/blob/main/rattle/logic/generated/src/Prelude.antt#L25" target="_blank" rel="noopener noreferrer" class="ext-link"><code>#L25</code></a>）を踏まえて本教材で独自作成したレビュー演習です。</p></blockquote>
+<p>Rattle による開発では、<strong>人間が契約と仕様の抜け穴（仕様バグ）を見抜く力</strong>が最も重要です。AnTT は「書かれた契約が実装と一致しているか」は厳密に検証しますが、<strong>「その契約が意図した要件を十分に言い尽くしているか」までは判断できない</strong>ためです。</p>
+<p>次の 3 つの契約には、それぞれ「抜け穴」または「証明が通らない不備」があります。指摘・修正してみてください。</p>
+<h3>問題 1：ズルが通るソート関数の契約？</h3>
+<div class="code-block"><div class="code-header"><span class="code-lang">rust</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-rust">#[total]
+pub fn sort(xs: &amp;mut [u8])
+    ensures { specs.IsSorted xs.new }</code></pre></div>
+<blockquote class="study-quote"><p>もし AI が <code>xs</code> の要素をすべて <code>0</code> で上書きする実装を書いた場合、この契約は通ってしまうでしょうか？ どう修正すべきでしょうか？</p></blockquote>
+<h3>問題 2：除算で欠けている事前条件は？</h3>
+<div class="code-block"><div class="code-header"><span class="code-lang">rust</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-rust">#[total]
+pub fn safe_div(a: u8, b: u8) -&gt; u8
+    ensures { result ≡ a / b }
+{
+    a / b
+}</code></pre></div>
+<blockquote class="study-quote"><p>Plain Rattle でこの関数をビルドすると、なぜコンパイルエラーになるでしょうか？</p></blockquote>
+<h3>問題 3：残高の合計が保存される送金関数</h3>
+<p><code>transfer(from: &amp;mut u64, to: &amp;mut u64, amount: u64)</code> を設計するとき、必要な <code>requires</code>（2 つ）と <code>ensures</code>（残高更新と合計保存）を書いてみてください。</p>
+<details class="study-details"><summary>💡 総合演習の解答・解説を見る</summary><div class="details-body"><ol><li><strong>問題 1 の答え</strong>：<p>はい、全要素を <code>0</code> で埋めても <code>IsSorted</code>（昇順）は真になるため、<strong>証明が通ってしまいます</strong>。<br /><code>ensures { specs.IsSorted xs.new × specs.IsPermutation xs.old xs.new }</code> のように、「<strong>元の配列の順列（Permutation：要素の並べ替え）であること</strong>」を論理積 <code>×</code> で併記する必要があります。<br />👉 これが「実装を AI に任せるほど、人間の仕様・契約レビュー能力が最重要になる」理由です。</p></li><li><strong>問題 2 の答え</strong>：<p><code>b == 0</code> のときにゼロ除算（Division by Zero）が起こるため、Plain Rattle の <code>/</code> 演算子が要求する証明義務 <code>b ≠ 0</code> を満たせずコンパイルエラーになります。<br /><code>requires { 0 &lt; b }</code>（または <code>b ≢ 0</code>）を追加する必要があります。</p></li><li><strong>問題 3 の答え</strong>：<ul><li><strong><code>requires</code>（2 つ）</strong>：</li></ul>
+<ol><li><code>amount ≤ from.old</code>（送金元のアンダーフロー / Underflow 防止）</li><li><code>to.old + amount &lt; 2 ^ 64</code>（送金先の <code>u64</code> オーバーフロー / Overflow 防止。Rattle のプレリュード / Prelude では累乗 <code>2 ^ 64</code> が利用可能）</li></ol>
+<ul><li><strong><code>ensures</code></strong>：</li><li><code>from.new ≡ from.old - amount × to.new ≡ to.old + amount</code></li><li>（この 2 式から合計の保存 <code>from.new + to.new ≡ from.old + to.old</code> も自動的に導かれます）</li></ul></li></ol></div></details>
+<hr />
+<h2>🎉 おつかれさまでした！最後に理解度クイズで総仕上げ</h2>
+<p>次のコマンドで全演習の進捗チェックと Step 0〜7 の理解度クイズに挑戦してみてください。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">sh</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-sh"># macOS / Linux（Windows PowerShell は python3 → python）
+python3 scripts/check_exercises.py
+python3 scripts/check_exercises.py --quiz</code></pre></div>
+<p>さらに深く学びたい場合は、公式ドキュメント（手元に clone 済みなら <code>vendor/rattle/</code> 配下）へ進みましょう。</p>
+<ul><li><a href="https://github.com/anthropics/rattle/blob/main/README.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a>（MIR → x86 パイプライン <code>#L38</code>・セキュリティ注意事項 <code>#L68-L78</code>）</li><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/README.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/README.md</code></a>（ブートストラップ <code>#L13-L23</code>・ビルド要件 <code>#L29-L65</code>）</li><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/THREAT_MODEL.md</code></a>（信頼ベース・保証対象外・既知の穴）</li><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a>（Rattle 公式ガイド）</li><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/REFERENCE.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/REFERENCE.md</code></a>（Rattle 公式リファレンス）</li><li><a href="https://github.com/anthropics/rattle/blob/main/antt/README.md#L57-L67" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/README.md</code></a>（<code>antt</code> 単体ビルド・信頼ベース）</li><li><a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md" target="_blank" rel="noopener noreferrer" class="ext-link"><code>antt/docs/primer.md</code></a>（AnTT 公式入門書）</li><li><a href="https://github.com/anthropics/rattle/blob/main/x86-model/x86-examples/README.md#L34" target="_blank" rel="noopener noreferrer" class="ext-link"><code>x86-model/x86-examples/README.md</code></a>（Linux カーネル 6.7+ 要件）</li></ul>
+        <div class="step-actions">
+          
+          <a href="../index.html#step/7" class="btn btn-outline">📱 進捗チェック付きアプリ版で開く</a>
+          <div class="step-nav-row">
+            <a href="./step06.html" class="btn btn-outline btn-sm">← Step 6</a>
+            <a href="../index.html#quiz" class="btn btn-outline btn-sm">クイズで総仕上げ →</a>
+          </div>
+        </div>
+      </article>
+      <footer class="site-footer">
+        Unofficial study site — <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">t-keisuke-0/study_rattle</a> (Apache-2.0) ・
+        Upstream: <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">anthropics/rattle</a>
+      </footer>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="モバイルナビゲーション">
+    <a href="../index.html" class="bottom-link">
+      <span class="bn-icon">🏠</span>
+      <span class="bn-label">ホーム</span>
+    </a>
+    <a href="./step07.html" class="bottom-link active">
+      <span class="bn-icon">📖</span>
+      <span class="bn-label">レッスン</span>
+    </a>
+    <a href="../index.html#exercises" class="bottom-link">
+      <span class="bn-icon">✏️</span>
+      <span class="bn-label">演習</span>
+    </a>
+    <a href="../index.html#quiz" class="bottom-link">
+      <span class="bn-icon">❓</span>
+      <span class="bn-label">クイズ</span>
+    </a>
+    <a href="./glossary.html" class="bottom-link">
+      <span class="bn-icon">📘</span>
+      <span class="bn-label">用語集</span>
+    </a>
+  </nav>
+
+  <div id="svg-modal" class="svg-modal" hidden role="dialog" aria-modal="true" aria-label="図解の拡大表示">
+    <div class="svg-modal-bar">
+      <span id="svg-modal-title" class="svg-modal-title"></span>
+      <div class="svg-modal-controls">
+        <button type="button" class="zoom-btn" data-zoom-scale="1">100%</button>
+        <button type="button" class="zoom-btn active" data-zoom-scale="1.5">150%</button>
+        <button type="button" class="zoom-btn" data-zoom-scale="2.2">220%</button>
+        <button type="button" id="svg-modal-close" class="zoom-close" aria-label="閉じる">✕</button>
+      </div>
+    </div>
+    <div class="svg-modal-body" id="svg-modal-body">
+      <img id="svg-modal-img" src="" alt="" />
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var KEY = "study_rattle_state_v1";
+    function loadTheme() {
+      try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); if (s.theme) return s.theme; } catch (_) {}
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    function setTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      var b = document.getElementById("theme-toggle");
+      if (b) b.textContent = t === "dark" ? "☀️" : "🌙";
+    }
+    setTheme(loadTheme());
+    var tBtn = document.getElementById("theme-toggle");
+    if (tBtn) tBtn.addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      setTheme(next);
+      try {
+        var s = JSON.parse(localStorage.getItem(KEY) || "{}");
+        s.theme = next;
+        localStorage.setItem(KEY, JSON.stringify(s));
+      } catch (_) {}
+    });
+    var modal = document.getElementById("svg-modal");
+    var mImg = document.getElementById("svg-modal-img");
+    var mTitle = document.getElementById("svg-modal-title");
+    var z = 1.5;
+    function applyZ() {
+      var baseW = Math.min(window.innerWidth - 32, 960);
+      mImg.style.width = Math.round(Math.max(baseW, 640) * z) + "px";
+      document.querySelectorAll(".zoom-btn").forEach(function (b) {
+        b.classList.toggle("active", Number(b.getAttribute("data-zoom-scale")) === z);
+      });
+    }
+    document.addEventListener("click", function (ev) {
+      var cBtn = ev.target.closest("[data-copy]");
+      if (cBtn) {
+        var pre = cBtn.closest(".code-block") && cBtn.closest(".code-block").querySelector("pre code");
+        if (pre && navigator.clipboard) {
+          navigator.clipboard.writeText(pre.textContent || "").then(function () {
+            cBtn.textContent = "コピー済み ✓";
+            setTimeout(function () { cBtn.textContent = "コピー"; }, 1500);
+          });
+        }
+        return;
+      }
+      var img = ev.target.closest(".zoomable-svg");
+      if (img) {
+        mImg.src = img.getAttribute("src");
+        mImg.alt = img.getAttribute("alt") || "";
+        mTitle.textContent = img.getAttribute("alt") || "図解";
+        z = window.innerWidth < 640 ? 1.5 : 1;
+        modal.hidden = false;
+        document.body.style.overflow = "hidden";
+        applyZ();
+        return;
+      }
+      var zBtn = ev.target.closest(".zoom-btn");
+      if (zBtn) { z = Number(zBtn.getAttribute("data-zoom-scale")); applyZ(); }
+    });
+    function closeM() { modal.hidden = true; document.body.style.overflow = ""; }
+    document.getElementById("svg-modal-close").addEventListener("click", closeM);
+    modal.addEventListener("click", function (ev) { if (ev.target === document.getElementById("svg-modal-body")) closeM(); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !modal.hidden) closeM(); });
+  })();
+  </script>
+</body>
+</html>

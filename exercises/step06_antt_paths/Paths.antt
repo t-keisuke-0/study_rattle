@@ -1,0 +1,34 @@
+-- Adapted from anthropics/rattle AnTT primer concepts (Copyright 2026 Anthropic PBC, SPDX-License-Identifier: Apache-2.0).
+-- Modified for study_rattle: turned into fill-in-the-blank exercises with Japanese hints.
+-- ============================================================
+-- Step 6 演習: AnTT の仕様関数とキュービカルパス（≡）を書いてみよう！
+-- 完了したら `python3 scripts/check_exercises.py --step 6`（Windows は `python`）でセルフチェック！
+-- 解答は `solutions/step06_antt_paths/Paths.antt` にあります。
+-- ============================================================
+
+from Prim.Native.Nat use ℕ
+from native.Bool use ltb
+from std.Bool use cond
+from std.Path use Path, ◌≡◌
+
+-- 【課題 6-1】2 つの自然数の小さい方を返す仕様関数 `smaller`
+-- ヒント: `ltb x y` が true のとき x、false のとき y を返します。
+abbrev pub smaller : ℕ → ℕ → ℕ
+smaller x y = ? -- TODO: `?` を cond と ltb を使った式に書き換えよう
+
+-- 【課題 6-2】反射律: 定数のパスで x ≡ x を証明しよう
+my-refl : {A : Type 0} {x : A} → x ≡ x
+my-refl {x = x} = ? -- TODO: λ i. ... の形で書こう
+
+-- 【課題 6-3】関数適用（ap / congrArg）: x ≡ y なら f x ≡ f y
+my-ap : {A B : Type 0} (f : A → B) {x y : A} → x ≡ y → f x ≡ f y
+my-ap f p = ? -- TODO: λ i. ... の形で書こう
+
+-- 【課題 6-4】関数外延性（fun_ext）: すべての x で f x ≡ g x なら f ≡ g
+my-fun-ext : {A B : Type 0} {f g : A → B} → ((x : A) → f x ≡ g x) → f ≡ g
+my-fun-ext h = ? -- TODO: λ i x. ... の形で書こう
+
+-- 【課題 6-5】ペアのパス: a ≡ a' と b ≡ b' から Path (A × B) (a, b) (a', b') を作ろう
+-- ヒント: AnTT ではタプルの型が推論されないため `Path (A × B) (a, b) (a', b')` と型を明示しています！
+pair-path : {A B : Type 0} {a a' : A} {b b' : B} → a ≡ a' → b ≡ b' → Path (A × B) (a, b) (a', b')
+pair-path p q = ? -- TODO: λ i. (...) の形で書こう

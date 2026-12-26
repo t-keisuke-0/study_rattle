@@ -1,0 +1,36 @@
+// ============================================================
+// Step 3 解答例: スライスのゼロコスト境界証明（.now と length）
+// ※ `specs.IsAt` は `examples/step03_safe_vec/specs/Lib.antt` の定義を前提としています。
+// ============================================================
+
+// 【課題 3-1】先頭要素 first
+// 解説: `0 < length xs.now` により `xs[0]` の添字 0 が範囲内と証明できます。
+//       戻り値は参照ではなく値 `u8` なので `result.now` ではなく `result` と書きます。
+#[total]
+pub fn first(xs: &[u8]) -> u8
+    requires { 0 < length xs.now }
+    ensures { specs.IsAt xs.now 0 result }
+{
+    xs[0]
+}
+
+// 【課題 3-2】末尾要素 last
+// 解説: `0 < length xs.now` があれば (1) `xs.len() - 1` がアンダーフローせず、
+//       (2) `length xs.now - 1 < length xs.now` も自動で成り立ちます！
+#[total]
+pub fn last(xs: &[u8]) -> u8
+    requires { 0 < length xs.now }
+    ensures { specs.IsAt xs.now (length xs.now - 1) result }
+{
+    xs[xs.len() - 1]
+}
+
+// 【課題 3-3】範囲スライス subslice
+// 解説: 論理 AND は `×` を使います。戻り値は参照 `&[u8]` なので `result.now` を参照します。
+#[total]
+pub fn subslice(xs: &[u8], start: usize, end: usize) -> &[u8]
+    requires { start ≤ end × end ≤ length xs.now }
+    ensures { length result.now ≡ end - start }
+{
+    &xs[start..end]
+}

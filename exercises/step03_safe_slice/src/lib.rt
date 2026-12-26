@@ -1,0 +1,38 @@
+// ============================================================
+// Step 3 演習: スライスのゼロコスト境界証明（.now と length）
+// 完了したら `python3 scripts/check_exercises.py --step 3`（Windows は `python`）でセルフチェック！
+// 解答は `solutions/step03_safe_slice/src/lib.rt` にあります。
+// ※ `specs.IsAt` は `examples/step03_safe_vec/specs/Lib.antt` で定義した仕様を前提とした抜粋演習です。
+// ============================================================
+
+// 【課題 3-1】空でないスライスの先頭要素を返す first
+// ヒント: `xs` は不変参照 `&[u8]` なので、契約内では `xs.now` と書きます。
+//         `xs[0]` が範囲内であるためには `0 < length xs.now` が必要です！
+#[total]
+pub fn first(xs: &[u8]) -> u8
+    // TODO: xs が空でないことを要求する requires を書く
+    // TODO: result が xs.now の 0 番目の要素であることを示す ensures を書く（specs.IsAt を使用）
+{
+    xs[0]
+}
+
+// 【課題 3-2】空でないスライスの末尾要素を返す last
+// ヒント: `xs.len() - 1` がアンダーフローせず、かつ範囲内であるための条件は？
+#[total]
+pub fn last(xs: &[u8]) -> u8
+    // TODO: requires を書く
+    // TODO: result が xs.now の (length xs.now - 1) 番目であることを示す ensures を書く
+{
+    xs[xs.len() - 1]
+}
+
+// 【課題 3-3】安全な範囲スライス subslice
+// ヒント: `&xs[start..end]` は `start ≤ end` かつ（×） `end ≤ length xs.now` が必要です。
+//         戻り値も参照 `&[u8]` なので、`result.now` の長さが `end - start` になることを保証しよう！
+#[total]
+pub fn subslice(xs: &[u8], start: usize, end: usize) -> &[u8]
+    // TODO: start ≤ end × end ≤ length xs.now を requires に書く
+    // TODO: length result.now ≡ end - start を ensures に書く
+{
+    &xs[start..end]
+}

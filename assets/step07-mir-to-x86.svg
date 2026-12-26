@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 444" width="960" height="444" role="img" aria-labelledby="title desc">
+  <title id="title">Rattle コードから MIR・x86-model を経て実行ファイルになる流れ</title>
+  <desc>Rattle ソースコードが MIR に変換され、AnTT による検証と証明済みバックエンドを経て x86-model 上で Linux ELF 実行ファイルになる流れを図解します。</desc>
+  <defs>
+    <style>
+      .sans { font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace; }
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 12px; fill: #475569; }
+      .box-title { font-size: 14px; font-weight: 700; }
+      .label { font-size: 12.5px; font-weight: 700; }
+      .body { font-size: 12px; fill: #334155; }
+      .small { font-size: 11px; fill: #475569; }
+      .tiny { font-size: 10px; fill: #64748b; }
+      .badge { font-size: 11px; font-weight: 700; }
+      .code { font-size: 11.5px; font-weight: 600; }
+    </style>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="444" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="480" y="34" text-anchor="middle" class="sans title">書いたコードから機械語まで — どこが証明済みで、どこが信頼する前提？</text>
+
+  <!-- Stage 1 -->
+  <rect x="110" y="52" width="740" height="62" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="480" y="76" text-anchor="middle" class="sans box-title" fill="#b45309">① あなたが書いた Rattle のコード（.rt）</text>
+  <text x="480" y="99" text-anchor="middle" class="sans small" fill="#92400e">※ コード → MIR の変換（フロントエンド）は、今は「正しいと信じる」部分（信頼ベース）</text>
+
+  <line x1="480" y1="114" x2="480" y2="140" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-amber)"/>
+
+  <!-- Stage 2 -->
+  <rect x="110" y="144" width="740" height="68" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="480" y="169" text-anchor="middle" class="sans box-title" fill="#1d4ed8">② 中間表現 MIR（Mid-level Intermediate Representation）</text>
+  <text x="480" y="193" text-anchor="middle" class="sans body" fill="#1e3a8a">意味が数学的に厳密に定義されている。ここで AnTT が契約とメモリ安全性を検証！</text>
+
+  <line x1="480" y1="212" x2="480" y2="258" stroke="#7c3aed" stroke-width="2.6" marker-end="url(#arr-purple)"/>
+  <rect x="210" y="218" width="540" height="32" rx="8" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.2"/>
+  <text x="480" y="239" text-anchor="middle" class="sans label" fill="#5b21b6">③ 機械語への翻訳（最適化 O3 も含む）：「意味が変わらない」と証明済み ✓</text>
+
+  <!-- Stage 3 -->
+  <rect x="110" y="262" width="740" height="62" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="480" y="287" text-anchor="middle" class="sans box-title" fill="#5b21b6">x86-model（x86-64 CPU と Linux の動きを数学で書き表したお手本）</text>
+  <text x="480" y="309" text-anchor="middle" class="sans small" fill="#4c1d95">翻訳結果の機械語が、お手本の上で元のプログラムと同じように動くことを確かめる</text>
+
+  <line x1="480" y1="324" x2="480" y2="350" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-green)"/>
+
+  <!-- Stage 4 -->
+  <rect x="110" y="354" width="740" height="66" rx="12" fill="#059669"/>
+  <text x="480" y="381" text-anchor="middle" class="sans box-title" fill="#ffffff">④ Linux 用の実行ファイル（ELF バイナリ） ✓</text>
+  <text x="480" y="404" text-anchor="middle" class="sans small" fill="#ecfdf5">お手本の上で 1 バイト単位まで食い違いがないか確認（※ お手本が本物の CPU/Linux と同じ、という前提つき）</text>
+  <text x="940" y="434" text-anchor="end" class="sans tiny">Unofficial study diagram — study_rattle</text>
+</svg>

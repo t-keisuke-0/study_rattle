@@ -1,0 +1,26 @@
+-- Adapted from anthropics/rattle AnTT primer concepts (Copyright 2026 Anthropic PBC, SPDX-License-Identifier: Apache-2.0).
+-- Modified for study_rattle: expanded with Japanese comments and study path examples (`my-refl`, `my-ap`, `my-fun-ext`, `pair-path`).
+-- Step 6 完成サンプル: AnTT のキュービカルパス入門（公式 antt/docs/primer.md §5 より）
+-- 「等しい（≡）」は区間 𝕀（0 から 1）からの関数（道＝パス）として表現されます。
+
+from std.Path use Path, ◌≡◌
+
+-- 1. 反射律: 定数の道（i が 0 でも 1 でもずっと x）
+my-refl : {A : Type 0} {x : A} → x ≡ x
+my-refl {x = x} = λ i. x
+
+-- 2. 関数適用（congrArg / cong 相当）:
+--    道 p : x ≡ y の各点 p i にそのまま f を適用するだけ！
+my-ap : {A B : Type 0} (f : A → B) {x y : A} → x ≡ y → f x ≡ f y
+my-ap f p = λ i. f (p i)
+
+-- 3. 関数外延性（Function Extensionality）:
+--    すべての x で f x ≡ g x なら、引数の順を入れ替えるだけで f ≡ g！
+my-fun-ext : {A B : Type 0} {f g : A → B} → ((x : A) → f x ≡ g x) → f ≡ g
+my-fun-ext h = λ i x. h x i
+
+-- 4. ペア（タプル）のパス:
+--    AnTT ではタプル `(a, b)` の型は自動推論されない（検査専用）ため、
+--    `Path (A × B) (a, b) (a', b')`（または `◌≡◌ {A = A × B} (a, b) (a', b')`）と型を明示します！
+pair-path : {A B : Type 0} {a a' : A} {b b' : B} → a ≡ a' → b ≡ b' → Path (A × B) (a, b) (a', b')
+pair-path p q = λ i. (p i, q i)

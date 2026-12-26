@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Step 3：配列の境界チェックをゼロコスト化する（`.now` と `Vec::at`）｜Rattle 形式検証 入門ガイド</title>
+  <meta name="description" content="Rust の配列境界チェックを Rattle でゼロコスト化する仕組み。不変参照の .now、公式 Vec::at、検証付き unsafe ブロックの考え方を図解で解説。" />
+  <link rel="canonical" href="https://t-keisuke-0.github.io/study_rattle/lessons/step03.html" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta property="og:title" content="Step 3：配列の境界チェックをゼロコスト化する（`.now` と `Vec::at`）｜Rattle 形式検証 入門ガイド" />
+  <meta property="og:description" content="Rust の配列境界チェックを Rattle でゼロコスト化する仕組み。不変参照の .now、公式 Vec::at、検証付き unsafe ブロックの考え方を図解で解説。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://t-keisuke-0.github.io/study_rattle/lessons/step03.html" />
+  <meta property="og:site_name" content="Rattle 形式検証 入門ガイド（非公式日本語）" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Rattle 形式検証 入門ガイド（非公式日本語）— 図解・Step 0〜7・ブラウザ演習つき" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Step 3：配列の境界チェックをゼロコスト化する（`.now` と `Vec::at`）｜Rattle 形式検証 入門ガイド" />
+  <meta name="twitter:description" content="Rust の配列境界チェックを Rattle でゼロコスト化する仕組み。不変参照の .now、公式 Vec::at、検証付き unsafe ブロックの考え方を図解で解説。" />
+  <meta name="twitter:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
+  <link rel="stylesheet" href="../site/style.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Step 3：配列の境界チェックをゼロコスト化する（`.now` と `Vec::at`）", "description": "Rust の配列境界チェックを Rattle でゼロコスト化する仕組み。不変参照の .now、公式 Vec::at、検証付き unsafe ブロックの考え方を図解で解説。", "inLanguage": "ja", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step03.html", "isPartOf": {"@type": "Course", "name": "Rattle 形式検証 入門ガイド（非公式日本語）", "url": "https://t-keisuke-0.github.io/study_rattle/"}}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../index.html" class="brand" aria-label="ホームへ戻る">
+        <span class="brand-badge">Rattle</span>
+        <span class="brand-title">入門ガイド <small>非公式</small></span>
+      </a>
+      <div class="topbar-actions">
+        <a href="../index.html#step/3" class="btn btn-outline btn-sm" style="min-height:32px;padding:4px 10px;font-size:12px;">アプリ版で開く</a>
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="テーマ切替" title="ライト / ダーク切替">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="メインナビゲーション">
+      <nav class="side-nav">
+        <a href="../index.html" class="side-link">🏠 ホーム・全体図解</a>
+        <a href="../index.html#exercises" class="side-link">✏️ 穴埋め演習</a>
+        <a href="../index.html#quiz" class="side-link">❓ 理解度クイズ</a>
+        <a href="./glossary.html" class="side-link">📘 用語集・記号表</a>
+      </nav>
+      <div class="side-section-label">ステップ解説（Step 0 〜 7）</div>
+      <nav class="side-steps">
+        <a href="./step00.html" class="side-step-link"><span>Step 0：全体像と形式検証</span></a>
+        <a href="./step01.html" class="side-step-link"><span>Step 1：3フォルダ分離と方言</span></a>
+        <a href="./step02.html" class="side-step-link"><span>Step 2：契約の基本</span></a>
+        <a href="./step03.html" class="side-step-link active"><span>Step 3：ゼロコスト境界証明</span></a>
+        <a href="./step04.html" class="side-step-link"><span>Step 4：&amp;mut・不変条件・線形型</span></a>
+        <a href="./step05.html" class="side-step-link"><span>Step 5：ループ不変条件と尺度</span></a>
+        <a href="./step06.html" class="side-step-link"><span>Step 6：証明チェッカー AnTT</span></a>
+        <a href="./step07.html" class="side-step-link"><span>Step 7：MIR→x86・実機・AI連携</span></a>
+      </nav>
+      <div class="side-footer">
+        <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">GitHub リポジトリ ↗</a>
+        <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">公式 anthropics/rattle ↗</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      
+      <div class="step-pills" role="navigation" aria-label="ステップ切替"><a href="./step00.html" class="step-pill">S0</a><a href="./step01.html" class="step-pill">S1</a><a href="./step02.html" class="step-pill">S2</a><a href="./step03.html" class="step-pill active">S3</a><a href="./step04.html" class="step-pill">S4</a><a href="./step05.html" class="step-pill">S5</a><a href="./step06.html" class="step-pill">S6</a><a href="./step07.html" class="step-pill">S7</a></div>
+      <article class="article">
+        <div class="unofficial-banner">
+          <strong>⚠️ 非公式の個人学習用ガイド</strong>：Anthropic PBC とは無関係の学習教材です。進捗保存や穴埋め演習は <a href="../index.html#step/3">アプリ版</a> で利用できます。
+        </div>
+        <h1>Step 3：配列の境界チェックをゼロコスト化する（`.now` と `Vec::at`）</h1>
+        <blockquote class="study-callout callout-goal"><p>🎯 <strong>このステップのゴール</strong></p>
+<ul><li>配列・スライスの境界チェックを実行時からコンパイル時証明へ移す <strong>ゼロコスト安全性（Zero-Cost Safety）</strong> の仕組みを理解する</li><li>不変参照（<code>&amp;T</code>）の中身を契約で参照するための <strong><code>.now</code></strong> の使い方を掴む</li><li>公式 README の代表例 <code>Vec::at</code> を読み解き、Rattle における <strong><code>unsafe</code> の検証</strong> の意味を知る</li><li><a href="../index.html#exercise/step03_safe_slice/src/lib.rt" class="int-link"><code>exercises/step03_safe_slice/</code></a> でスライス関数の契約を書く</li></ul>
+<p>📘 <strong>このステップで押さえるキーワード</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">用語（英語の原語）</th><th style="text-align:left">意味</th></tr></thead><tbody><tr><td style="text-align:left">ゼロコスト安全性（Zero-Cost Safety）</td><td style="text-align:left">安全性をコンパイル時に証明し、実行時チェックのオーバーヘッドを 0 にすること</td></tr><tr><td style="text-align:left">不変参照（Immutable Reference / <code>&amp;T</code>）</td><td style="text-align:left">Rust / Rattle でデータの所有権を移さず読み取り専用で借りる参照</td></tr><tr><td style="text-align:left"><code>.now</code></td><td style="text-align:left">契約内で、不変参照（<code>&amp;T</code>）が指している現在の値を取得する記法</td></tr><tr><td style="text-align:left">スライス（Slice / <code>&amp;[T]</code>）</td><td style="text-align:left">配列や <code>Vec</code> の連続領域（全体または一部）への読み取り専用ビュー（ポインタ＋長さ）</td></tr><tr><td style="text-align:left">検証付き <code>unsafe</code></td><td style="text-align:left">Rattle では <code>unsafe</code> ブロックも証明義務の対象となり、機械的に安全性が検証される</td></tr></tbody></table></div></blockquote>
+<hr />
+<h2>1. 通常の Rust と Rattle で、配列アクセスのコストはどう変わるか？</h2>
+<p>通常の Rust で <code>vec[i]</code> と書くと、範囲外アクセス（Out-of-Bounds Access）によるメモリ破壊を防ぐため、<strong>実行時に毎回 <code>if i &gt;= vec.len() { panic!(); }</code> という境界チェック（Bounds Check）</strong> が挿入されます（コンパイラの最適化で消せる場合を除く）。</p>
+<p>一方、Rattle の検証付きビルドでは <strong>「<code>i &lt; length</code> であること」をコンパイル時の証明で保証</strong> します。そのため、実行時の境界チェック分岐を完全に省いた高速なコードを生成しても、範囲外アクセスによる未定義動作やパニックを静的に防げます。</p>
+<details class="study-details"><summary>もっと詳しく（読み飛ばして OK）：保証の対象外</summary><div class="details-body"><p>スタック枯渇（Stack Overflow / Stack Exhaustion）など、Rattle の信頼ベース（Trusted Computing Base / TCB）の前提外となるリソース枯渇によるアボートは、通常の契約の保証対象外です（詳細は <a href="./step07.html" class="int-link">Step 7</a>）。</p></div></details>
+<figure class="diagram-card"><img src="../assets/step03-bounds-check.svg" alt="通常の Rust と Rattle の配列境界チェックの違い" loading="lazy" class="zoomable-svg" /><figcaption class="diagram-caption">通常の Rust と Rattle の配列境界チェックの違い <span class="zoom-hint">タップで拡大</span></figcaption></figure>
+<hr />
+<h2>2. 公式 README の代表例 <code>Vec::at</code> を解剖する</h2>
+<p><a href="https://github.com/t-keisuke-0/study_rattle/blob/main/examples/step03_safe_vec/src/lib.rt" target="_blank" rel="noopener noreferrer" class="ext-link"><code>examples/step03_safe_vec/src/lib.rt</code></a>（出典：<a href="https://github.com/anthropics/rattle/blob/main/README.md#L26-L36" target="_blank" rel="noopener noreferrer" class="ext-link"><code>anthropics/rattle</code> の <code>README.md</code></a>）を見てみましょう。公式 <a href="https://github.com/anthropics/rattle/blob/main/README.md#L26" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a> ではこの例を次のように紹介しています。</p>
+<blockquote class="study-quote"><p><strong>Rattle の関数には、AnTT で書いた <code>requires</code> と <code>ensures</code> の契約を付けます。たとえばこの <code>Vec</code> の要素取り出し関数には境界チェックがありません。呼び出す側がそれぞれ「インデックスが範囲内である」ことを証明するからです。</strong></p>
+<p>原文（<a href="https://github.com/anthropics/rattle/blob/main/README.md#L26" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a>）：<em>&quot;Rattle functions are annotated with <code>requires</code> and <code>ensures</code> contracts, which are expressed in AnTT. For example, this accessor of a <code>Vec</code> has no bounds check, since each caller proves that the index is in bounds.&quot;</em></p></blockquote>
+<div class="code-block"><div class="code-header"><span class="code-lang">rust</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-rust">#[total]
+pub fn at(&amp;self, index: usize) -&gt; &amp;T
+    requires { index &lt; length self.now }
+    ensures { specs.IsAt self.now index result.now }
+{
+    unsafe { &amp;*self.buffer.as_ptr().add(index) }
+}</code></pre></div>
+<h3>4 つの重要ポイント</h3>
+<ol><li><strong>なぜ <code>self</code> ではなく <code>self.now</code> と書くのか？</strong><ul><li>引数 <code>&amp;self</code>（<code>&amp;Self</code> 型）や戻り値 <code>&amp;T</code> は、値そのものではなく<strong>参照（ポインタ）</strong>です。</li><li>契約の世界では「参照（場所）そのもの」と「<strong>その参照が現在指している値</strong>」を明確に区別します。</li><li>読み取り専用の不変参照（<code>&amp;T</code>）から中身を取り出す記法が <strong><code>.now</code></strong> です。戻り値も <code>&amp;T</code> なので、<code>ensures</code> では <strong><code>result.now</code></strong> を使います。</li></ul></li></ol>
+<ol><li><strong><code>length self.now</code></strong><ul><li>契約内では、<code>Vec&lt;T&gt;</code> やスライス <code>&amp;[T]</code> は数学の <strong>リスト（<code>List T</code>）</strong> として表現されます。</li><li><code>requires { index &lt; length self.now }</code> は、呼び出し側に「<code>index</code> が現在の要素数未満であること」の証明を義務付ける事前条件（Precondition）です。</li></ul></li></ol>
+<ol><li><strong><code>specs.IsAt self.now index result.now</code></strong><ul><li>「リスト <code>self.now</code> の <code>index</code> 番目の要素が <code>result.now</code> である」ことを表す述語（Predicate）です。</li><li>これにより、呼び出し側は「任意の <code>T</code> ではなく、まさに <code>index</code> 番目の要素が返った」という事実を後続の証明にそのまま引き継げます。</li></ul></li></ol>
+<ol><li><strong>Rust の <code>unsafe</code> と Rattle の <code>unsafe</code> の決定的な違い</strong><ul><li>Rust の <code>unsafe</code> は「借用チェッカー（Borrow Checker）では検証できないので、安全性の責任を人間が引き受ける」という宣言です。</li><li>一方、<strong>Rattle の <code>unsafe</code> ブロックはプログラム論理（Program Logic）による機械検証の対象</strong>です。公式 <a href="https://github.com/anthropics/rattle/blob/main/rattle/README.md#L8" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/README.md</code></a> でも次のように明言されています。</li></ul>
+<blockquote class="study-quote"><p><strong><code>unsafe</code> ブロックも他のコードと同じように検証されるため、外部言語のコードを含まない検証済みプログラムには未定義動作がありません。</strong></p>
+<p>原文（<a href="https://github.com/anthropics/rattle/blob/main/rattle/README.md#L8" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/README.md</code></a>）：<em>&quot;<code>unsafe</code> blocks are verified along with everything else, so a verified program without foreign code has no undefined behavior.&quot;</em></p></blockquote>
+<ul><li><code>requires</code> で <code>index &lt; length self.now</code> が保証されているため、<code>.as_ptr().add(index)</code> のポインタ演算が確保済みバッファ内に収まることを数学的に証明できるのです。</li></ul></li></ol>
+<hr />
+<h2>3. スライス <code>&amp;[T]</code> と安全な添字・部分スライス</h2>
+<p>通常のアプリケーションコードで <code>unsafe</code> を書く必要はありません。スライスへの添字アクセス <code>slice[i]</code> や部分スライス <code>&amp;slice[i..j]</code> にも同じ証明義務の仕組みが組み込まれています（参照：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L197" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md#L197</code></a>／下の <code>get_byte</code> は公式ルールに沿った学習用サンプルです）。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">rust</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-rust">#[total]
+pub fn get_byte(bytes: &amp;[u8], i: usize) -&gt; u8
+    requires { i &lt; length bytes.now }
+    ensures { specs.IsAt bytes.now i result }
+{
+    bytes[i]
+}</code></pre></div>
+<ul><li><code>bytes</code> は <code>&amp;[u8]</code>（参照）なので契約では <code>bytes.now</code>（型は <code>List ℕ</code>）として参照します。</li><li>戻り値は <code>u8</code>（参照ではなく値そのもの）なので、<code>.now</code> を付けずに <code>result</code> と書きます。</li><li><code>requires { i &lt; length bytes.now }</code> を忘れると、<code>bytes[i]</code> の箇所で「境界内であることを証明できない」というコンパイルエラーになります。</li></ul>
+<h3>部分スライス <code>&amp;a[i..j]</code> の証明義務（Proof Obligation）</h3>
+<p><code>&amp;a[i..j]</code> を安全に使うには、以下の証明義務を満たす必要があります（参照：<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L197" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md#L197</code></a>）。</p>
+<ul><li><code>i ≤ j</code></li><li><code>j ≤ length a.now</code></li><li>文字列スライス <code>&amp;str</code> の場合は、さらに <code>i</code> と <code>j</code> が UTF-8 の文字境界（Code Point Boundary）であること</li></ul>
+<hr />
+<h2>✏️ Step 3 演習：安全なスライス関数の契約を書こう！</h2>
+<blockquote class="study-quote"><p>※ 以下の演習は、公式の境界証明ルールに沿って本教材で独自作成した学習用課題です。</p></blockquote>
+<p><a href="../index.html#exercise/step03_safe_slice/src/lib.rt" class="int-link"><code>exercises/step03_safe_slice/src/lib.rt</code></a> を開き、<code>TODO</code> を埋めてみましょう。</p>
+<ol><li><strong><code>first(xs: &amp;[u8]) -&gt; u8</code></strong>：空でないスライスの先頭要素（<code>xs[0]</code>）を返す関数の契約</li><li><strong><code>last(xs: &amp;[u8]) -&gt; u8</code></strong>：空でないスライスの末尾要素（<code>xs[xs.len() - 1]</code>）を返す関数の契約（<code>xs.len() - 1</code> のアンダーフロー / Underflow も同時に防止）</li><li><strong><code>subslice(xs: &amp;[u8], start: usize, end: usize) -&gt; &amp;[u8]</code></strong>：<code>&amp;xs[start..end]</code> を安全に返す関数の <code>requires</code> と <code>ensures</code>（返却スライスの長さ保証）</li></ol>
+<p>書き終えたらセルフチェックを実行し、<a href="../index.html#exercise/step03_safe_slice/src/lib.rt" class="int-link"><code>solutions/step03_safe_slice/</code></a> と見比べてみましょう。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">sh</span><button type="button" class="copy-btn" data-copy>コピー</button></div><pre><code class="lang-sh"># macOS / Linux（Windows は python3 → python）
+python3 scripts/check_exercises.py --step 3</code></pre></div>
+<hr />
+<h3>📚 このステップの公式参照元</h3>
+<ul><li><a href="https://github.com/anthropics/rattle/blob/main/README.md#L26-L36" target="_blank" rel="noopener noreferrer" class="ext-link"><code>README.md</code></a>（<code>Vec::at</code> の契約と境界チェック省略）</li><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/README.md#L8" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/README.md</code></a>（<code>unsafe</code> ブロックの検証）</li><li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L99" target="_blank" rel="noopener noreferrer" class="ext-link"><code>rattle/docs/GUIDE.md</code></a>（<code>.now</code> の説明）・<a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#L197" target="_blank" rel="noopener noreferrer" class="ext-link"><code>#L197</code></a>（<code>a[i]</code>・<code>&amp;a[i..j]</code>・UTF-8 文字境界の証明義務）</li></ul>
+        <div class="step-actions">
+          <a href="../index.html#exercise/step03_safe_slice/src/lib.rt" class="btn btn-primary">✏️ スマホで Step 3 の演習を解く（1 ファイル）</a>
+          <a href="../index.html#step/3" class="btn btn-outline">📱 進捗チェック付きアプリ版で開く</a>
+          <div class="step-nav-row">
+            <a href="./step02.html" class="btn btn-outline btn-sm">← Step 2</a>
+            <a href="./step04.html" class="btn btn-outline btn-sm">Step 4 →</a>
+          </div>
+        </div>
+      </article>
+      <footer class="site-footer">
+        Unofficial study site — <a href="https://github.com/t-keisuke-0/study_rattle" target="_blank" rel="noopener noreferrer">t-keisuke-0/study_rattle</a> (Apache-2.0) ・
+        Upstream: <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">anthropics/rattle</a>
+      </footer>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="モバイルナビゲーション">
+    <a href="../index.html" class="bottom-link">
+      <span class="bn-icon">🏠</span>
+      <span class="bn-label">ホーム</span>
+    </a>
+    <a href="./step03.html" class="bottom-link active">
+      <span class="bn-icon">📖</span>
+      <span class="bn-label">レッスン</span>
+    </a>
+    <a href="../index.html#exercises" class="bottom-link">
+      <span class="bn-icon">✏️</span>
+      <span class="bn-label">演習</span>
+    </a>
+    <a href="../index.html#quiz" class="bottom-link">
+      <span class="bn-icon">❓</span>
+      <span class="bn-label">クイズ</span>
+    </a>
+    <a href="./glossary.html" class="bottom-link">
+      <span class="bn-icon">📘</span>
+      <span class="bn-label">用語集</span>
+    </a>
+  </nav>
+
+  <div id="svg-modal" class="svg-modal" hidden role="dialog" aria-modal="true" aria-label="図解の拡大表示">
+    <div class="svg-modal-bar">
+      <span id="svg-modal-title" class="svg-modal-title"></span>
+      <div class="svg-modal-controls">
+        <button type="button" class="zoom-btn" data-zoom-scale="1">100%</button>
+        <button type="button" class="zoom-btn active" data-zoom-scale="1.5">150%</button>
+        <button type="button" class="zoom-btn" data-zoom-scale="2.2">220%</button>
+        <button type="button" id="svg-modal-close" class="zoom-close" aria-label="閉じる">✕</button>
+      </div>
+    </div>
+    <div class="svg-modal-body" id="svg-modal-body">
+      <img id="svg-modal-img" src="" alt="" />
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var KEY = "study_rattle_state_v1";
+    function loadTheme() {
+      try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); if (s.theme) return s.theme; } catch (_) {}
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    function setTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      var b = document.getElementById("theme-toggle");
+      if (b) b.textContent = t === "dark" ? "☀️" : "🌙";
+    }
+    setTheme(loadTheme());
+    var tBtn = document.getElementById("theme-toggle");
+    if (tBtn) tBtn.addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      setTheme(next);
+      try {
+        var s = JSON.parse(localStorage.getItem(KEY) || "{}");
+        s.theme = next;
+        localStorage.setItem(KEY, JSON.stringify(s));
+      } catch (_) {}
+    });
+    var modal = document.getElementById("svg-modal");
+    var mImg = document.getElementById("svg-modal-img");
+    var mTitle = document.getElementById("svg-modal-title");
+    var z = 1.5;
+    function applyZ() {
+      var baseW = Math.min(window.innerWidth - 32, 960);
+      mImg.style.width = Math.round(Math.max(baseW, 640) * z) + "px";
+      document.querySelectorAll(".zoom-btn").forEach(function (b) {
+        b.classList.toggle("active", Number(b.getAttribute("data-zoom-scale")) === z);
+      });
+    }
+    document.addEventListener("click", function (ev) {
+      var cBtn = ev.target.closest("[data-copy]");
+      if (cBtn) {
+        var pre = cBtn.closest(".code-block") && cBtn.closest(".code-block").querySelector("pre code");
+        if (pre && navigator.clipboard) {
+          navigator.clipboard.writeText(pre.textContent || "").then(function () {
+            cBtn.textContent = "コピー済み ✓";
+            setTimeout(function () { cBtn.textContent = "コピー"; }, 1500);
+          });
+        }
+        return;
+      }
+      var img = ev.target.closest(".zoomable-svg");
+      if (img) {
+        mImg.src = img.getAttribute("src");
+        mImg.alt = img.getAttribute("alt") || "";
+        mTitle.textContent = img.getAttribute("alt") || "図解";
+        z = window.innerWidth < 640 ? 1.5 : 1;
+        modal.hidden = false;
+        document.body.style.overflow = "hidden";
+        applyZ();
+        return;
+      }
+      var zBtn = ev.target.closest(".zoom-btn");
+      if (zBtn) { z = Number(zBtn.getAttribute("data-zoom-scale")); applyZ(); }
+    });
+    function closeM() { modal.hidden = true; document.body.style.overflow = ""; }
+    document.getElementById("svg-modal-close").addEventListener("click", closeM);
+    modal.addEventListener("click", function (ev) { if (ev.target === document.getElementById("svg-modal-body")) closeM(); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !modal.hidden) closeM(); });
+  })();
+  </script>
+</body>
+</html>

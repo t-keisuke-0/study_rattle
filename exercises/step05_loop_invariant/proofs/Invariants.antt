@@ -1,0 +1,33 @@
+-- ============================================================
+-- Step 5 演習（ループ不変条件と停止性尺度）: proofs/Invariants.antt
+-- 完了したら `python3 scripts/check_exercises.py --step 5`（Windows は `python`）でセルフチェック！
+-- ヒント: examples/step05_count_above/proofs/Invariants.antt を参考にしよう！
+-- ============================================================
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.zero_counter.crate.given use count_zeros-given, count_zeros_while-given
+from Rattle.zero_counter.specs use zeros
+from Prim.Native.Nat use ◌+◌, ◌-◌, ◌≤◌
+from native.List use length, drop
+from std.Path use ◌≡◌
+
+-- 【課題 5-3】for ループ版 `count_zeros` の不変条件
+-- ポイント: (1) 結果の保存（now.count + zeros now.x-iterator ≡ zeros now.bytes.now）
+--           (2) オーバーフロー防止（now.count + length now.x-iterator ≤ length now.bytes.now）
+abbrev pub count_zeros {𝓁} : count_zeros-given {𝓁, _}
+count_zeros = record {
+  -- TODO: loop-x = λ now. (...) × (...); を書こう！
+}
+
+-- 【課題 5-4】while ループ版 `count_zeros_while` の不変条件と停止性尺度（measure）
+-- ヒント:
+--   (1) 残りのリストは `drop now.i now.bytes.now`
+--   (2) オーバーフロー防止の上界として `now.count ≤ now.i` と `now.i ≤ length now.bytes.now` も `×` でつなごう！
+--   (3) 停止性の尺度は「残り要素数」＝ `length now.bytes - now.i`！
+abbrev pub count_zeros_while {𝓁} : count_zeros_while-given {𝓁, _}
+count_zeros_while = record {
+  -- TODO: loop-i = λ now. ...; を書こう！
+  -- TODO: loop-i-measure = λ now. ...; を書こう！
+}
