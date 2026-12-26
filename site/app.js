@@ -56,8 +56,14 @@
       .replace(/"/g, "&quot;");
   }
 
+  const BASE_PAGE_TITLE = "Rattle 形式検証 入門ガイド（非公式日本語）｜Anthropic Rattle・AnTT を図解＆演習で学ぶ";
+
   function formatInlineCode(text) {
     return escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+
+  function stripInlineCode(text) {
+    return String(text).replace(/`([^`]+)`/g, "$1");
   }
 
   // Theme handling
@@ -147,6 +153,7 @@
   // Renderers
   function renderHome() {
     setActiveNav("home", -1);
+    document.title = BASE_PAGE_TITLE;
     const doneSteps = DATA.steps.filter((s) => state.doneSteps[s.step]).length;
     const exSum = getExerciseSummary();
     const quizSum = getQuizSummary();
@@ -191,7 +198,7 @@
               return `<a href="#step/${s.step}" class="step-item ${done ? "done" : ""}">
                 <div class="step-num">${done ? "✓" : `S${s.step}`}</div>
                 <div class="step-meta">
-                  <div class="step-item-title">${escapeHtml(s.title)}</div>
+                  <div class="step-item-title">${formatInlineCode(s.title)}</div>
                   <div class="step-item-sub">目安 ${escapeHtml(s.minutes)}${done ? " ・ 完了済み" : ""}</div>
                 </div>
                 <span aria-hidden="true">›</span>
@@ -247,6 +254,7 @@
     state.lastStep = s.step;
     saveState();
     setActiveNav("step", s.step);
+    document.title = `${stripInlineCode(s.title)}｜Rattle 形式検証 入門ガイド`;
 
     const done = !!state.doneSteps[s.step];
     const stepExercises = DATA.exercises.filter((e) => e.step === s.step);
@@ -265,7 +273,7 @@
       </div>
 
       <article class="article">
-        <h1>${escapeHtml(s.title)}</h1>
+        <h1>${formatInlineCode(s.title)}</h1>
         ${s.html}
 
         <div class="step-actions">
@@ -296,6 +304,7 @@
   function renderExercisesList() {
     setActiveNav("exercises", -1);
     const exSum = getExerciseSummary();
+    document.title = `穴埋め演習（全 ${exSum.total} 項目）｜Rattle 形式検証 入門ガイド`;
 
     const app = document.getElementById("app");
     app.innerHTML = `
@@ -331,6 +340,7 @@
     setActiveNav("exercises", -1);
     const exIdx = DATA.exercises.findIndex((e) => e.id === exId);
     const ex = DATA.exercises[exIdx >= 0 ? exIdx : 0];
+    document.title = `${stripInlineCode(ex.title)}｜穴埋め演習｜Rattle 形式検証 入門ガイド`;
     const currentCode = state.code[ex.id] !== undefined ? state.code[ex.id] : ex.starter;
     const siblingExercises = DATA.exercises.filter((e) => e.step === ex.step);
 
@@ -495,6 +505,7 @@
   function renderQuiz() {
     setActiveNav("quiz", -1);
     const quizSum = getQuizSummary();
+    document.title = `理解度ミニクイズ（全 ${quizSum.total} 問）｜Rattle 形式検証 入門ガイド`;
     const app = document.getElementById("app");
     app.innerHTML = `
       <section class="hero">
@@ -557,6 +568,7 @@
 
   function renderGlossary() {
     setActiveNav("glossary", -1);
+    document.title = "Rattle / AnTT 用語集＆記号早見表｜Rattle 形式検証 入門ガイド";
     const app = document.getElementById("app");
     app.innerHTML = `
       <section class="hero">

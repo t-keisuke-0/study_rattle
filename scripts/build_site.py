@@ -500,6 +500,22 @@ def rewrite_for_lesson_page(html_str: str) -> str:
     return html_str
 
 
+def write_lf(path: Path, text: str) -> None:
+    """Write UTF-8 text using LF line endings consistently across OSes."""
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+def strip_inline_code(text: str) -> str:
+    """Remove Markdown inline backticks for plain-text titles and metadata."""
+    return re.sub(r"`([^`]+)`", r"\1", text)
+
+
+def format_inline_code(text: str) -> str:
+    """Escape HTML and render Markdown inline backticks as <code> elements."""
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(text))
+
+
 def render_static_lesson_shell(
     *,
     page_title: str,
@@ -527,6 +543,7 @@ def render_static_lesson_shell(
   <title>{html.escape(page_title)}</title>
   <meta name="description" content="{html.escape(meta_desc)}" />
   <link rel="canonical" href="{html.escape(canonical_url)}" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#0f172a" />
   <meta property="og:title" content="{html.escape(page_title)}" />
   <meta property="og:description" content="{html.escape(meta_desc)}" />
@@ -718,13 +735,14 @@ def build_seo_artifacts(steps_data: list[dict], exercises_data: list[dict], glos
             else ""
         )
         body_html = rewrite_for_lesson_page(s["html"])
+        plain_title = strip_inline_code(s["title"])
         main_html = f"""
       <div class="step-pills" role="navigation" aria-label="ステップ切替">{pills}</div>
       <article class="article">
         <div class="unofficial-banner">
           <strong>⚠️ 非公式の個人学習用ガイド</strong>：Anthropic PBC とは無関係の学習教材です。進捗保存や穴埋め演習は <a href="../index.html#step/{num}">アプリ版</a> で利用できます。
         </div>
-        <h1>{html.escape(s["title"])}</h1>
+        <h1>{format_inline_code(s["title"])}</h1>
         {body_html}
         <div class="step-actions">
           {ex_btn}
@@ -737,11 +755,11 @@ def build_seo_artifacts(steps_data: list[dict], exercises_data: list[dict], glos
       </article>"""
 
         canonical = f"{BASE_URL}/lessons/step0{num}.html"
-        meta_desc = STEP_DESCRIPTIONS.get(num, s["title"])
+        meta_desc = STEP_DESCRIPTIONS.get(num, plain_title)
         json_ld = {
             "@context": "https://schema.org",
             "@type": "TechArticle",
-            "headline": s["title"],
+            "headline": plain_title,
             "description": meta_desc,
             "inLanguage": "ja",
             "url": canonical,
@@ -752,7 +770,7 @@ def build_seo_artifacts(steps_data: list[dict], exercises_data: list[dict], glos
             },
         }
         page_html = render_static_lesson_shell(
-            page_title=f'{s["title"]}｜Rattle 形式検証 入門ガイド',
+            page_title=f"{plain_title}｜Rattle 形式検証 入門ガイド",
             meta_desc=meta_desc,
             canonical_url=canonical,
             json_ld=json_ld,
@@ -761,12 +779,12 @@ def build_seo_artifacts(steps_data: list[dict], exercises_data: list[dict], glos
             steps_data=steps_data,
             main_html=main_html,
         )
-        (LESSONS_DIR / f"step0{num}.html").write_text(page_html, encoding="utf-8")
+        write_lf(LESSONS_DIR / f"step0{num}.html", page_html)
         sitemap_urls.append((canonical, "0.9"))
 
     # Static Glossary page
     glossary_cards = "\n".join(
-        f'<article class="glossary-card"><h3>{html.escape(e["title"])}</h3>{rewrite_for_lesson_page(e["html"])}</article>'
+        f'<article class="glossary-card"><h3>{format_inline_code(e["title"])}</h3>{rewrite_for_lesson_page(e["html"])}</article>'
         for e in glossary_data["entries"]
     )
     glossary_main = f"""
@@ -790,7 +808,8 @@ def build_seo_artifacts(steps_data: list[dict], exercises_data: list[dict], glos
         "inLanguage": "ja",
         "url": glossary_url,
     }
-    (LESSONS_DIR / "glossary.html").write_text(
+    write_lf(
+        LESSONS_DIR / "glossary.html",
         render_static_lesson_shell(
             page_title="Rattle / AnTT 用語集＆記号早見表｜Rattle 形式検証 入門ガイド",
             meta_desc=glossary_desc,
@@ -801,7 +820,6 @@ def build_seo_artifacts(steps_data: list[dict], exercises_data: list[dict], glos
             steps_data=steps_data,
             main_html=glossary_main,
         ),
-        encoding="utf-8",
     )
     sitemap_urls.append((glossary_url, "0.8"))
 
@@ -817,7 +835,7 @@ def build_seo_artifacts(steps_data: list[dict], exercises_data: list[dict], glos
         f"{url_nodes}\n"
         "</urlset>\n"
     )
-    (ROOT / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
+    write_lf(ROOT / "sitemap.xml", sitemap_xml)
 
     # robots.txt
     robots_txt = (
@@ -825,7 +843,7 @@ def build_seo_artifacts(steps_data: list[dict], exercises_data: list[dict], glos
         "Allow: /\n\n"
         f"Sitemap: {BASE_URL}/sitemap.xml\n"
     )
-    (ROOT / "robots.txt").write_text(robots_txt, encoding="utf-8")
+    write_lf(ROOT / "robots.txt", robots_txt)
     print(f"Built {len(steps_data) + 1} static SEO pages in lessons/, sitemap.xml ({len(sitemap_urls)} URLs), and robots.txt.")
 
 
@@ -870,7 +888,7 @@ def build() -> None:
     out_path = SITE_DIR / "data.js"
     js = "// Auto-generated by scripts/build_site.py — do not edit manually.\n"
     js += "window.STUDY_RATTLE_DATA = " + json.dumps(payload, ensure_ascii=False) + ";\n"
-    out_path.write_text(js, encoding="utf-8")
+    write_lf(out_path, js)
     print(f"Built {out_path.relative_to(ROOT)} ({len(js):,} bytes): "
           f"{len(steps_data)} steps, {len(exercises_data)} exercise files, "
           f"{len(glossary_data['entries'])} glossary terms.")

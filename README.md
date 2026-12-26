@@ -107,20 +107,28 @@ study_rattle/
 ├── README.md                  # ← いま見ているファイル（図解＆ロードマップ）
 ├── index.html                 # スマホ・ブラウザ学習アプリ本体（GitHub Pages エントリ）
 ├── .nojekyll                  # GitHub Pages 静的配信用設定
+├── .gitattributes             # テキストファイルの改行コード（LF）固定設定
 ├── LICENSE                    # Apache License 2.0
 ├── NOTICE                     # 著作権・帰属表示（Anthropic PBC ほか）
 ├── .gitignore                 # vendor/（別途 clone する公式リポジトリ）やキャッシュを除外
+├── sitemap.xml                # 検索エンジン向けサイトマップ（build_site.py で自動生成）
+├── robots.txt                 # クローラ向け設定（build_site.py で自動生成）
+├── lessons/                   # SEO・直接閲覧用の Step 別静的 HTML ページ（自動生成）
+│   ├── step00.html〜step07.html
+│   └── glossary.html
 ├── site/                      # スマホ・ブラウザ学習アプリ用アセット（JS / CSS / 生成データ）
 │   ├── app.js                 #   画面遷移・進捗保存・記号バー・図解ズーム
 │   ├── checker.js             #   ブラウザ完結の演習セルフチェック＆クイズ
 │   ├── data.js                #   build_site.py で自動生成する教材データ
 │   └── style.css              #   モバイル対応 Light / Dark スタイル
-├── assets/                    # README・各 Step 用の図解 SVG
+├── assets/                    # README・各 Step 用の図解 SVG・OGP 画像・favicon
 │   ├── 00-roadmap.svg         #   学習ロードマップ（Step 0 〜 Step 7）
 │   ├── 01-why-rattle.svg      #   テスト vs 形式検証
 │   ├── 02-architecture.svg    #   Rattle の検証パイプライン
 │   ├── 03-contract-anatomy.svg#   契約付き関数の読み方
-│   └── step00〜step07-*.svg   #   各 Step 解説内の図解
+│   ├── step00〜step07-*.svg   #   各 Step 解説内の図解
+│   ├── og-image.png           #   SNS / Slack シェア用 OGP 画像
+│   └── favicon.svg            #   ブラウザタブ用 SVG アイコン
 ├── docs/
 │   └── glossary.md            # Rattle / AnTT 用語集（英語原語つき）
 ├── steps/                     # Step 0 〜 Step 7 の段階的テキスト
@@ -152,7 +160,7 @@ study_rattle/
 │   └── step06_antt_paths/
 ├── scripts/
 │   ├── check_exercises.py     # 演習の進捗チェック＆理解度クイズ CLI
-│   └── build_site.py          # Markdown・演習から site/data.js を生成するスクリプト
+│   └── build_site.py          # Markdown・演習から site/data.js・lessons/*.html・SEO ファイルを生成
 └── vendor/                    # （.gitignore 対象：必要に応じて公式リポジトリを別途 clone）
     └── rattle/
 ```

@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Step 7：MIR → `x86-model` の検証・実機ビルド・AI 連携｜Rattle 形式検証 入門ガイド</title>
+  <title>Step 7：MIR → x86-model の検証・実機ビルド・AI 連携｜Rattle 形式検証 入門ガイド</title>
   <meta name="description" content="中間表現 MIR から O3 最適化込みバックエンド・x86-model 経由で ELF バイナリまで検証する流れ、信頼ベース（TCB）、実機ビルド手順、AI 連携ワークフローを解説。" />
   <link rel="canonical" href="https://t-keisuke-0.github.io/study_rattle/lessons/step07.html" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#0f172a" />
-  <meta property="og:title" content="Step 7：MIR → `x86-model` の検証・実機ビルド・AI 連携｜Rattle 形式検証 入門ガイド" />
+  <meta property="og:title" content="Step 7：MIR → x86-model の検証・実機ビルド・AI 連携｜Rattle 形式検証 入門ガイド" />
   <meta property="og:description" content="中間表現 MIR から O3 最適化込みバックエンド・x86-model 経由で ELF バイナリまで検証する流れ、信頼ベース（TCB）、実機ビルド手順、AI 連携ワークフローを解説。" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://t-keisuke-0.github.io/study_rattle/lessons/step07.html" />
@@ -18,11 +19,11 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Rattle 形式検証 入門ガイド（非公式日本語）— 図解・Step 0〜7・ブラウザ演習つき" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Step 7：MIR → `x86-model` の検証・実機ビルド・AI 連携｜Rattle 形式検証 入門ガイド" />
+  <meta name="twitter:title" content="Step 7：MIR → x86-model の検証・実機ビルド・AI 連携｜Rattle 形式検証 入門ガイド" />
   <meta name="twitter:description" content="中間表現 MIR から O3 最適化込みバックエンド・x86-model 経由で ELF バイナリまで検証する流れ、信頼ベース（TCB）、実機ビルド手順、AI 連携ワークフローを解説。" />
   <meta name="twitter:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
   <link rel="stylesheet" href="../site/style.css" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Step 7：MIR → `x86-model` の検証・実機ビルド・AI 連携", "description": "中間表現 MIR から O3 最適化込みバックエンド・x86-model 経由で ELF バイナリまで検証する流れ、信頼ベース（TCB）、実機ビルド手順、AI 連携ワークフローを解説。", "inLanguage": "ja", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step07.html", "isPartOf": {"@type": "Course", "name": "Rattle 形式検証 入門ガイド（非公式日本語）", "url": "https://t-keisuke-0.github.io/study_rattle/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Step 7：MIR → x86-model の検証・実機ビルド・AI 連携", "description": "中間表現 MIR から O3 最適化込みバックエンド・x86-model 経由で ELF バイナリまで検証する流れ、信頼ベース（TCB）、実機ビルド手順、AI 連携ワークフローを解説。", "inLanguage": "ja", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step07.html", "isPartOf": {"@type": "Course", "name": "Rattle 形式検証 入門ガイド（非公式日本語）", "url": "https://t-keisuke-0.github.io/study_rattle/"}}</script>
 </head>
 <body>
   <header class="topbar">
@@ -70,7 +71,7 @@
         <div class="unofficial-banner">
           <strong>⚠️ 非公式の個人学習用ガイド</strong>：Anthropic PBC とは無関係の学習教材です。進捗保存や穴埋め演習は <a href="../index.html#step/7">アプリ版</a> で利用できます。
         </div>
-        <h1>Step 7：MIR → `x86-model` の検証・実機ビルド・AI 連携</h1>
+        <h1>Step 7：MIR → <code>x86-model</code> の検証・実機ビルド・AI 連携</h1>
         <blockquote class="study-callout callout-goal"><p>🎯 <strong>このステップのゴール</strong></p>
 <ul><li>ソースコードだけでなく <strong>MIR → 機械語（x86-64 ELF バイナリ）まで意味保存を検証するパイプライン</strong> を理解する</li><li><strong>信頼ベース（Trusted Computing Base / TCB）</strong> の範囲と、Rattle が保証しない項目を正確に把握する</li><li>Linux / Windows（WSL2）/ macOS それぞれの環境で、<code>antt</code> 単体および Rattle 本体を試す現実的なルートを知る</li><li>公式 <code>skills/</code> を活用し、AI エージェントと協働して公式コードベースを読み解く方法を身につける</li></ul>
 <p>📘 <strong>このステップで押さえるキーワード</strong></p>

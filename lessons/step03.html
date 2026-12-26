@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Step 3：配列の境界チェックをゼロコスト化する（`.now` と `Vec::at`）｜Rattle 形式検証 入門ガイド</title>
+  <title>Step 3：配列の境界チェックをゼロコスト化する（.now と Vec::at）｜Rattle 形式検証 入門ガイド</title>
   <meta name="description" content="Rust の配列境界チェックを Rattle でゼロコスト化する仕組み。不変参照の .now、公式 Vec::at、検証付き unsafe ブロックの考え方を図解で解説。" />
   <link rel="canonical" href="https://t-keisuke-0.github.io/study_rattle/lessons/step03.html" />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#0f172a" />
-  <meta property="og:title" content="Step 3：配列の境界チェックをゼロコスト化する（`.now` と `Vec::at`）｜Rattle 形式検証 入門ガイド" />
+  <meta property="og:title" content="Step 3：配列の境界チェックをゼロコスト化する（.now と Vec::at）｜Rattle 形式検証 入門ガイド" />
   <meta property="og:description" content="Rust の配列境界チェックを Rattle でゼロコスト化する仕組み。不変参照の .now、公式 Vec::at、検証付き unsafe ブロックの考え方を図解で解説。" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://t-keisuke-0.github.io/study_rattle/lessons/step03.html" />
@@ -18,11 +19,11 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Rattle 形式検証 入門ガイド（非公式日本語）— 図解・Step 0〜7・ブラウザ演習つき" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Step 3：配列の境界チェックをゼロコスト化する（`.now` と `Vec::at`）｜Rattle 形式検証 入門ガイド" />
+  <meta name="twitter:title" content="Step 3：配列の境界チェックをゼロコスト化する（.now と Vec::at）｜Rattle 形式検証 入門ガイド" />
   <meta name="twitter:description" content="Rust の配列境界チェックを Rattle でゼロコスト化する仕組み。不変参照の .now、公式 Vec::at、検証付き unsafe ブロックの考え方を図解で解説。" />
   <meta name="twitter:image" content="https://t-keisuke-0.github.io/study_rattle/assets/og-image.png" />
   <link rel="stylesheet" href="../site/style.css" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Step 3：配列の境界チェックをゼロコスト化する（`.now` と `Vec::at`）", "description": "Rust の配列境界チェックを Rattle でゼロコスト化する仕組み。不変参照の .now、公式 Vec::at、検証付き unsafe ブロックの考え方を図解で解説。", "inLanguage": "ja", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step03.html", "isPartOf": {"@type": "Course", "name": "Rattle 形式検証 入門ガイド（非公式日本語）", "url": "https://t-keisuke-0.github.io/study_rattle/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Step 3：配列の境界チェックをゼロコスト化する（.now と Vec::at）", "description": "Rust の配列境界チェックを Rattle でゼロコスト化する仕組み。不変参照の .now、公式 Vec::at、検証付き unsafe ブロックの考え方を図解で解説。", "inLanguage": "ja", "url": "https://t-keisuke-0.github.io/study_rattle/lessons/step03.html", "isPartOf": {"@type": "Course", "name": "Rattle 形式検証 入門ガイド（非公式日本語）", "url": "https://t-keisuke-0.github.io/study_rattle/"}}</script>
 </head>
 <body>
   <header class="topbar">
@@ -70,7 +71,7 @@
         <div class="unofficial-banner">
           <strong>⚠️ 非公式の個人学習用ガイド</strong>：Anthropic PBC とは無関係の学習教材です。進捗保存や穴埋め演習は <a href="../index.html#step/3">アプリ版</a> で利用できます。
         </div>
-        <h1>Step 3：配列の境界チェックをゼロコスト化する（`.now` と `Vec::at`）</h1>
+        <h1>Step 3：配列の境界チェックをゼロコスト化する（<code>.now</code> と <code>Vec::at</code>）</h1>
         <blockquote class="study-callout callout-goal"><p>🎯 <strong>このステップのゴール</strong></p>
 <ul><li>配列・スライスの境界チェックを実行時からコンパイル時証明へ移す <strong>ゼロコスト安全性（Zero-Cost Safety）</strong> の仕組みを理解する</li><li>不変参照（<code>&amp;T</code>）の中身を契約で参照するための <strong><code>.now</code></strong> の使い方を掴む</li><li>公式 README の代表例 <code>Vec::at</code> を読み解き、Rattle における <strong><code>unsafe</code> の検証</strong> の意味を知る</li><li><a href="../index.html#exercise/step03_safe_slice/src/lib.rt" class="int-link"><code>exercises/step03_safe_slice/</code></a> でスライス関数の契約を書く</li></ul>
 <p>📘 <strong>このステップで押さえるキーワード</strong></p>
